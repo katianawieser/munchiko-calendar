@@ -2320,6 +2320,39 @@ async fn accessory_details_are_picked_saved_and_shown() {
     );
 }
 
+#[tokio::test]
+async fn a_name_is_suggested_from_fabric_kind_and_size() {
+    let (app, _, _) = setup(d(2026, 10, 5)).await;
+
+    // The demo's Pumpkin bow is made of Orange velvet; its page suggests the
+    // pattern's name (it isn't called that yet).
+    let (_, html) = get(&app, "/accessories/1").await;
+    assert!(
+        html.contains("data-name=\"Orange velvet Bow\">Orange velvet Bow</button>"),
+        "{html}"
+    );
+
+    // The page script asks again as the form changes.
+    let (status, html) = get(
+        &app,
+        "/accessories/name-idea?main_fabric=orange+velvet&kind=bow&size=small\
+         &style=bow_tie&name=&editing=",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(html.contains("Orange velvet Bow Tie Small"), "{html}");
+
+    // Nothing once the name says it, or without a main fabric.
+    let (_, html) = get(
+        &app,
+        "/accessories/name-idea?main_fabric=Orange+velvet&kind=bow&size=&name=orange+velvet+bow",
+    )
+    .await;
+    assert_eq!(html.trim(), "");
+    let (_, html) = get(&app, "/accessories/name-idea?main_fabric=&kind=bow").await;
+    assert_eq!(html.trim(), "");
+}
+
 // ---------------------------------------------------------------------------
 // Outfits (M11c1)
 // ---------------------------------------------------------------------------

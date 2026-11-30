@@ -27,6 +27,7 @@ use crate::models::{
     Accessory, AccessoryDetails, AccessoryId, AccessoryKind, AccessoryStatus, Color, Event,
     EventId, Fabric, FabricId, FabricRole, FabricUse, PhotoOwner, Source, without_repeats,
 };
+use crate::naming::{self, NameParts};
 use crate::suggest::{self, PartnerQuery};
 
 fn describe_source(source: &Source) -> String {
@@ -370,6 +371,8 @@ struct AccessoryFormPage {
     /// One checkbox per style; `selected` = ticked.
     style_boxes: Vec<Choice>,
     name: String,
+    /// "Chicago Bears Bow Large", offered under the name (see [`name_idea`]).
+    name_idea: Option<NameIdea>,
     description: String,
     /// Comma-separated, like the fabric form's keywords.
     tags: String,
@@ -500,6 +503,96 @@ pub async fn partner_ideas(
     .into_response())
 }
 
+/// A suggested name, as shown under the name box.
+struct NameIdea {
+    name: String,
+    /// Another accessory already has this name: shown, but not offered.
+    taken: bool,
+}
+
+/// What's in the form that a name is built from, as text (the page's own
+/// fields or a request's query), so the first page and every later refresh
+/// go through the same rules.
+struct NameInput<'a> {
+    main_fabric: &'a str,
+    kind: &'a str,
+    size: &'a str,
+    styles: Vec<&'a str>,
+    /// The name box as it is: no idea is offered if it already says it.
+    current: &'a str,
+    editing: Option<AccessoryId>,
+}
+
+/// The name to suggest for what's in the form (main fabric + kind + size,
+/// see [`naming::suggest_name`]), unless the name box already has it.
+fn name_idea(
+    input: &NameInput<'_>,
+    accessories: &[Accessory],
+    fabrics: &[Fabric],
+) -> Option<NameIdea> {
+    // A fabric from the stash is written as the stash writes it.
+    let fabric = match pick_fabric(input.main_fabric, fabrics) {
+        FabricPick::None => return None,
+        FabricPick::Existing(id) => fabrics.iter().find(|f| f.id == id)?.name.clone(),
+        FabricPick::New(name) => name,
+    };
+    let styles: Vec<_> = input
+        .styles
+        .iter()
+        .filter_map(|v| parse_choice(&STYLES, v))
+        .collect();
+    let name = naming::suggest_name(&NameParts {
+        main_fabric: Some(&fabric),
+        kind: parse_choice(&KINDS, input.kind).unwrap_or(AccessoryKind::Bow),
+        size: parse_choice(&SIZES, input.size),
+        styles: &styles,
+    })?;
+    if name.eq_ignore_ascii_case(input.current.trim()) {
+        return None;
+    }
+    let taken = accessories
+        .iter()
+        .any(|a| Some(a.id) != input.editing && a.name.trim().eq_ignore_ascii_case(&name));
+    Some(NameIdea { name, taken })
+}
+
+/// The name idea alone, for the page script.
+#[derive(Template)]
+#[template(path = "name_idea.html")]
+struct NameIdeaPart {
+    name_idea: Option<NameIdea>,
+}
+
+/// `GET /accessories/name-idea?main_fabric=…&kind=…&size=…&style=…&name=…&editing=ID`:
+/// the suggested name for what's in the form, as a piece of HTML (empty if
+/// there's none).
+pub async fn name_idea_part(
+    State(state): State<AppState>,
+    Query(query): Query<Vec<(String, String)>>,
+) -> Result<Response, AppError> {
+    let form = FormData::new(query);
+    let (main_fabric, kind, size, current) = (
+        form.text("main_fabric"),
+        form.text("kind"),
+        form.text("size"),
+        form.text("name"),
+    );
+    let input = NameInput {
+        main_fabric: &main_fabric,
+        kind: &kind,
+        size: &size,
+        styles: form.all("style").collect(),
+        current: &current,
+        editing: form.text("editing").parse().ok().map(AccessoryId),
+    };
+    let accessories = state.db.list_accessories().await?;
+    let fabrics = state.db.list_fabrics().await?;
+    Ok(render(NameIdeaPart {
+        name_idea: name_idea(&input, &accessories, &fabrics),
+    })?
+    .into_response())
+}
+
 /// A suggestion in a name box's list, with a note the page script shows
 /// once it's chosen ("on the shopping list", "bow").
 struct NameOption {
@@ -519,6 +612,43 @@ impl AccessoryFormPage {
         if form.text("partner").trim().is_empty() {
             self.partner_ideas = ideas_for_form(form, editing, accessories, fabrics);
         }
+        self.with_name_idea(editing, accessories, fabrics)
+    }
+
+    /// Work out `name_idea` from the form's own fields.
+    fn with_name_idea(
+        mut self,
+        editing: Option<AccessoryId>,
+        accessories: &[Accessory],
+        fabrics: &[Fabric],
+    ) -> Self {
+        let selected = |list: &[Choice]| {
+            list.iter()
+                .find(|c| c.selected)
+                .map(|c| c.value.clone())
+                .unwrap_or_default()
+        };
+        let (kind, size) = (selected(&self.kind_choices), selected(&self.size_choices));
+        let main = self
+            .fabric_boxes
+            .iter()
+            .find(|b| b.field == "main_fabric")
+            .map(|b| b.value.clone())
+            .unwrap_or_default();
+        let input = NameInput {
+            main_fabric: &main,
+            kind: &kind,
+            size: &size,
+            styles: self
+                .style_boxes
+                .iter()
+                .filter(|b| b.selected)
+                .map(|b| b.value.as_str())
+                .collect(),
+            current: &self.name,
+            editing,
+        };
+        self.name_idea = name_idea(&input, accessories, fabrics);
         self
     }
 
@@ -609,6 +739,7 @@ impl AccessoryFormPage {
             event_choices: Vec::new(),
             style_boxes: style_boxes(&details),
             name: editing.map(|a| a.name.clone()).unwrap_or_default(),
+            name_idea: None,
             description: editing.map(|a| a.description.clone()).unwrap_or_default(),
             tags: editing.map(|a| join_list(&a.tags)).unwrap_or_default(),
             colors: color_rows(editing.map_or(&[], |a| &a.colors)),
@@ -644,6 +775,7 @@ impl AccessoryFormPage {
             errors: Vec::new(),
         }
         .with_fabric_colors()
+        .with_name_idea(editing_id, accessories, fabrics)
     }
 
     /// Fill in `fabric_colors` from the fabrics named in the boxes, main
@@ -1309,6 +1441,50 @@ mod tests {
             quantity: 1,
             details: Default::default(),
         }
+    }
+
+    #[test]
+    fn the_name_idea_follows_the_form() {
+        let fabrics = [fabric(1, "Chicago Bears")];
+        let others = [Accessory {
+            name: "Chicago Bears Bow Small".into(),
+            ..ghost_scarf()
+        }];
+        let input = |main, size, current| NameInput {
+            main_fabric: main,
+            kind: "bow",
+            size,
+            styles: vec![],
+            current,
+            editing: None,
+        };
+        let idea = |i: NameInput<'_>| name_idea(&i, &others, &fabrics).map(|n| (n.name, n.taken));
+
+        // A stash fabric is written as the stash writes it.
+        assert_eq!(
+            idea(input("chicago bears", "large", "")),
+            Some(("Chicago Bears Bow Large".into(), false))
+        );
+        // A new fabric's name is used as typed.
+        assert_eq!(
+            idea(input("Moose Plaid", "", "")),
+            Some(("Moose Plaid Bow".into(), false))
+        );
+        // Nothing to say without a main fabric, or once the name says it.
+        assert_eq!(idea(input("", "large", "")), None);
+        assert_eq!(
+            idea(input("Chicago Bears", "large", "chicago bears bow large ")),
+            None
+        );
+        // Another accessory's name is shown as taken...
+        assert_eq!(
+            idea(input("Chicago Bears", "small", "")),
+            Some(("Chicago Bears Bow Small".into(), true))
+        );
+        // ...but not when it's this accessory's own name.
+        let mut own = input("Chicago Bears", "small", "Small Chicago Bears");
+        own.editing = Some(AccessoryId(3));
+        assert_eq!(idea(own), Some(("Chicago Bears Bow Small".into(), false)));
     }
 
     #[test]

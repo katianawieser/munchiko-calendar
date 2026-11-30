@@ -172,6 +172,7 @@ pub fn router(state: AppState) -> Router {
             "/accessories/partner-ideas",
             get(accessories::partner_ideas),
         )
+        .route("/accessories/name-idea", get(accessories::name_idea_part))
         .route(
             "/accessories/{id}",
             get(accessories::edit_form)

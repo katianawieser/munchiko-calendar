@@ -648,6 +648,20 @@ See README.md for the planning rules, data model and roadmap.
   Real-data copy 15→16: 56 accessories identical, child tables same, checks clean;
   real multipart save in Firefox 160. Note: only this/next year's holidays exist
   as events, so older occasions ("Superbowl throwback") have no event to pick.
+- **M16b done:** `src/naming.rs` (pure): `suggest_name(&NameParts { main_fabric,
+  kind, size, styles })` = fabric words (trailing "crepe"/"fabric"/"print" dropped,
+  never the whole name) + kind word ("Bow Tie" for a bow with the bow-tie style;
+  not added if the fabric name already ends with it) + size label; None without a
+  main fabric. `web/accessories.rs::name_idea(&NameInput, accessories, fabrics)`
+  (text inputs, so page + endpoint share it): stash fabric's spelling, new fabric
+  as typed; None if the name box already says it; `taken` if another accessory
+  has the name (shown, not offered). `GET /accessories/name-idea` →
+  `name_idea.html`; form shows "Suggested name: [chip]" under Name; colors.js
+  refreshes on name / main fabric / kind / size / style changes (400 ms, stale
+  replies dropped), click fills the name. Real data: 27 of 56 get an idea (29 have
+  no main fabric); sizes still empty until M16d. Verified in Firefox 160. Noted for
+  M16c: Name sits ABOVE the fabrics, so on a new item the idea appears after
+  you've scrolled past the name.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

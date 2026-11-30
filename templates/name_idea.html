@@ -1,0 +1,11 @@
+{#- The suggested name under the accessory form's name box (also sent alone
+    by GET /accessories/name-idea). Expects `name_idea`. Clicking it fills in
+    the name (colors.js); a name another accessory has is shown, not offered. -#}
+{%- if let Some(idea) = name_idea -%}
+<small class="muted">Suggested name:</small>
+{% if idea.taken -%}
+<span class="chip">{{ idea.name }}</span> <small class="muted">(another accessory has this name)</small>
+{%- else -%}
+<button type="button" class="chip partner-idea name-idea-button" data-name="{{ idea.name }}">{{ idea.name }}</button>
+{%- endif %}
+{%- endif %}

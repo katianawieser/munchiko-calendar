@@ -426,3 +426,57 @@ document.querySelectorAll(".partner-ideas").forEach((box) => {
   wire();
   showOrHide();
 });
+
+// Accessory form: the suggested name under the name box. The name is built
+// in Rust (naming::suggest_name: main fabric + kind + size); this asks the
+// server again when any of those (or the name) change, and fills the name
+// box when the suggestion is clicked. A typed name is never replaced.
+document.querySelectorAll(".name-idea").forEach((box) => {
+  const form = box.closest("form");
+  const name = form.querySelector('input[name="name"]');
+  const watched = [
+    ...form.querySelectorAll(
+      'input[name="name"], input[name="main_fabric"], select[name="kind"], select[name="size"], input[name="style"]'
+    ),
+  ];
+  let latest = 0;
+  let timer;
+
+  function wire() {
+    box.hidden = box.textContent.trim() === "";
+    box.querySelectorAll(".name-idea-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        name.value = button.dataset.name;
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+        box.hidden = true;
+      });
+    });
+  }
+
+  async function refresh() {
+    const ask = ++latest;
+    const params = new URLSearchParams();
+    for (const el of watched) {
+      if (el.type === "checkbox" && !el.checked) continue;
+      params.append(el.name, el.value);
+    }
+    params.append("editing", box.dataset.editing || "");
+    try {
+      const reply = await fetch(`/accessories/name-idea?${params}`);
+      if (!reply.ok || ask !== latest) return;
+      // Server-rendered (and escaped) by an Askama template.
+      box.innerHTML = await reply.text();
+      wire();
+    } catch {
+      // No suggestion is fine; the name box works without it.
+    }
+  }
+
+  watched.forEach((el) =>
+    el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 400);
+    })
+  );
+  wire();
+});

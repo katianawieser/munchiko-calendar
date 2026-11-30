@@ -23,6 +23,8 @@
   <label>Name
     <input name="name" value="{{ name }}" required autofocus>
   </label>
+  {#- Built from the main fabric, kind and size; colors.js keeps it up to date. -#}
+  <p class="name-idea" data-editing="{{ editing_id }}">{% include "name_idea.html" %}</p>
   <div class="grid details-grid">
     <label>Size
       <select name="size">
