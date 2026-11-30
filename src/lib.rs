@@ -26,4 +26,5 @@ pub mod photos;
 pub mod planner;
 pub mod shades;
 pub mod suggest;
+pub mod tidy;
 pub mod web;

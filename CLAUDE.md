@@ -698,6 +698,30 @@ See README.md for the planning rules, data model and roadmap.
   RENAME (no table rebuild). Real data: Baby Yoda Navy → sailor_bow. Shape is
   bows only: `read_form` drops it for other kinds, the row renders `hidden`
   (`is_bow()`), colors.js toggles it on kind change. Verified in Firefox 160.
+- **M16d done (M16 complete), her picks:** suggestions start ticked; unticked =
+  declined and remembered; descriptions only highlighted (edit by hand).
+  `src/tidy.rs` (pure, 9 tests): `suggestions(accessories, events, today,
+  declined)` → per accessory `Suggestion { value: models::DetailValue, evidence:
+  Evidence::{Description(byte range), Name(words), Partner(id)} }`, only for empty
+  fields (attachments: ones it lacks). Word rules, no regex crate: size word in
+  the name, or + item word (bow/bandana/sized/one…) ≤5 words later in the same
+  phrase (so "large orange pumpkins" doesn't count); pet = "for Mochi/Momo/cats",
+  else name's first word, else description starting "Momo's"; shape (bows) "bow
+  tie"/"no tails" → bow tie, other "tails" → sailor bow; attachments velcro/clip/
+  elastic/neck loop/"loop… collar"/"tie bandana"; first event = event name in the
+  description ignoring case/spaces/apostrophes, whole words, not after
+  "reused/also/again", most recent started one else next. Sets: partner's size
+  (Large↔Small) and pet (saved or read) suggest the opposite. Migration 0019
+  `declined_details` (accessory CASCADE, field CHECK, value text; **future
+  accessories rebuilds must save it**). `Repository::{declined_details,
+  fill_in_details}` (one transaction; UPDATE … WHERE field IS NULL, shape only
+  on bows; attachments merged in order). `web/tidy.rs`: GET/POST
+  /accessories/tidy, keys "id:field:value", hidden `shown` + `accept`; Save
+  recomputes and acts only on live suggestions; notice "Filled in N details. M
+  won't be suggested again."; Accessories head shows "✨ Fill in details (N)"
+  while N > 0. Real-data copy: 41 accessories, 75 suggestions, all matched her
+  descriptions except one doubtful (Winter Gondola Pajama "Christmas pet pajama
+  set" → Christmas 2026); real Firefox save filled 74, declined 1, page empty.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

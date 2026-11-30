@@ -212,7 +212,7 @@ pub enum AccessoryStatus {
 /// How big an accessory is. In practice the large one is usually Mochi's
 /// (the dog) and the small one Momo's (the cat), but that's for
 /// [`AccessoryDetails::made_for`] to say.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Size {
     Small,
     Medium,
@@ -279,6 +279,33 @@ impl AccessoryDetails {
         attachments.dedup();
         self.attachments = attachments;
         self
+    }
+}
+
+/// One value for one of an accessory's details: what the tidy page
+/// suggests (read from a name or description) and what it remembers when a
+/// suggestion is declined. Attachments are one each, so each can be
+/// accepted or declined on its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum DetailValue {
+    Size(Size),
+    MadeFor(Pet),
+    Shape(Shape),
+    FirstEvent(EventId),
+    Attachment(Attachment),
+}
+
+impl DetailValue {
+    /// Whether `details` already says something for this value's field
+    /// (for an attachment: already has that attachment).
+    pub fn is_filled_in(&self, details: &AccessoryDetails) -> bool {
+        match self {
+            DetailValue::Size(_) => details.size.is_some(),
+            DetailValue::MadeFor(_) => details.made_for.is_some(),
+            DetailValue::Shape(_) => details.shape.is_some(),
+            DetailValue::FirstEvent(_) => details.first_event.is_some(),
+            DetailValue::Attachment(a) => details.attachments.contains(a),
+        }
     }
 }
 

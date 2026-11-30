@@ -11,7 +11,7 @@ use tower::ServiceExt;
 
 use super::{AppState, router};
 use crate::db::{NewEvent, Repository};
-use crate::models::{EventKind, PostPlanId};
+use crate::models::{Attachment, EventKind, PostPlanId, Shape, Size};
 use std::sync::LazyLock;
 
 use image::ImageFormat;
@@ -3360,4 +3360,79 @@ async fn the_shape_row_is_shown_for_bows_only() {
     assert!(bow.contains("class=\"style-boxes bow-shape\" >"));
     let (_, scarf) = get(&app, "/accessories/3").await;
     assert!(scarf.contains("class=\"style-boxes bow-shape\" hidden>"));
+}
+
+#[tokio::test]
+async fn the_tidy_page_fills_in_ticked_details_and_remembers_the_rest() {
+    let (app, db, _) = setup(d(2026, 10, 5)).await;
+    // Nothing in the example data says a size, pet, shape…: no link, empty page.
+    let (_, list) = get(&app, "/accessories").await;
+    assert!(!list.contains("/accessories/tidy"));
+    let (_, html) = get(&app, "/accessories/tidy").await;
+    assert!(html.contains("Nothing left to suggest"));
+
+    let body = bow_form(
+        "Moose+Bow+Tie",
+        "main_fabric=&middle_fabric=&accent_fabric=",
+    )
+    .replace(
+        "description=",
+        "description=Small+velcro+bow+tie%2C+made+for+Mochi",
+    );
+    assert_eq!(
+        post(&app, "/accessories", &body).await.status,
+        StatusCode::SEE_OTHER
+    );
+
+    let (_, list) = get(&app, "/accessories").await;
+    assert!(list.contains("✨ Fill in details (1)"), "{list}");
+    let (_, html) = get(&app, "/accessories/tidy").await;
+    // The words read are marked (overlapping ones joined).
+    assert!(
+        html.contains("<mark>Small velcro bow tie</mark>, made <mark>for Mochi</mark>"),
+        "{html}"
+    );
+    for key in [
+        "4:size:small",
+        "4:made_for:mochi",
+        "4:shape:bow_tie",
+        "4:attachment:velcro",
+    ] {
+        assert!(
+            html.contains(&format!("name=\"accept\" value=\"{key}\" checked>")),
+            "{key}"
+        );
+    }
+
+    // Untick "made for Mochi"; a made-up key is ignored.
+    let reply = post(
+        &app,
+        "/accessories/tidy",
+        "shown=4%3Asize%3Asmall&accept=4%3Asize%3Asmall\
+         &shown=4%3Amade_for%3Amochi\
+         &shown=4%3Ashape%3Abow_tie&accept=4%3Ashape%3Abow_tie\
+         &shown=4%3Aattachment%3Avelcro&accept=4%3Aattachment%3Avelcro\
+         &shown=1%3Asize%3Alarge&accept=1%3Asize%3Alarge",
+    )
+    .await;
+    assert_eq!(
+        reply.location.as_deref(),
+        Some("/accessories/tidy?filled=3&declined=1")
+    );
+    let moose = db.get_accessory(AccessoryId(4)).await.unwrap().details;
+    assert_eq!(moose.size, Some(Size::Small));
+    assert_eq!(moose.shape, Some(Shape::BowTie));
+    assert_eq!(moose.attachments, [Attachment::Velcro]);
+    assert_eq!(moose.made_for, None, "declined");
+    assert_eq!(
+        db.get_accessory(AccessoryId(1)).await.unwrap().details.size,
+        None
+    );
+
+    // Everything decided: the page says so, and the link is gone.
+    let (_, html) = get(&app, "/accessories/tidy?filled=3&declined=1").await;
+    assert!(html.contains("Filled in 3 details. 1 won&#39;t be suggested again."));
+    assert!(html.contains("Nothing left to suggest"));
+    let (_, list) = get(&app, "/accessories").await;
+    assert!(!list.contains("/accessories/tidy"));
 }

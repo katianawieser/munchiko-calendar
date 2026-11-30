@@ -30,6 +30,7 @@ mod palette;
 mod photos;
 mod posts;
 mod series;
+mod tidy;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -173,6 +174,7 @@ pub fn router(state: AppState) -> Router {
             get(accessories::partner_ideas),
         )
         .route("/accessories/name-idea", get(accessories::name_idea_part))
+        .route("/accessories/tidy", get(tidy::page).post(tidy::save))
         .route(
             "/accessories/{id}",
             get(accessories::edit_form)

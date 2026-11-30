@@ -470,3 +470,16 @@ button.link-button {
 .more-details > summary small { font-weight: normal; margin-left: 0.5rem; }
 .other-versions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .other-versions [role="button"] { width: auto; padding: 0.35rem 0.8rem; }
+
+/* The tidy page: one card per accessory, photo beside its suggestions. */
+.tidy-card { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; align-items: start; }
+.tidy-photo { width: 5rem; height: 5rem; border-radius: var(--pico-border-radius); overflow: hidden; background: var(--pico-muted-border-color); }
+.tidy-photo img { width: 100%; height: 100%; object-fit: cover; }
+.tidy-name { margin-bottom: 0.25rem; }
+.tidy-name a { font-size: 0.85em; margin-left: 0.5rem; }
+.tidy-description { font-size: 0.9em; margin-bottom: 0.5rem; }
+.tidy-description mark { padding: 0 0.1em; }
+.tidy-item { display: block; margin-bottom: 0.25rem; }
+.tidy-item small { margin-left: 0.25rem; }
+/* Save stays in reach while scrolling a long list. */
+.tidy-save { position: sticky; bottom: 0; background: var(--pico-background-color); padding: 0.75rem 0; margin-bottom: 0; border-top: 1px solid var(--pico-muted-border-color); }

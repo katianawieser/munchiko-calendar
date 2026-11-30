@@ -21,6 +21,7 @@ use super::forms::{
 };
 use super::outfits;
 use super::photos::{self, FormWithPhotos, IdeaGroup, PhotoSection};
+use super::tidy;
 use super::{AppError, AppState, load_usage, render};
 use crate::db::{DbError, NewAccessory, NewFabric};
 use crate::models::{
@@ -116,6 +117,8 @@ struct AccessoriesPage {
     controls: Controls,
     /// This page's address including filters, so status buttons come back here.
     back: String,
+    /// Accessories the tidy page has details to suggest for (link hidden at 0).
+    tidy_count: usize,
 }
 
 /// "bow tie (no tails)" → "bow tie": a form label without its explanation.
@@ -258,6 +261,7 @@ pub async fn list(
         card_size: browse.size_name(),
         controls,
         back,
+        tidy_count: tidy::count(&state).await?,
     })?
     .into_response();
     for (name, value) in browse.cookies() {

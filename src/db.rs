@@ -182,6 +182,62 @@ sql_text!(Attachment {
     TiesOn => "ties_on",
 });
 
+/// A detail as `declined_details` stores it: (field, value).
+fn detail_to_sql(value: &DetailValue) -> (&'static str, String) {
+    match value {
+        DetailValue::Size(s) => ("size", s.to_sql().into()),
+        DetailValue::MadeFor(p) => ("made_for", p.to_sql().into()),
+        DetailValue::Shape(s) => ("shape", s.to_sql().into()),
+        DetailValue::FirstEvent(e) => ("first_event", e.0.to_string()),
+        DetailValue::Attachment(a) => ("attachment", a.to_sql().into()),
+    }
+}
+
+fn detail_from_sql(field: &str, value: &str) -> Result<DetailValue> {
+    Ok(match field {
+        "size" => DetailValue::Size(Size::from_sql(value)?),
+        "made_for" => DetailValue::MadeFor(Pet::from_sql(value)?),
+        "shape" => DetailValue::Shape(Shape::from_sql(value)?),
+        "first_event" => DetailValue::FirstEvent(EventId(value.parse().map_err(|_| {
+            DbError::Corrupt(format!("declined first_event {value:?} isn't an id"))
+        })?)),
+        "attachment" => DetailValue::Attachment(Attachment::from_sql(value)?),
+        other => return Err(DbError::Corrupt(format!("unknown detail field {other:?}"))),
+    })
+}
+
+/// Add `attachment` to an accessory's list (kept in list order). False if
+/// it was already there or the accessory is gone.
+async fn add_attachment(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    id: AccessoryId,
+    attachment: Attachment,
+) -> Result<bool> {
+    let saved: Option<Json<Vec<String>>> =
+        sqlx::query_scalar("SELECT attachments FROM accessories WHERE id = ?")
+            .bind(id.0)
+            .fetch_optional(&mut **tx)
+            .await?;
+    let Some(Json(saved)) = saved else {
+        return Ok(false);
+    };
+    let current = saved
+        .iter()
+        .map(|a| Attachment::from_sql(a))
+        .collect::<Result<Vec<_>>>()?;
+    if current.contains(&attachment) {
+        return Ok(false);
+    }
+    let details =
+        AccessoryDetails::default().with_attachments(current.into_iter().chain([attachment]));
+    sqlx::query("UPDATE accessories SET attachments = ? WHERE id = ?")
+        .bind(attachments_json(&details))
+        .bind(id.0)
+        .execute(&mut **tx)
+        .await?;
+    Ok(true)
+}
+
 /// An accessory's attachments as the JSON array its `attachments` column holds.
 fn attachments_json(details: &AccessoryDetails) -> Json<Vec<&'static str>> {
     Json(details.attachments.iter().map(|a| a.to_sql()).collect())
@@ -1414,6 +1470,76 @@ impl Repository {
             .execute(&self.pool)
             .await?;
         Ok(())
+    }
+
+    /// Details the tidy page was told not to suggest again (M16d).
+    pub async fn declined_details(&self) -> Result<Vec<(AccessoryId, DetailValue)>> {
+        let rows: Vec<(i64, String, String)> = sqlx::query_as(
+            "SELECT accessory_id, field, value FROM declined_details
+             ORDER BY accessory_id, field, value",
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        rows.into_iter()
+            .map(|(id, field, value)| Ok((AccessoryId(id), detail_from_sql(&field, &value)?)))
+            .collect()
+    }
+
+    /// The tidy page's Save: fill in each `accept`ed detail and remember each
+    /// `decline`d one, all or nothing. A field is only filled in while it's
+    /// still empty (so nothing typed in since the page was opened is
+    /// replaced), and a shape only on a bow. Returns how many were filled in.
+    pub async fn fill_in_details(
+        &self,
+        accept: &[(AccessoryId, DetailValue)],
+        decline: &[(AccessoryId, DetailValue)],
+    ) -> Result<usize> {
+        let mut tx = self.pool.begin().await?;
+        let mut filled = 0;
+        for (id, value) in accept {
+            let result = match value {
+                DetailValue::Size(size) => {
+                    sqlx::query("UPDATE accessories SET size = ? WHERE id = ? AND size IS NULL")
+                        .bind(size.to_sql())
+                }
+                DetailValue::MadeFor(pet) => sqlx::query(
+                    "UPDATE accessories SET made_for = ? WHERE id = ? AND made_for IS NULL",
+                )
+                .bind(pet.to_sql()),
+                DetailValue::Shape(shape) => sqlx::query(
+                    "UPDATE accessories SET shape = ?
+                     WHERE id = ? AND shape IS NULL AND kind = 'bow'",
+                )
+                .bind(shape.to_sql()),
+                DetailValue::FirstEvent(event) => sqlx::query(
+                    "UPDATE accessories SET first_event_id = ?
+                     WHERE id = ? AND first_event_id IS NULL",
+                )
+                .bind(event.0),
+                DetailValue::Attachment(attachment) => {
+                    filled += usize::from(add_attachment(&mut tx, *id, *attachment).await?);
+                    continue;
+                }
+            }
+            .bind(id.0)
+            .execute(&mut *tx)
+            .await?;
+            filled += result.rows_affected() as usize;
+        }
+        for (id, value) in decline {
+            let (field, text) = detail_to_sql(value);
+            sqlx::query(
+                "INSERT OR IGNORE INTO declined_details (accessory_id, field, value)
+                 VALUES (?, ?, ?)",
+            )
+            .bind(id.0)
+            .bind(field)
+            .bind(text)
+            .execute(&mut *tx)
+            .await?;
+        }
+        tx.commit().await?;
+        Ok(filled)
     }
 
     /// Fails with `InUse` while a post plan has it in a look. Its fabric list
@@ -3161,6 +3287,73 @@ mod tests {
                 None, // only bows have a shape
                 None,
             ]
+        );
+    }
+
+    #[tokio::test]
+    async fn tidy_details_fill_only_empty_fields_and_declines_are_kept() {
+        let db = Repository::in_memory().await.unwrap();
+        let tie = db
+            .create_accessory(&bow("Moose Bow Tie", &[]))
+            .await
+            .unwrap();
+        let mut sized = bow("Fig Large", &[]);
+        sized.details.size = Some(Size::Large);
+        sized.details.attachments = vec![Attachment::NeckLoop];
+        let sized = db.create_accessory(&sized).await.unwrap();
+        let mut scarf = bow("Fox bandana", &[]);
+        scarf.kind = AccessoryKind::Scarf;
+        let scarf = db.create_accessory(&scarf).await.unwrap();
+
+        use DetailValue as V;
+        let filled = db
+            .fill_in_details(
+                &[
+                    (tie, V::Size(Size::Small)),
+                    (tie, V::Shape(Shape::BowTie)),
+                    (tie, V::Attachment(Attachment::Velcro)),
+                    (sized, V::Size(Size::Small)), // already Large: kept
+                    (sized, V::Attachment(Attachment::Velcro)),
+                    (sized, V::Attachment(Attachment::NeckLoop)), // already there
+                    (scarf, V::Shape(Shape::SailorBow)),          // not a bow
+                ],
+                &[
+                    (tie, V::MadeFor(Pet::Mochi)),
+                    (scarf, V::FirstEvent(EventId(20))),
+                ],
+            )
+            .await
+            .unwrap();
+        assert_eq!(filled, 4);
+
+        let tie_details = db.get_accessory(tie).await.unwrap().details;
+        assert_eq!(tie_details.size, Some(Size::Small));
+        assert_eq!(tie_details.shape, Some(Shape::BowTie));
+        assert_eq!(tie_details.attachments, [Attachment::Velcro]);
+        let sized_details = db.get_accessory(sized).await.unwrap().details;
+        assert_eq!(sized_details.size, Some(Size::Large), "never replaced");
+        assert_eq!(
+            sized_details.attachments,
+            [Attachment::Velcro, Attachment::NeckLoop],
+            "added in list order"
+        );
+        assert_eq!(db.get_accessory(scarf).await.unwrap().details.shape, None);
+
+        assert_eq!(
+            db.declined_details().await.unwrap(),
+            [
+                (tie, V::MadeFor(Pet::Mochi)),
+                (scarf, V::FirstEvent(EventId(20)))
+            ]
+        );
+        // Declining twice is fine; deleting the accessory forgets them.
+        db.fill_in_details(&[], &[(tie, V::MadeFor(Pet::Mochi))])
+            .await
+            .unwrap();
+        db.delete_accessory(scarf).await.unwrap();
+        assert_eq!(
+            db.declined_details().await.unwrap(),
+            [(tie, V::MadeFor(Pet::Mochi))]
         );
     }
 

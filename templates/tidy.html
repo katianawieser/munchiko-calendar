@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Fill in details{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Fill in details</h2>
+  <div class="head-actions">
+    <a href="/accessories" role="button" class="secondary outline">Back to accessories</a>
+  </div>
+</div>
+{% if let Some(text) = notice %}<p class="notice good">✓ {{ text }}</p>{% endif %}
+
+{% if cards.is_empty() %}
+<p class="muted">Nothing left to suggest: every size, pet, shape, attachment and first occasion the names and descriptions mention is filled in or was declined.</p>
+{% else %}
+<p class="muted">Read from each accessory's name and description; the words they came from are <mark>highlighted</mark>. Ticked ones are filled in when you save, unticked ones won't be suggested again. Only empty fields are filled in. Descriptions aren't changed: use <em>Edit</em> to shorten one.</p>
+
+<form method="post" action="/accessories/tidy">
+  {% for card in cards %}
+  <article class="tidy-card">
+    <a href="{{ card.href }}" class="tidy-photo" tabindex="-1" aria-hidden="true">{% if let Some(src) = card.thumb %}<img src="{{ src }}" alt="" loading="lazy">{% endif %}</a>
+    <div>
+      <p class="tidy-name"><strong>{{ card.name }}</strong> <a href="{{ card.href }}" class="muted">Edit</a></p>
+      {% if !card.description.is_empty() %}<p class="tidy-description">{% for piece in card.description %}{% if piece.marked %}<mark>{{ piece.text }}</mark>{% else %}{{ piece.text }}{% endif %}{% endfor %}</p>{% endif %}
+      {% for item in card.items %}
+      <input type="hidden" name="shown" value="{{ item.key }}">
+      <label class="tidy-item"><input type="checkbox" name="accept" value="{{ item.key }}" checked> <strong>{{ item.field }}:</strong> {{ item.value }} <small class="muted">{{ item.why }}</small></label>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+  <div class="form-actions tidy-save">
+    <button type="submit">Save ticked, decline the rest</button>
+    <span class="muted">{{ total }} suggestions for {{ cards.len() }} accessories</span>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
