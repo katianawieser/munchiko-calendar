@@ -481,3 +481,13 @@ document.querySelectorAll(".name-idea").forEach((box) => {
   );
   wire();
 });
+
+// Accessory form: the shape row is only for bows. The server renders it
+// shown or hidden for the saved kind and ignores a shape sent for any other
+// kind; this only keeps the row in step as the kind is changed.
+document.querySelectorAll(".bow-shape").forEach((row) => {
+  const kind = row.closest("form").querySelector('select[name="kind"]');
+  kind.addEventListener("change", () => {
+    row.hidden = kind.value !== "bow";
+  });
+});

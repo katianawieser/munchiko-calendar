@@ -2272,7 +2272,7 @@ async fn accessory_details_are_picked_saved_and_shown() {
         html.contains("<option value=\"mochi\" >Mochi</option>"),
         "{html}"
     );
-    assert!(html.contains("name=\"shape\" value=\"bow_tie\" > bow tie</label>"));
+    assert!(html.contains("name=\"shape\" value=\"bow_tie\" > bow tie (no tails)</label>"));
     assert!(html.contains("name=\"shape\" value=\"\" checked> not said</label>"));
     assert!(html.contains("name=\"attaches\" value=\"elastic\" > elastic</label>"));
     assert!(html.contains("Halloween · Oct 31, 2026"));
@@ -2280,7 +2280,7 @@ async fn accessory_details_are_picked_saved_and_shown() {
     let body = format!(
         "kind=bow&status=ready&name=Bat+bow+Small&color_hex=&color_name=&main_fabric=\
          &middle_fabric=&accent_fabric=&source=handmade&brand=&make_days=&partner=&quantity=\
-         &size=small&made_for=momo&first_event={}&shape=no_tails&attaches=elastic&attaches=velcro",
+         &size=small&made_for=momo&first_event={}&shape=sailor_bow&attaches=elastic&attaches=velcro",
         event.0
     );
     let reply = post(&app, "/accessories", &body).await;
@@ -2300,10 +2300,10 @@ async fn accessory_details_are_picked_saved_and_shown() {
     assert!(html.contains("<option value=\"momo\" selected>Momo</option>"));
     assert!(html.contains(&format!("<option value=\"{}\" selected>", event.0)));
     assert!(html.contains("value=\"velcro\" checked> velcro"));
-    assert!(html.contains("name=\"shape\" value=\"no_tails\" checked> no tails"));
+    assert!(html.contains("name=\"shape\" value=\"sailor_bow\" checked> sailor bow (tails)"));
     let (_, html) = get(&app, "/accessories").await;
     assert!(
-        html.contains("Small · for Momo · no tails, velcro, elastic"),
+        html.contains("Small · for Momo · sailor bow, velcro, elastic"),
         "{html}"
     );
 
@@ -3350,4 +3350,14 @@ async fn more_details_fold_open_only_when_used() {
     let reply = post(&app, "/accessories", &body).await;
     assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
     assert!(reply.html.contains("<details class=\"more-details\" open>"));
+}
+
+#[tokio::test]
+async fn the_shape_row_is_shown_for_bows_only() {
+    let (app, _, _) = setup(d(2026, 10, 5)).await;
+    // Pumpkin bow (1) is a bow; Ghost scarf (3) isn't.
+    let (_, bow) = get(&app, "/accessories/1").await;
+    assert!(bow.contains("class=\"style-boxes bow-shape\" >"));
+    let (_, scarf) = get(&app, "/accessories/3").await;
+    assert!(scarf.contains("class=\"style-boxes bow-shape\" hidden>"));
 }

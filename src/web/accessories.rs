@@ -118,12 +118,17 @@ struct AccessoriesPage {
     back: String,
 }
 
+/// "bow tie (no tails)" → "bow tie": a form label without its explanation.
+fn short_label(label: &str) -> &str {
+    label.split(" (").next().unwrap_or(label)
+}
+
 /// An accessory's size, pet, shape and attachments in a few words for
 /// lists: "Large · for Mochi · bow tie, velcro". Empty if none are set.
 fn describe_details(details: &AccessoryDetails) -> String {
     let styles: Vec<&str> = details
         .shape
-        .map(|s| label_of(&SHAPES, s))
+        .map(|s| short_label(label_of(&SHAPES, s)))
         .into_iter()
         .chain(
             details
@@ -863,6 +868,14 @@ impl AccessoryFormPage {
         .with_name_idea(editing_id, accessories, fabrics)
     }
 
+    /// Whether the kind chosen is a bow, the only kind with a shape. (The
+    /// page script shows and hides the shape row as the kind changes.)
+    fn is_bow(&self) -> bool {
+        self.kind_choices
+            .iter()
+            .any(|c| c.selected && c.value == "bow")
+    }
+
     /// Whether "More details" starts open: when one of the fields in it is
     /// filled in (so nothing saved is hidden), or after a mistake (the
     /// message may be about one of them).
@@ -941,7 +954,7 @@ fn read_form(
     events: &[Event],
 ) -> Result<AccessoryInput, Vec<String>> {
     let mut errors = Vec::new();
-    let details = read_details(form, events).unwrap_or_else(|problems| {
+    let mut details = read_details(form, events).unwrap_or_else(|problems| {
         errors.extend(problems);
         AccessoryDetails::default()
     });
@@ -953,6 +966,11 @@ fn read_form(
     let kind = parse_choice(&KINDS, &form.text("kind"));
     if kind.is_none() {
         errors.push("Choose what kind of accessory it is.".to_string());
+    }
+    // Only bows have a shape; one picked before switching the kind to a
+    // scarf (say) is dropped rather than saved.
+    if kind != Some(AccessoryKind::Bow) {
+        details.shape = None;
     }
     let status = parse_choice(&STATUSES, &form.text("status"));
     if status.is_none() {
@@ -1688,7 +1706,7 @@ mod tests {
             size: Some(Size::Large),
             made_for: Some(Pet::Mochi),
             first_event: Some(EventId(5)),
-            shape: Some(Shape::LongTails),
+            shape: Some(Shape::SailorBow),
             attachments: vec![Attachment::Clip],
         };
         let copy = other_version(&original, Pet::Momo);
@@ -1698,7 +1716,7 @@ mod tests {
         assert_eq!(copy.fabrics, original.fabrics);
         assert_eq!(copy.tags, original.tags);
         assert_eq!(copy.details.first_event, Some(EventId(5)));
-        assert_eq!(copy.details.shape, Some(Shape::LongTails));
+        assert_eq!(copy.details.shape, Some(Shape::SailorBow));
         assert_eq!(copy.details.attachments, [Attachment::Clip]);
         // Per pet.
         assert_eq!(copy.details.made_for, Some(Pet::Momo));
@@ -1724,5 +1742,27 @@ mod tests {
         scarf.description.clear();
         scarf.quantity = 2;
         assert!(AccessoryFormPage::new(Some(&scarf), &[], &[]).more_open());
+    }
+
+    #[test]
+    fn only_bows_keep_a_shape() {
+        let fields = |kind| {
+            form(&[
+                ("kind", kind),
+                ("status", "ready"),
+                ("name", "Fox"),
+                ("shape", "sailor_bow"),
+            ])
+        };
+        let shape = |kind| {
+            read_form(&fields(kind), None, &[], &[], &[])
+                .ok()
+                .unwrap()
+                .accessory
+                .details
+                .shape
+        };
+        assert_eq!(shape("bow"), Some(Shape::SailorBow));
+        assert_eq!(shape("scarf"), None, "picked, then the kind changed");
     }
 }

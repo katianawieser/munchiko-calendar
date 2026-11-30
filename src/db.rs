@@ -173,7 +173,7 @@ sql_text!(AccessoryKind {
     Prop => "prop",
 });
 sql_text!(Size { Small => "small", Medium => "medium", Large => "large" });
-sql_text!(Shape { BowTie => "bow_tie", NoTails => "no_tails", LongTails => "long_tails" });
+sql_text!(Shape { BowTie => "bow_tie", SailorBow => "sailor_bow" });
 sql_text!(Attachment {
     Velcro => "velcro",
     Clip => "clip",
@@ -3118,12 +3118,50 @@ mod tests {
             [Attachment::Velcro, Attachment::NeckLoop]
         );
         let ghost = get(2).await.unwrap().details;
-        assert_eq!(ghost.shape, Some(Shape::LongTails));
+        assert_eq!(ghost.shape, Some(Shape::SailorBow), "after 0018: tails");
         assert_eq!(ghost.attachments, [Attachment::Clip]);
         let fox = get(3).await.unwrap().details;
         assert_eq!(fox.shape, None);
         assert_eq!(fox.attachments, [Attachment::TiesOn]);
         assert_eq!(get(4).await.unwrap().details, AccessoryDetails::default());
+    }
+
+    #[tokio::test]
+    async fn migration_0018_makes_shape_tails_or_no_tails() {
+        // Shapes as 0017 saved them.
+        let pool = database_at_version(17).await;
+        sqlx::raw_sql(
+            "INSERT INTO accessories (id, kind, name, source, status, shape) VALUES
+                 (1, 'bow', 'Moose bow tie', 'handmade', 'ready', 'bow_tie'),
+                 (2, 'bow', 'Dogs layered', 'handmade', 'ready', 'no_tails'),
+                 (3, 'bow', 'Baby Yoda Navy', 'handmade', 'ready', 'long_tails'),
+                 (4, 'scarf', 'Fox bandana', 'bought', 'ready', 'long_tails'),
+                 (5, 'bow', 'Plain bow', 'handmade', 'ready', NULL);",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        let db = Repository::migrate(pool).await.unwrap();
+        let mut shapes = Vec::new();
+        for id in 1..=5 {
+            shapes.push(
+                db.get_accessory(AccessoryId(id))
+                    .await
+                    .unwrap()
+                    .details
+                    .shape,
+            );
+        }
+        assert_eq!(
+            shapes,
+            [
+                Some(Shape::BowTie),
+                Some(Shape::BowTie),
+                Some(Shape::SailorBow),
+                None, // only bows have a shape
+                None,
+            ]
+        );
     }
 
     #[tokio::test]

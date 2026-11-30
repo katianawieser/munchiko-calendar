@@ -233,14 +233,15 @@ impl Size {
     }
 }
 
-/// A bow's shape: the "bow tie" / "no tails" / "long tails" that
-/// descriptions kept spelling out. At most one per accessory (a bow tie has
-/// no tails, so ticking both said the same thing twice).
+/// A bow's shape. Every bow is pinched in the middle, so the only visible
+/// difference is the tails: a bow tie has none, a sailor bow has them.
+/// Only bows have a shape.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Shape {
+    /// No tails.
     BowTie,
-    NoTails,
-    LongTails,
+    /// With tails.
+    SailorBow,
 }
 
 /// How an accessory is put on. An accessory can have several (a neck loop

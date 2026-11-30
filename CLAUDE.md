@@ -689,6 +689,15 @@ See README.md for the planning rules, data model and roadmap.
   (`attaches`); `naming::NameParts.shape` ("Bow Tie" for that shape). Real-data
   copy 16→17: no styles were saved yet, other columns identical, checks clean.
   Verified in Firefox 160.
+- **Bow shape = tails or not (her correction):** every bow is pinched in the
+  middle, so shape is only visual: `Shape::{BowTie (no tails), SailorBow
+  (tails)}`, labels "bow tie (no tails)" / "sailor bow (tails)" (lists show
+  the part before the bracket, `short_label`). Migration 0018 (her real db had
+  already run 0017, so 0017 is NOT edited): new column with the new CHECK, copy
+  (bow_tie/no_tails → bow_tie, long_tails → sailor_bow, bows only), DROP old,
+  RENAME (no table rebuild). Real data: Baby Yoda Navy → sailor_bow. Shape is
+  bows only: `read_form` drops it for other kinds, the row renders `hidden`
+  (`is_bow()`), colors.js toggles it on kind change. Verified in Firefox 160.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

@@ -224,11 +224,11 @@ pub const SIZES: [(Size, &str, &str); 3] = [
     (Size::Large, "large", "Large"),
 ];
 
-/// The accessory form's shape choices (one at most).
-pub const SHAPES: [(Shape, &str, &str); 3] = [
-    (Shape::BowTie, "bow_tie", "bow tie"),
-    (Shape::NoTails, "no_tails", "no tails"),
-    (Shape::LongTails, "long_tails", "long tails"),
+/// The accessory form's shape choices (bows only, one at most). Lists use
+/// the short name before the brackets (see `describe_details`).
+pub const SHAPES: [(Shape, &str, &str); 2] = [
+    (Shape::BowTie, "bow_tie", "bow tie (no tails)"),
+    (Shape::SailorBow, "sailor_bow", "sailor bow (tails)"),
 ];
 
 /// The accessory form's "Attaches with" ticks, in the enum's order.

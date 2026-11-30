@@ -33,9 +33,9 @@
       </select>
     </label>
   </div>
-  {#- Shape is one choice (a bow tie has no tails, so they can't both be
-      ticked); a bow can attach in several ways (a neck loop with velcro). -#}
-  <fieldset class="style-boxes">
+  {#- Shape is one choice, and only for bows (colors.js hides it for other
+      kinds); a bow can attach in several ways (a neck loop with velcro). -#}
+  <fieldset class="style-boxes bow-shape" {% if !is_bow() %}hidden{% endif %}>
     <legend>Shape</legend>
     {% for c in shape_choices %}<label class="inline-check"><input type="radio" name="shape" value="{{ c.value }}" {% if c.selected %}checked{% endif %}> {{ c.label }}</label>{% endfor %}
   </fieldset>
