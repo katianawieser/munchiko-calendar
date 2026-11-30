@@ -277,7 +277,7 @@ pub fn build_timeline_on(
                 let order_on = ready_by - days(lead.shipping_days);
                 let mut task = PlanTask::new(
                     TaskKind::OrderAccessory,
-                    format!("Order {} ({}) for {}", acc.name, acc.kind.label(), look.pet),
+                    format!("Order {} for {}", acc.name, look.pet),
                     order_on,
                     order_on,
                 );
@@ -296,12 +296,7 @@ pub fn build_timeline_on(
                 let (start, due) = window(ready_by, work);
                 let mut task = PlanTask::new(
                     TaskKind::MakeAccessory,
-                    format!(
-                        "{verb} {} ({}) for {}",
-                        acc.name,
-                        acc.kind.label(),
-                        look.pet
-                    ),
+                    format!("{verb} {} for {}", acc.name, look.pet),
                     start,
                     due,
                 );
@@ -610,6 +605,13 @@ mod tests {
             bat.start,
             d(2026, 10, 26),
             "per-bow make_days override is used"
+        );
+        // Titles name the item and pet only: the kind would repeat what the
+        // name usually says ("Pumpkin bow (bow)").
+        assert!(
+            pumpkin.title.starts_with("Make Pumpkin bow for "),
+            "{}",
+            pumpkin.title
         );
 
         // Orange velvet is out of stock: it must be bought before the pumpkin bow starts.

@@ -100,7 +100,7 @@ fn date_long(date: NaiveDate) -> String {
 
 /// Where an idea stands: what's left to do and the soonest it could post.
 struct IdeaStatus {
-    /// "Everything to wear is ready" or "Still to do: Make Yellow Wheat (bow) for Momo".
+    /// "Everything to wear is ready" or "Still to do: Make Yellow Wheat for Momo".
     summary: String,
     /// `None` if it can't be planned (something it uses has gone missing).
     earliest: Option<NaiveDate>,
