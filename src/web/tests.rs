@@ -2260,6 +2260,66 @@ async fn both_pets_in_one_bow_warns_until_there_are_two() {
     assert!(!html.contains("both wear"));
 }
 
+#[tokio::test]
+async fn accessory_details_are_picked_saved_and_shown() {
+    let (app, db, _) = setup(d(2026, 10, 5)).await;
+    let event = halloween(&db).await;
+
+    // The new form offers them, all empty.
+    let (_, html) = get(&app, "/accessories/new").await;
+    assert!(html.contains("<select name=\"size\">"));
+    assert!(
+        html.contains("<option value=\"mochi\" >Mochi</option>"),
+        "{html}"
+    );
+    assert!(html.contains("value=\"bow_tie\" > bow tie</label>"));
+    assert!(html.contains("Halloween · Oct 31, 2026"));
+
+    let body = format!(
+        "kind=bow&status=ready&name=Bat+bow+Small&color_hex=&color_name=&main_fabric=\
+         &middle_fabric=&accent_fabric=&source=handmade&brand=&make_days=&partner=&quantity=\
+         &size=small&made_for=momo&first_event={}&style=velcro&style=no_tails",
+        event.0
+    );
+    let reply = post(&app, "/accessories", &body).await;
+    assert_eq!(reply.status, StatusCode::SEE_OTHER, "{}", reply.html);
+    let saved = db
+        .list_accessories()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|a| a.name == "Bat bow Small")
+        .unwrap();
+    assert_eq!(saved.details.first_event, Some(event));
+
+    // The edit form shows them chosen; the list says them in a few words.
+    let (_, html) = get(&app, &format!("/accessories/{}", saved.id.0)).await;
+    assert!(html.contains("<option value=\"small\" selected>Small</option>"));
+    assert!(html.contains("<option value=\"momo\" selected>Momo</option>"));
+    assert!(html.contains(&format!("<option value=\"{}\" selected>", event.0)));
+    assert!(html.contains("value=\"velcro\" checked> velcro"));
+    let (_, html) = get(&app, "/accessories").await;
+    assert!(
+        html.contains("Small · for Momo · no tails, velcro"),
+        "{html}"
+    );
+
+    // A value that isn't a choice is explained, and the rest is kept.
+    let reply = post(
+        &app,
+        "/accessories",
+        &body.replace("size=small", "size=huge"),
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(reply.html.contains("Choose a size from the list."));
+    assert!(
+        reply
+            .html
+            .contains("<option value=\"momo\" selected>Momo</option>")
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Outfits (M11c1)
 // ---------------------------------------------------------------------------
@@ -2968,6 +3028,7 @@ async fn partner_ideas_come_from_fabrics_and_names() {
             status: AccessoryStatus::Idea,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         })
         .await
         .unwrap();

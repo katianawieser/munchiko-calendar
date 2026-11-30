@@ -9,21 +9,23 @@ use axum::Form;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
+use chrono::NaiveDate;
 
 use super::blockers::{self, Blockers, Link};
 use super::browse::{Browse, Controls, Filter, query_string};
 use super::colors;
 use super::forms::{
-    Choice, ColorRow, FormData, KINDS, ROLES, STATUSES, choices, color_rows, color_rows_from_form,
-    join_list, label_of, local_back, parse_choice, read_colors, split_list,
+    Choice, ColorRow, FormData, KINDS, PETS, ROLES, SIZES, STATUSES, STYLES, choices, color_rows,
+    color_rows_from_form, join_list, label_of, local_back, optional_choices, parse_choice,
+    read_colors, split_list,
 };
 use super::outfits;
 use super::photos::{self, FormWithPhotos, IdeaGroup, PhotoSection};
 use super::{AppError, AppState, load_usage, render};
 use crate::db::{DbError, NewAccessory, NewFabric};
 use crate::models::{
-    Accessory, AccessoryId, AccessoryKind, AccessoryStatus, Color, Fabric, FabricId, FabricRole,
-    FabricUse, PhotoOwner, Source, without_repeats,
+    Accessory, AccessoryDetails, AccessoryId, AccessoryKind, AccessoryStatus, Color, Event,
+    EventId, Fabric, FabricId, FabricRole, FabricUse, PhotoOwner, Source, without_repeats,
 };
 use crate::suggest::{self, PartnerQuery};
 
@@ -90,6 +92,8 @@ struct AccessoryRow {
     /// Shown as "×2" after the name when more than 1.
     quantity: u32,
     kind: &'static str,
+    /// "Large · for Mochi · bow tie, velcro" (see [`describe_details`]).
+    details: String,
     status: &'static str,
     status_class: &'static str,
     next_step: Option<NextStep>,
@@ -111,6 +115,22 @@ struct AccessoriesPage {
     controls: Controls,
     /// This page's address including filters, so status buttons come back here.
     back: String,
+}
+
+/// An accessory's size, pet and styles in a few words for lists:
+/// "Large · for Mochi · bow tie, velcro". Empty if none are set.
+fn describe_details(details: &AccessoryDetails) -> String {
+    let styles: Vec<&str> = details
+        .styles
+        .iter()
+        .map(|s| label_of(&STYLES, *s))
+        .collect();
+    let parts = [
+        details.size.map(|s| label_of(&SIZES, s).to_string()),
+        details.made_for.map(|p| format!("for {p}")),
+        (!styles.is_empty()).then(|| styles.join(", ")),
+    ];
+    parts.into_iter().flatten().collect::<Vec<_>>().join(" · ")
 }
 
 /// Build a filter dropdown: an "All" choice plus one per enum value.
@@ -162,6 +182,7 @@ pub async fn list(
                 name: a.name.clone(),
                 quantity: a.quantity,
                 kind: label_of(&KINDS, a.kind),
+                details: describe_details(&a.details),
                 status: label_of(&STATUSES, a.status),
                 status_class: match a.status {
                     AccessoryStatus::Idea => "warn",
@@ -339,6 +360,15 @@ struct AccessoryFormPage {
     delete_action: Option<String>,
     kind_choices: Vec<Choice>,
     status_choices: Vec<Choice>,
+    /// Size and "made for" selects, each with an empty choice first.
+    size_choices: Vec<Choice>,
+    made_for_choices: Vec<Choice>,
+    /// The "first made for" event, as saved or as chosen. Its `<select>`
+    /// (`event_choices`) is filled in by `form_response`, which loads events.
+    first_event: Option<EventId>,
+    event_choices: Vec<Choice>,
+    /// One checkbox per style; `selected` = ticked.
+    style_boxes: Vec<Choice>,
     name: String,
     description: String,
     /// Comma-separated, like the fabric form's keywords.
@@ -563,6 +593,8 @@ impl AccessoryFormPage {
             _ => (false, String::new()),
         };
 
+        let details = editing.map(|a| a.details.clone()).unwrap_or_default();
+
         Self {
             heading: editing.map_or("New accessory".into(), |a| format!("Edit {}", a.name)),
             action: editing.map_or("/accessories".into(), |a| {
@@ -571,6 +603,11 @@ impl AccessoryFormPage {
             delete_action: editing.map(|a| format!("/accessories/{}/delete", a.id.0)),
             kind_choices: choices(&KINDS, kind),
             status_choices: choices(&STATUSES, status),
+            size_choices: optional_choices(&SIZES, details.size, "—"),
+            made_for_choices: optional_choices(&PETS, details.made_for, "either"),
+            first_event: details.first_event,
+            event_choices: Vec::new(),
+            style_boxes: style_boxes(&details),
             name: editing.map(|a| a.name.clone()).unwrap_or_default(),
             description: editing.map(|a| a.description.clone()).unwrap_or_default(),
             tags: editing.map(|a| join_list(&a.tags)).unwrap_or_default(),
@@ -629,6 +666,13 @@ impl AccessoryFormPage {
         };
         select(&mut self.kind_choices, form.text("kind"));
         select(&mut self.status_choices, form.text("status"));
+        select(&mut self.size_choices, form.text("size"));
+        select(&mut self.made_for_choices, form.text("made_for"));
+        self.first_event = form.text("first_event").parse().ok().map(EventId);
+        let ticked: Vec<&str> = form.all("style").collect();
+        for b in &mut self.style_boxes {
+            b.selected = ticked.contains(&b.value.as_str());
+        }
         self.partner = form.text("partner");
         self.partner_ideas = Vec::new(); // see `with_ideas_from`
         for b in &mut self.fabric_boxes {
@@ -664,8 +708,13 @@ fn read_form(
     editing: Option<AccessoryId>,
     stash: &[Fabric],
     accessories: &[Accessory],
+    events: &[Event],
 ) -> Result<AccessoryInput, Vec<String>> {
     let mut errors = Vec::new();
+    let details = read_details(form, events).unwrap_or_else(|problems| {
+        errors.extend(problems);
+        AccessoryDetails::default()
+    });
 
     let name = form.text("name");
     if name.is_empty() {
@@ -771,12 +820,105 @@ fn read_form(
                 status,
                 make_days,
                 quantity,
+                details,
             },
             partner,
             new_fabrics,
         }),
         _ => Err(errors),
     }
+}
+
+/// The style checkboxes, ticked as in `details`.
+fn style_boxes(details: &AccessoryDetails) -> Vec<Choice> {
+    STYLES
+        .iter()
+        .map(|(style, value, label)| Choice::new(value, *label, details.styles.contains(style)))
+        .collect()
+}
+
+/// Size, "made for", "first made for" and styles from the form. Every field
+/// is optional; only a value that isn't one of the choices is a mistake
+/// (a changed page, or an event deleted while the form was open).
+fn read_details(form: &FormData, events: &[Event]) -> Result<AccessoryDetails, Vec<String>> {
+    let mut errors = Vec::new();
+    let size = optional_field(
+        form,
+        "size",
+        parse_choice(&SIZES, &form.text("size")),
+        "Choose a size from the list.",
+        &mut errors,
+    );
+    let made_for = optional_field(
+        form,
+        "made_for",
+        parse_choice(&PETS, &form.text("made_for")),
+        "Choose who it was made for from the list.",
+        &mut errors,
+    );
+    let event = form.text("first_event").parse().ok().map(EventId);
+    let first_event = optional_field(
+        form,
+        "first_event",
+        event.filter(|id| events.iter().any(|e| e.id == *id)),
+        "The event it was first made for isn't there any more; choose it again.",
+        &mut errors,
+    );
+    let mut styles = Vec::new();
+    for value in form.all("style") {
+        match parse_choice(&STYLES, value) {
+            Some(style) => styles.push(style),
+            None => errors.push(format!("“{value}” isn't one of the styles.")),
+        }
+    }
+    let details = AccessoryDetails {
+        size,
+        made_for,
+        first_event,
+        styles: Vec::new(),
+    }
+    .with_styles(styles);
+    if errors.is_empty() {
+        Ok(details)
+    } else {
+        Err(errors)
+    }
+}
+
+/// An optional select's value: an empty field is "not said" (`None`);
+/// anything else must have been `found`, or `problem` is added to `errors`.
+fn optional_field<T>(
+    form: &FormData,
+    field: &str,
+    found: Option<T>,
+    problem: &str,
+    errors: &mut Vec<String>,
+) -> Option<T> {
+    if form.text(field).is_empty() {
+        return None;
+    }
+    if found.is_none() {
+        errors.push(problem.to_string());
+    }
+    found
+}
+
+/// Events an accessory can have been first made for: none, then past events
+/// (most recent first, since that's usually the one), then upcoming ones
+/// (soonest first) for things being made right now.
+fn first_event_choices(
+    events: &[Event],
+    today: NaiveDate,
+    selected: Option<EventId>,
+) -> Vec<Choice> {
+    let mut list = vec![Choice::new("", "—", selected.is_none())];
+    let choice = |e: &Event| {
+        let label = format!("{} · {}", e.name, e.start.format("%b %-d, %Y"));
+        Choice::new(e.id.0, label, Some(e.id) == selected)
+    };
+    list.extend(events.iter().rev().filter(|e| e.start <= today).map(choice));
+    list.extend(events.iter().filter(|e| e.start > today).map(choice));
+    list
 }
 
 /// Turn typed names that aren't fabrics yet into fabrics for the accessory: an existing
@@ -863,6 +1005,8 @@ async fn form_response(
     mut page: AccessoryFormPage,
 ) -> Result<Response, AppError> {
     page.palette = colors::palette_options(&state.db.list_palette().await?);
+    let events = state.db.list_events().await?;
+    page.event_choices = first_event_choices(&events, state.today(), page.first_event);
     Ok((status, render(page)?).into_response())
 }
 
@@ -883,9 +1027,10 @@ pub async fn create(
 ) -> Result<Response, AppError> {
     let stash = state.db.list_fabrics().await?;
     let accessories = state.db.list_accessories().await?;
+    let events = state.db.list_events().await?;
     let chosen = !photos.is_empty();
     let checked = photos::with_photos(
-        read_form(&form, None, &stash, &accessories),
+        read_form(&form, None, &stash, &accessories, &events),
         photos::prepare_all(&state, photos).await,
         chosen,
     );
@@ -922,9 +1067,10 @@ pub async fn update(
     let accessory = state.db.get_accessory(AccessoryId(id)).await?;
     let stash = state.db.list_fabrics().await?;
     let accessories = state.db.list_accessories().await?;
+    let events = state.db.list_events().await?;
     let chosen = !photos.is_empty();
     let checked = photos::with_photos(
-        read_form(&form, Some(accessory.id), &stash, &accessories),
+        read_form(&form, Some(accessory.id), &stash, &accessories, &events),
         photos::prepare_all(&state, photos).await,
         chosen,
     );
@@ -979,6 +1125,117 @@ pub async fn delete(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn form(pairs: &[(&str, &str)]) -> FormData {
+        FormData::new(
+            pairs
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        )
+    }
+
+    fn lunar_new_year() -> Event {
+        Event {
+            id: EventId(7),
+            name: "Lunar New Year".into(),
+            description: String::new(),
+            kind: crate::models::EventKind::Holiday,
+            start: NaiveDate::from_ymd_opt(2026, 2, 17).unwrap(),
+            end: None,
+            keywords: vec![],
+            from_holidays_file: true,
+        }
+    }
+
+    #[test]
+    fn details_are_optional_and_read_from_the_form() {
+        let events = [lunar_new_year()];
+        let empty = form(&[("size", ""), ("made_for", ""), ("first_event", "")]);
+        assert_eq!(
+            read_details(&empty, &events),
+            Ok(AccessoryDetails::default())
+        );
+
+        let filled = form(&[
+            ("size", "large"),
+            ("made_for", "mochi"),
+            ("first_event", "7"),
+            ("style", "velcro"),
+            ("style", "bow_tie"),
+        ]);
+        let details = read_details(&filled, &events).unwrap();
+        assert_eq!(details.size, Some(crate::models::Size::Large));
+        assert_eq!(details.made_for, Some(crate::models::Pet::Mochi));
+        assert_eq!(details.first_event, Some(EventId(7)));
+        assert_eq!(
+            details.styles,
+            [crate::models::Style::BowTie, crate::models::Style::Velcro]
+        );
+    }
+
+    #[test]
+    fn unknown_detail_values_are_explained() {
+        let bad = form(&[
+            ("size", "huge"),
+            ("first_event", "99"),
+            ("style", "sparkly"),
+        ]);
+        let errors = read_details(&bad, &[lunar_new_year()]).unwrap_err();
+        assert_eq!(errors.len(), 3, "{errors:?}");
+        assert!(errors[1].contains("isn't there any more"));
+        assert!(errors[2].contains("“sparkly”"));
+    }
+
+    #[test]
+    fn details_are_described_in_a_few_words() {
+        use crate::models::{Pet, Size, Style};
+        assert_eq!(describe_details(&AccessoryDetails::default()), "");
+        let details = AccessoryDetails {
+            size: Some(Size::Small),
+            made_for: Some(Pet::Momo),
+            first_event: Some(EventId(7)),
+            styles: vec![Style::BowTie, Style::NoTails],
+        };
+        assert_eq!(
+            describe_details(&details),
+            "Small · for Momo · bow tie, no tails"
+        );
+        let only_style = AccessoryDetails {
+            styles: vec![Style::Clip],
+            ..AccessoryDetails::default()
+        };
+        assert_eq!(describe_details(&only_style), "clip");
+    }
+
+    #[test]
+    fn past_events_come_first_most_recent_first() {
+        let event = |id, m, day, name: &str| Event {
+            id: EventId(id),
+            name: name.into(),
+            start: NaiveDate::from_ymd_opt(2026, m, day).unwrap(),
+            ..lunar_new_year()
+        };
+        // In date order, as the database lists them.
+        let events = [
+            event(1, 2, 17, "Lunar New Year"),
+            event(2, 4, 22, "Earth Day"),
+            event(3, 12, 25, "Christmas"),
+        ];
+        let today = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        let list = first_event_choices(&events, today, Some(EventId(1)));
+        let labels: Vec<&str> = list.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            [
+                "—",
+                "Earth Day · Apr 22, 2026",
+                "Lunar New Year · Feb 17, 2026",
+                "Christmas · Dec 25, 2026"
+            ]
+        );
+        assert!(list[2].selected);
+    }
 
     fn fabric(id: i64, name: &str) -> Fabric {
         Fabric {
@@ -1050,6 +1307,7 @@ mod tests {
             pair_id: None,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         }
     }
 
@@ -1069,6 +1327,7 @@ mod tests {
             pair_id: None,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         };
         assert_eq!(pick_partner("", std::slice::from_ref(&bow)), Ok(None));
         assert_eq!(

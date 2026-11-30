@@ -23,8 +23,29 @@
   <label>Name
     <input name="name" value="{{ name }}" required autofocus>
   </label>
+  <div class="grid details-grid">
+    <label>Size
+      <select name="size">
+        {% for c in size_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Made for
+      <select name="made_for">
+        {% for c in made_for_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>First made for
+      <select name="first_event">
+        {% for c in event_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <fieldset class="style-boxes">
+    <legend>Style</legend>
+    {% for b in style_boxes %}<label class="inline-check"><input type="checkbox" name="style" value="{{ b.value }}" {% if b.selected %}checked{% endif %}> {{ b.label }}</label>{% endfor %}
+  </fieldset>
   <label>Description
-    <textarea name="description" rows="2">{{ description }}</textarea>
+    <textarea name="description" rows="2" placeholder="Anything the choices above don't say: how it looks, its quirks">{{ description }}</textarea>
   </label>
   <label>Tags
     <input name="tags" value="{{ tags }}" placeholder="batik, japanese">

@@ -20,7 +20,7 @@
     <a href="{{ row.href }}" class="card-photo" tabindex="-1" aria-hidden="true">{% if let Some(src) = row.thumb %}<img src="{{ src }}" alt="" loading="lazy">{% else %}<span>No photo</span>{% endif %}</a>
     <div class="card-body">
       <a href="{{ row.href }}" class="card-name">{{ row.name }}</a>{% if row.quantity > 1 %} <span class="muted" title="{{ row.quantity }} of them">×{{ row.quantity }}</span>{% endif %}
-      <span class="card-meta">{{ row.kind }}{% if !row.partner.is_empty() %} · set with {{ row.partner }}{% endif %}</span>
+      <span class="card-meta">{{ row.kind }}{% if !row.details.is_empty() %} · {{ row.details }}{% endif %}{% if !row.partner.is_empty() %} · set with {{ row.partner }}{% endif %}</span>
       <div class="card-colors">{% for color in row.colors %}{% include "color_chip.html" %} {% endfor %}</div>
       {% if !row.tags.is_empty() %}<span class="card-meta card-tags">{{ row.tags }}</span>{% endif %}
       <div class="card-actions nowrap">
@@ -45,7 +45,7 @@
     {% for row in rows %}
     <tr>
       <td><span class="name-cell">{% if let Some(src) = row.thumb %}<img class="thumb" src="{{ src }}" alt="" loading="lazy">{% endif %}<a href="{{ row.href }}">{{ row.name }}</a>{% if row.quantity > 1 %} <span class="muted" title="{{ row.quantity }} of them">×{{ row.quantity }}</span>{% endif %}</span></td>
-      <td>{{ row.kind }}</td>
+      <td>{{ row.kind }}{% if !row.details.is_empty() %}<br><small class="muted">{{ row.details }}</small>{% endif %}</td>
       <td class="nowrap">
         <span class="badge {{ row.status_class }}">{{ row.status }}</span>
         {% if let Some(step) = row.next_step %}

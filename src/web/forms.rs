@@ -8,7 +8,9 @@
 
 use chrono::NaiveDate;
 
-use crate::models::{AccessoryKind, AccessoryStatus, Color, EventKind, FabricRole, Pet};
+use crate::models::{
+    AccessoryKind, AccessoryStatus, Color, EventKind, FabricRole, Pet, Size, Style,
+};
 
 /// A field that should have held a number didn't.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -216,6 +218,23 @@ pub const EVENT_KINDS: [(EventKind, &str, &str); 4] = [
 pub const PETS: [(Pet, &str, &str); 2] =
     [(Pet::Mochi, "mochi", "Mochi"), (Pet::Momo, "momo", "Momo")];
 
+pub const SIZES: [(Size, &str, &str); 3] = [
+    (Size::Small, "small", "Small"),
+    (Size::Medium, "medium", "Medium"),
+    (Size::Large, "large", "Large"),
+];
+
+/// The accessory form's style ticks, in [`Style::ALL`] order.
+pub const STYLES: [(Style, &str, &str); 7] = [
+    (Style::BowTie, "bow_tie", "bow tie"),
+    (Style::NoTails, "no_tails", "no tails"),
+    (Style::LongTails, "long_tails", "long tails"),
+    (Style::Velcro, "velcro", "velcro"),
+    (Style::Clip, "clip", "clip"),
+    (Style::NeckLoop, "neck_loop", "neck loop"),
+    (Style::TiesOn, "ties_on", "ties on"),
+];
+
 /// Each fabric role has its own `<select>` on the accessory form.
 pub const ROLES: [(FabricRole, &str, &str); 3] = [
     (FabricRole::Main, "main_fabric", "Main fabric"),
@@ -256,6 +275,21 @@ pub fn choices<T: PartialEq>(table: &[(T, &str, &str)], current: T) -> Vec<Choic
         .iter()
         .map(|(t, value, label)| Choice::new(value, *label, *t == current))
         .collect()
+}
+
+/// Choices for an optional `<select>`: `none` (value "") first, then the table.
+pub fn optional_choices<T: PartialEq + Copy>(
+    table: &[(T, &str, &str)],
+    current: Option<T>,
+    none: &str,
+) -> Vec<Choice> {
+    let mut list = vec![Choice::new("", none, current.is_none())];
+    list.extend(
+        table
+            .iter()
+            .map(|(t, value, label)| Choice::new(value, *label, Some(*t) == current)),
+    );
+    list
 }
 
 #[cfg(test)]

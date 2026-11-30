@@ -624,6 +624,30 @@ See README.md for the planning rules, data model and roadmap.
   VACUUM INTO backups + in-memory trap → xkcd names vs Wikipedia); testing: Firefox
   Marionette + same-origin proxy + bugs caught (back-to-top fade was Chrome); next
   steps). Tagged v2.0 (annotated, local first).
+- **Tweak (2026-11-30):** timeline task titles no longer say the kind ("Make Yellow
+  Wheat for Momo", not "… (bow) for Momo").
+- **M16 plan (2026-11-30, Katiana's answers): easier accessory entry.** Real data:
+  every description repeats size, pet, first occasion, style, brand, condition;
+  names are mostly main fabric + size (size at front or end). Her picks: ALL four
+  fields (size, made for, first made for, style ticks); suggested name = fabric +
+  kind + size ("Chicago Bears Bow Large"), a hint that never overwrites; clunky:
+  descriptions, long form, making a set twice, fabrics/colors; existing items:
+  the app suggests, she reviews. Plan: M16a fields, M16b name suggestion, M16c
+  shorter form + "make the other pet's version", M16d tidy page for existing items.
+- **M16a done:** migration 0016 adds `size` (small/medium/large), `made_for`
+  (mochi/momo), `first_event_id` (FK events ON DELETE SET NULL), `styles` (JSON
+  array of fixed words) to accessories; plain ADD COLUMN (no rebuild), all
+  optional/empty. `models::{Size, Style, AccessoryDetails}` (`Accessory.details`,
+  `NewAccessory.details`; `with_styles` = each once in `Style::ALL` order).
+  `forms::{SIZES, STYLES, optional_choices}`. Accessory form: Size / Made for /
+  First made for selects + Style ticks under Name; description placeholder
+  "anything the choices above don't say". `read_details` (pure; empty = not said,
+  unknown value or vanished event = error), `first_event_choices` (past events
+  most recent first, then upcoming; filled in `form_response`), `describe_details`
+  ("Large · for Mochi · long tails, clip") in table Kind cell and card meta.
+  Real-data copy 15→16: 56 accessories identical, child tables same, checks clean;
+  real multipart save in Firefox 160. Note: only this/next year's holidays exist
+  as events, so older occasions ("Superbowl throwback") have no event to pick.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

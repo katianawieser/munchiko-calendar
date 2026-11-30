@@ -57,6 +57,7 @@ pub async fn seed_halloween(db: &Repository, year: i32) -> Result<PostPlanId, Bo
             status: AccessoryStatus::Idea,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         })
         .await?;
     let bat = db
@@ -75,6 +76,7 @@ pub async fn seed_halloween(db: &Repository, year: i32) -> Result<PostPlanId, Bo
             status: AccessoryStatus::Idea,
             make_days: Some(2),
             quantity: 1,
+            details: Default::default(),
         })
         .await?;
     db.pair_accessories(pumpkin, bat).await?;
@@ -92,6 +94,7 @@ pub async fn seed_halloween(db: &Repository, year: i32) -> Result<PostPlanId, Bo
             status: AccessoryStatus::Idea,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         })
         .await?;
 

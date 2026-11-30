@@ -209,6 +209,82 @@ pub enum AccessoryStatus {
     Ready,
 }
 
+/// How big an accessory is. In practice the large one is usually Mochi's
+/// (the dog) and the small one Momo's (the cat), but that's for
+/// [`AccessoryDetails::made_for`] to say.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Size {
+    Small,
+    Medium,
+    Large,
+}
+
+impl Size {
+    /// Smallest first, for forms.
+    pub const ALL: [Size; 3] = [Size::Small, Size::Medium, Size::Large];
+
+    /// "Small": how it's written in names ("Chicago Bears Bow Large").
+    pub fn label(self) -> &'static str {
+        match self {
+            Size::Small => "Small",
+            Size::Medium => "Medium",
+            Size::Large => "Large",
+        }
+    }
+}
+
+/// How an accessory is made or put on: the "bow tie, no tails, velcro" that
+/// descriptions kept spelling out. A fixed list so it can be ticked, not
+/// typed; free words still go in tags.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Style {
+    BowTie,
+    NoTails,
+    LongTails,
+    Velcro,
+    Clip,
+    NeckLoop,
+    TiesOn,
+}
+
+impl Style {
+    /// In the order forms show them; [`AccessoryDetails::styles`] keeps this order.
+    pub const ALL: [Style; 7] = [
+        Style::BowTie,
+        Style::NoTails,
+        Style::LongTails,
+        Style::Velcro,
+        Style::Clip,
+        Style::NeckLoop,
+        Style::TiesOn,
+    ];
+}
+
+/// Facts about an accessory that used to be typed into its description
+/// (M16a). All optional: an empty value means "not said", never "no".
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AccessoryDetails {
+    pub size: Option<Size>,
+    /// The pet it was made with in mind. Either pet can still wear it.
+    pub made_for: Option<Pet>,
+    /// The event it was first made for ("originally for Lunar New Year").
+    pub first_event: Option<EventId>,
+    /// Each style once, in [`Style::ALL`] order (see [`AccessoryDetails::with_styles`]).
+    pub styles: Vec<Style>,
+}
+
+impl AccessoryDetails {
+    /// `styles` tidied: each once, in [`Style::ALL`] order, so two lists
+    /// with the same ticks always compare (and save) the same.
+    pub fn with_styles(mut self, styles: impl IntoIterator<Item = Style>) -> Self {
+        let mut styles: Vec<Style> = styles.into_iter().collect();
+        styles.sort();
+        styles.dedup();
+        self.styles = styles;
+        self
+    }
+}
+
 /// A bow, scarf, costume, hat or prop.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Accessory {
@@ -234,6 +310,8 @@ pub struct Accessory {
     pub make_days: Option<u32>,
     /// How many there are (or will be, once made). At least 1.
     pub quantity: u32,
+    /// Size, made for, first event, styles.
+    pub details: AccessoryDetails,
 }
 
 impl Accessory {
@@ -634,6 +712,7 @@ mod tests {
             pair_id: None,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         }
     }
 

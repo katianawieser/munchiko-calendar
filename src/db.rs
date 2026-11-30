@@ -172,6 +172,22 @@ sql_text!(AccessoryKind {
     Hat => "hat",
     Prop => "prop",
 });
+sql_text!(Size { Small => "small", Medium => "medium", Large => "large" });
+sql_text!(Style {
+    BowTie => "bow_tie",
+    NoTails => "no_tails",
+    LongTails => "long_tails",
+    Velcro => "velcro",
+    Clip => "clip",
+    NeckLoop => "neck_loop",
+    TiesOn => "ties_on",
+});
+
+/// An accessory's styles as the JSON array its `styles` column holds.
+fn styles_json(details: &AccessoryDetails) -> Json<Vec<&'static str>> {
+    Json(details.styles.iter().map(|s| s.to_sql()).collect())
+}
+
 sql_text!(FabricRole { Main => "main", Middle => "middle", Accent => "accent" });
 sql_text!(AccessoryStatus { Idea => "idea", InProgress => "in_progress", Ready => "ready" });
 sql_text!(EventKind {
@@ -209,6 +225,7 @@ pub struct NewAccessory {
     pub make_days: Option<u32>,
     /// How many there are (or will be made). At least 1; the table checks.
     pub quantity: u32,
+    pub details: AccessoryDetails,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -294,6 +311,10 @@ struct AccessoryRow {
     pair_id: Option<i64>,
     make_days: Option<u32>,
     quantity: u32,
+    size: Option<String>,
+    made_for: Option<String>,
+    first_event_id: Option<i64>,
+    styles: Json<Vec<String>>,
 }
 
 #[derive(FromRow)]
@@ -434,6 +455,17 @@ impl AccessoryRow {
             pair_id: self.pair_id.map(AccessoryId),
             make_days: self.make_days,
             quantity: self.quantity,
+            details: AccessoryDetails {
+                size: self.size.as_deref().map(Size::from_sql).transpose()?,
+                made_for: self.made_for.as_deref().map(Pet::from_sql).transpose()?,
+                first_event: self.first_event_id.map(EventId),
+                styles: self
+                    .styles
+                    .0
+                    .iter()
+                    .map(|s| Style::from_sql(s))
+                    .collect::<Result<_>>()?,
+            },
         })
     }
 }
@@ -1172,8 +1204,8 @@ impl Repository {
         let id: i64 = sqlx::query_scalar(
             "INSERT INTO accessories
                  (kind, name, description, colors_from_fabrics, tags, source, brand,
-                  status, make_days, quantity)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  status, make_days, quantity, size, made_for, first_event_id, styles)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              RETURNING id",
         )
         .bind(new.kind.to_sql())
@@ -1186,6 +1218,10 @@ impl Repository {
         .bind(new.status.to_sql())
         .bind(new.make_days)
         .bind(new.quantity)
+        .bind(new.details.size.map(Size::to_sql))
+        .bind(new.details.made_for.map(Pet::to_sql))
+        .bind(new.details.first_event.map(|e| e.0))
+        .bind(styles_json(&new.details))
         .fetch_one(&mut *tx)
         .await?;
         insert_fabric_uses(&mut tx, id, &new.fabrics).await?;
@@ -1212,7 +1248,8 @@ impl Repository {
 
         let rows: Vec<AccessoryRow> = sqlx::query_as(
             "SELECT id, kind, name, description, colors_from_fabrics, tags, source, brand,
-                    status, pair_id, make_days, quantity
+                    status, pair_id, make_days, quantity,
+                    size, made_for, first_event_id, styles
              FROM accessories
              WHERE ?1 IS NULL OR id = ?1
              ORDER BY name, id",
@@ -1265,7 +1302,8 @@ impl Repository {
             "UPDATE accessories
              SET kind = ?, name = ?, description = ?, colors_from_fabrics = ?,
                  tags = ?, source = ?, brand = ?,
-                 status = ?, make_days = ?, quantity = ?
+                 status = ?, make_days = ?, quantity = ?,
+                 size = ?, made_for = ?, first_event_id = ?, styles = ?
              WHERE id = ?",
         )
         .bind(new.kind.to_sql())
@@ -1278,6 +1316,10 @@ impl Repository {
         .bind(new.status.to_sql())
         .bind(new.make_days)
         .bind(new.quantity)
+        .bind(new.details.size.map(Size::to_sql))
+        .bind(new.details.made_for.map(Pet::to_sql))
+        .bind(new.details.first_event.map(|e| e.0))
+        .bind(styles_json(&new.details))
         .bind(id.0)
         .execute(&mut *tx)
         .await?;
@@ -2173,6 +2215,7 @@ mod tests {
             status: AccessoryStatus::Idea,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         }
     }
 
@@ -2989,6 +3032,54 @@ mod tests {
         // The table refuses zero, even if a caller forgets to check.
         twins.quantity = 0;
         assert!(db.create_accessory(&twins).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn accessory_details_start_empty_and_are_saved() {
+        // An accessory from before migration 0016 has no details.
+        let pool = database_at_version(15).await;
+        sqlx::raw_sql(
+            "INSERT INTO accessories (id, kind, name, source, status)
+                 VALUES (1, 'bow', 'Leaf bow', 'handmade', 'ready');",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        let db = Repository::migrate(pool).await.unwrap();
+        let old = db.get_accessory(AccessoryId(1)).await.unwrap();
+        assert_eq!(old.details, AccessoryDetails::default());
+
+        let new_year = db
+            .create_event(&event("Lunar New Year", d(2026, 2, 17), None))
+            .await
+            .unwrap();
+        let mut bow = bow("Red & Orange Celebration Japanese Large", &[]);
+        bow.details = AccessoryDetails {
+            size: Some(Size::Large),
+            made_for: Some(Pet::Mochi),
+            first_event: Some(new_year),
+            styles: Vec::new(),
+        }
+        .with_styles([Style::Velcro, Style::BowTie, Style::Velcro]);
+        let id = db.create_accessory(&bow).await.unwrap();
+        let saved = db.get_accessory(id).await.unwrap().details;
+        assert_eq!(saved, bow.details);
+        assert_eq!(
+            saved.styles,
+            [Style::BowTie, Style::Velcro],
+            "each once, in list order"
+        );
+
+        bow.details.size = Some(Size::Small);
+        bow.details.made_for = None;
+        db.update_accessory(id, &bow).await.unwrap();
+        assert_eq!(db.get_accessory(id).await.unwrap().details, bow.details);
+
+        // Deleting the event only forgets the link.
+        db.delete_event(new_year).await.unwrap();
+        let after = db.get_accessory(id).await.unwrap().details;
+        assert_eq!(after.first_event, None);
+        assert_eq!(after.size, Some(Size::Small));
     }
 
     #[tokio::test]

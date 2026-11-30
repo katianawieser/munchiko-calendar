@@ -183,6 +183,7 @@ mod tests {
             pair_id: None,
             make_days: None,
             quantity: 1,
+            details: Default::default(),
         }
     }
 
