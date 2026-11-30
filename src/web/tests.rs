@@ -3252,3 +3252,99 @@ async fn merging_keeps_only_the_newest_ten_backups() {
         "not the app's: kept"
     );
 }
+
+#[tokio::test]
+async fn an_accessory_without_a_partner_offers_the_other_pets_version() {
+    let (app, db, _) = setup(d(2026, 10, 5)).await;
+    // Ghost scarf (3) has no partner and doesn't say who it's for: either pet.
+    let (_, html) = get(&app, "/accessories/3").await;
+    assert!(html.contains("href=\"/accessories/new?partner_of=3&#38;pet=mochi\""));
+    assert!(html.contains("+ Make Momo&#39;s version"), "{html}");
+    // Pumpkin bow (1) is already in a set with Bat bow.
+    let (_, html) = get(&app, "/accessories/1").await;
+    assert!(!html.contains("class=\"other-versions\""));
+
+    // The copy's form: shared parts kept, Momo's, partnered with the scarf.
+    let (status, html) = get(&app, "/accessories/new?partner_of=3&pet=momo").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(html.contains("Momo&#39;s version of Ghost scarf"));
+    assert!(html.contains("<option value=\"scarf\" selected>"));
+    assert!(html.contains("<option value=\"momo\" selected>"));
+    assert!(html.contains("name=\"partner\" value=\"Ghost scarf\""));
+    assert!(
+        html.contains("name=\"name\" value=\"\""),
+        "the name starts empty"
+    );
+    assert!(
+        html.contains("action=\"/accessories\""),
+        "it's a new accessory"
+    );
+
+    assert_eq!(
+        get(&app, "/accessories/new?partner_of=99&pet=momo").await.0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        get(&app, "/accessories/new?partner_of=3&pet=rex").await.0,
+        StatusCode::BAD_REQUEST
+    );
+    // Nothing was saved by opening the form.
+    assert_eq!(db.list_accessories().await.unwrap().len(), 3);
+}
+
+#[tokio::test]
+async fn saving_one_pets_accessory_leads_to_making_the_other() {
+    let (app, db, _) = setup(d(2026, 10, 5)).await;
+    // Made for Mochi, no partner: back to its page to offer Momo's version.
+    let body = bow_form(
+        "Star+bow+Large",
+        "main_fabric=&middle_fabric=&accent_fabric=",
+    ) + "&made_for=mochi&size=large";
+    let reply = post(&app, "/accessories", &body).await;
+    assert_eq!(reply.status, StatusCode::SEE_OTHER, "{}", reply.html);
+    let location = reply.location.unwrap();
+    assert_eq!(location, "/accessories/4?saved=1");
+    let (_, html) = get(&app, &location).await;
+    assert!(html.contains("✓ Saved."));
+    assert!(html.contains("+ Make Momo&#39;s version"));
+    assert!(
+        !html.contains("+ Make Mochi&#39;s version"),
+        "it's Mochi's already"
+    );
+
+    // Momo's version, as the copied form sends it: paired both ways, and
+    // back to the list (nothing left to offer).
+    let body = bow_form(
+        "Star+bow+Small",
+        "main_fabric=&middle_fabric=&accent_fabric=",
+    )
+    .replace("partner=", "partner=star+bow+large")
+        + "&made_for=momo&size=small";
+    let reply = post(&app, "/accessories", &body).await;
+    assert_eq!(reply.location.as_deref(), Some("/accessories"));
+    let all = db.list_accessories().await.unwrap();
+    let large = all.iter().find(|a| a.name == "Star bow Large").unwrap();
+    let small = all.iter().find(|a| a.name == "Star bow Small").unwrap();
+    assert_eq!(large.pair_id, Some(small.id));
+    assert_eq!(small.pair_id, Some(large.id));
+
+    // Not saying who it's for keeps the old behavior: back to the list.
+    let body = bow_form("Moon+bow", "main_fabric=&middle_fabric=&accent_fabric=");
+    let reply = post(&app, "/accessories", &body).await;
+    assert_eq!(reply.location.as_deref(), Some("/accessories"));
+}
+
+#[tokio::test]
+async fn more_details_fold_open_only_when_used() {
+    let (app, _, _) = setup(d(2026, 10, 5)).await;
+    let (_, html) = get(&app, "/accessories/new").await;
+    assert!(
+        html.contains("<details class=\"more-details\" >"),
+        "closed when empty"
+    );
+    // A mistake opens it (the message may be about a field inside).
+    let body = bow_form("Moon+bow", "main_fabric=&middle_fabric=&accent_fabric=") + "&quantity=0";
+    let reply = post(&app, "/accessories", &body).await;
+    assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(reply.html.contains("<details class=\"more-details\" open>"));
+}

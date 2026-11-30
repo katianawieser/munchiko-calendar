@@ -662,6 +662,21 @@ See README.md for the planning rules, data model and roadmap.
   no main fabric); sizes still empty until M16d. Verified in Firefox 160. Noted for
   M16c: Name sits ABOVE the fabrics, so on a new item the idea appears after
   you've scrolled past the name.
+- **M16c done (her picks):** accessory form reordered: Kind | Status | Made for |
+  Size, Style, Fabrics + colors, THEN Name (+ suggestion) and Matching set, Made or
+  bought + Brand; a `<details class="more-details">` holds First made for,
+  Description, Tags, Days to make, How many (`AccessoryFormPage::more_open`: open
+  if any is filled in or the form has errors; real data: every item has a
+  description, so edit pages open it until M16d). "Other pet's version":
+  `other_pets` (none if paired; the other pet if made_for says; else both),
+  `other_version(original, pet)` (copies kind, status, fabrics, colors, style,
+  first event, source, tags, make_days; empties name, description, size;
+  quantity 1; partner = original unless it's already in a set), form built by
+  `AccessoryFormPage::build(start, editing, …)` (`new` = build(e, e)). Edit page
+  links `/accessories/new?partner_of=ID&pet=momo` (bad pet 400, unknown id 404).
+  `after_create`: made_for set + no partner → `/accessories/{id}?saved=1` ("✓
+  Saved." + the button), else the list. Verified in Firefox 160 on a copy: save
+  Mochi's → Momo's version → suggested name "… Small" → both paired.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

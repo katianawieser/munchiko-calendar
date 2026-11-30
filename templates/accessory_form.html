@@ -3,12 +3,15 @@
 {% block content %}
 <h2>{{ heading }}</h2>
 {% if !outfits.is_empty() %}<p class="muted">Part of {% for o in outfits %}{% if !loop.first %}, {% endif %}<a href="{{ o.href }}">{{ o.label }} outfit</a>{% endfor %}</p>{% endif %}
+{% if saved %}<p class="notice good">✓ Saved.{% if !other_versions.is_empty() %} Make the matching one for the other pet now?{% endif %}</p>{% endif %}
+{% if !other_versions.is_empty() %}<p class="other-versions">{% for l in other_versions %}<a href="{{ l.href }}" role="button" class="outline">{{ l.label }}</a> {% endfor %}<small class="muted">a new form with the same fabrics, colors and style, paired with this one</small></p>{% endif %}
+{% if let Some(original) = copied_from %}<p class="muted">Copied from {{ original }}: its fabrics, colors, style and the rest they share. Pick a size and a name; nothing is saved until you press Save.</p>{% endif %}
 {% include "form_errors.html" %}
 {% include "photos_section.html" %}
 
 <form method="post" action="{{ action }}" enctype="multipart/form-data">
   {% include "photo_input.html" %}
-  <div class="grid">
+  <div class="grid details-grid">
     <label>Kind
       <select name="kind">
         {% for c in kind_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
@@ -19,26 +22,14 @@
         {% for c in status_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
       </select>
     </label>
-  </div>
-  <label>Name
-    <input name="name" value="{{ name }}" required autofocus>
-  </label>
-  {#- Built from the main fabric, kind and size; colors.js keeps it up to date. -#}
-  <p class="name-idea" data-editing="{{ editing_id }}">{% include "name_idea.html" %}</p>
-  <div class="grid details-grid">
-    <label>Size
-      <select name="size">
-        {% for c in size_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
-      </select>
-    </label>
     <label>Made for
       <select name="made_for">
         {% for c in made_for_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
       </select>
     </label>
-    <label>First made for
-      <select name="first_event">
-        {% for c in event_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+    <label>Size
+      <select name="size">
+        {% for c in size_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
       </select>
     </label>
   </div>
@@ -46,13 +37,6 @@
     <legend>Style</legend>
     {% for b in style_boxes %}<label class="inline-check"><input type="checkbox" name="style" value="{{ b.value }}" {% if b.selected %}checked{% endif %}> {{ b.label }}</label>{% endfor %}
   </fieldset>
-  <label>Description
-    <textarea name="description" rows="2" placeholder="Anything the choices above don't say: how it looks, its quirks">{{ description }}</textarea>
-  </label>
-  <label>Tags
-    <input name="tags" value="{{ tags }}" placeholder="batik, japanese">
-    <small>Separate with commas. Used to filter the list and to suggest this for holidays. Its fabrics' keywords count as tags too.</small>
-  </label>
 
   <fieldset>
     <legend>Fabrics</legend>
@@ -88,23 +72,11 @@
     {% include "color_fields.html" %}
   </fieldset>
 
-  <fieldset>
-    <legend>Made or bought?</legend>
-    <label class="inline-check"><input type="radio" name="source" value="handmade" {% if !bought %}checked{% endif %}> Handmade</label>
-    <label class="inline-check"><input type="radio" name="source" value="bought" {% if bought %}checked{% endif %}> Bought</label>
-  </fieldset>
-  <div class="grid">
-    <label>Brand (if bought)
-      <input name="brand" value="{{ brand }}">
-    </label>
-    <label>Days to make
-      <input name="make_days" type="number" min="1" value="{{ make_days }}" placeholder="default for its kind">
-    </label>
-    <label>How many
-      <input name="quantity" type="number" min="1" value="{{ quantity }}">
-      <small>Two lets both pets wear it in the same post. Not made yet? How many you'll make.</small>
-    </label>
-  </div>
+  <label>Name
+    <input name="name" value="{{ name }}" required>
+  </label>
+  {#- Built from the main fabric, kind and size; colors.js keeps it up to date. -#}
+  <p class="name-idea" data-editing="{{ editing_id }}">{% include "name_idea.html" %}</p>
 
   <div class="fabric-role">
     <label>Matching Mochi &amp; Momo set
@@ -115,6 +87,44 @@
     <datalist id="accessory-names">{% for a in partner_names %}<option value="{{ a.name }}" data-note="{{ a.note }}">{% endfor %}</datalist>
     <small>Pairing is two-way. Choosing a partner that's already in a set takes it out of that set.</small>
   </div>
+
+  <div class="grid">
+    <fieldset>
+      <legend>Made or bought?</legend>
+      <label class="inline-check"><input type="radio" name="source" value="handmade" {% if !bought %}checked{% endif %}> Handmade</label>
+      <label class="inline-check"><input type="radio" name="source" value="bought" {% if bought %}checked{% endif %}> Bought</label>
+    </fieldset>
+    <label>Brand (if bought)
+      <input name="brand" value="{{ brand }}">
+    </label>
+  </div>
+
+  {#- Fields most accessories leave empty. Open when one of them is filled
+      in, so nothing saved is hidden (`more_open`). -#}
+  <details class="more-details" {% if more_open() %}open{% endif %}>
+    <summary>More details <small class="muted">first made for, description, tags, days to make, how many</small></summary>
+    <label>First made for
+      <select name="first_event">
+        {% for c in event_choices %}<option value="{{ c.value }}" {% if c.selected %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Description
+      <textarea name="description" rows="2" placeholder="Anything the choices don't say: how it looks, its quirks">{{ description }}</textarea>
+    </label>
+    <label>Tags
+      <input name="tags" value="{{ tags }}" placeholder="batik, japanese">
+      <small>Separate with commas. Used to filter the list and to suggest this for holidays. Its fabrics' keywords count as tags too.</small>
+    </label>
+    <div class="grid">
+      <label>Days to make
+        <input name="make_days" type="number" min="1" value="{{ make_days }}" placeholder="default for its kind">
+      </label>
+      <label>How many
+        <input name="quantity" type="number" min="1" value="{{ quantity }}">
+        <small>Two lets both pets wear it in the same post. Not made yet? How many you'll make.</small>
+      </label>
+    </div>
+  </details>
 
   <div class="form-actions">
     <button type="submit">Save</button>

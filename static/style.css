@@ -463,3 +463,10 @@ button.link-button {
   width: auto; margin: 0 0 0 0.3rem; padding: 0; border: none; background: none;
   color: var(--pico-primary); font-size: 0.8rem; text-decoration: underline; cursor: pointer;
 }
+
+/* Accessory form: the rarely used fields fold away; buttons to make the
+   other pet's version sit under the heading. */
+.more-details { margin-bottom: var(--pico-spacing); }
+.more-details > summary small { font-weight: normal; margin-left: 0.5rem; }
+.other-versions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.other-versions [role="button"] { width: auto; padding: 0.35rem 0.8rem; }

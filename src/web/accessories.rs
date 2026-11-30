@@ -25,7 +25,7 @@ use super::{AppError, AppState, load_usage, render};
 use crate::db::{DbError, NewAccessory, NewFabric};
 use crate::models::{
     Accessory, AccessoryDetails, AccessoryId, AccessoryKind, AccessoryStatus, Color, Event,
-    EventId, Fabric, FabricId, FabricRole, FabricUse, PhotoOwner, Source, without_repeats,
+    EventId, Fabric, FabricId, FabricRole, FabricUse, Pet, PhotoOwner, Source, without_repeats,
 };
 use crate::naming::{self, NameParts};
 use crate::suggest::{self, PartnerQuery};
@@ -329,6 +329,50 @@ fn pick_partner(text: &str, accessories: &[Accessory]) -> Result<Option<Accessor
         .ok_or_else(|| format!("There's no accessory called “{text}” to pair with."))
 }
 
+/// The pets `accessory` could get a matching version for: none once it's in
+/// a set; the other pet if it says who it's for; otherwise either.
+fn other_pets(accessory: &Accessory) -> Vec<Pet> {
+    if accessory.pair_id.is_some() {
+        return Vec::new();
+    }
+    PETS.iter()
+        .map(|(pet, _, _)| *pet)
+        .filter(|pet| accessory.details.made_for != Some(*pet))
+        .collect()
+}
+
+/// The starting values for `pet`'s version of `original`: what a matching
+/// pair shares (kind, status, fabrics, colors, style, first occasion, made
+/// or bought, tags) is copied; what differs per pet (size, name,
+/// description) starts empty, so the suggested name appears once a size
+/// is picked. It's partnered with `original` unless that's already in a set
+/// (pairing would take it out of that set). Photos aren't part of it.
+fn other_version(original: &Accessory, pet: Pet) -> Accessory {
+    let mut copy = original.clone();
+    copy.name = String::new();
+    copy.description = String::new();
+    copy.quantity = 1;
+    copy.details.size = None;
+    copy.details.made_for = Some(pet);
+    copy.pair_id = original.pair_id.is_none().then_some(original.id);
+    copy
+}
+
+/// "+ Make Momo's version" links for the edit page of `accessory`.
+fn other_version_links(accessory: &Accessory) -> Vec<Link> {
+    other_pets(accessory)
+        .into_iter()
+        .map(|pet| Link {
+            label: format!("+ Make {pet}'s version"),
+            href: format!(
+                "/accessories/new?partner_of={}&pet={}",
+                accessory.id.0,
+                pet.to_string().to_lowercase()
+            ),
+        })
+        .collect()
+}
+
 /// A fabric typed into an accessory's form that isn't in the stash yet.
 #[derive(Debug, Clone, PartialEq)]
 struct NewFabricName {
@@ -401,6 +445,12 @@ struct AccessoryFormPage {
     editing_id: String,
     /// Outfits it's a piece of (edit page only).
     outfits: Vec<Link>,
+    /// "+ Make Momo's version" (edit page, while it has no partner).
+    other_versions: Vec<Link>,
+    /// Just saved: the edit page says so (`?saved=1`).
+    saved: bool,
+    /// The accessory this new one's form was copied from, if any.
+    copied_from: Option<String>,
     blocked: Blockers,
     photos: PhotoSection,
     /// Main colors of its photos, offered beside the color rows.
@@ -652,7 +702,35 @@ impl AccessoryFormPage {
         self
     }
 
+    /// The form for a new accessory (`editing` None) or an existing one.
     fn new(editing: Option<&Accessory>, accessories: &[Accessory], fabrics: &[Fabric]) -> Self {
+        Self::build(editing, editing, accessories, fabrics)
+    }
+
+    /// A new accessory's form, filled in with [`other_version`] of
+    /// `original`: "Momo's version of Chicago Bears Bow Large".
+    fn other_version(
+        original: &Accessory,
+        pet: Pet,
+        accessories: &[Accessory],
+        fabrics: &[Fabric],
+    ) -> Self {
+        let start = other_version(original, pet);
+        let mut page = Self::build(Some(&start), None, accessories, fabrics);
+        page.heading = format!("{pet}'s version of {}", original.name);
+        page.copied_from = Some(original.name.clone());
+        page
+    }
+
+    /// The form's fields come from `start` (none = a blank form); `editing`
+    /// is the accessory being changed, if any (heading, action, delete,
+    /// partner ideas). They differ only for [`Self::other_version`].
+    fn build(
+        start: Option<&Accessory>,
+        editing: Option<&Accessory>,
+        accessories: &[Accessory],
+        fabrics: &[Fabric],
+    ) -> Self {
         let editing_id = editing.map(|a| a.id);
         let name_of = |id: FabricId| {
             fabrics
@@ -667,7 +745,7 @@ impl AccessoryFormPage {
                 field,
                 label,
                 // The form has one fabric per role; show the first one saved.
-                value: editing
+                value: start
                     .and_then(|a| a.fabrics.iter().find(|u| u.role == *role))
                     .map(|u| name_of(u.fabric_id))
                     .unwrap_or_default(),
@@ -687,7 +765,7 @@ impl AccessoryFormPage {
             })
             .collect();
 
-        let partner = editing
+        let partner = start
             .and_then(|a| a.pair_id)
             .and_then(|id| accessories.iter().find(|a| a.id == id))
             .map(|a| a.name.clone())
@@ -715,15 +793,15 @@ impl AccessoryFormPage {
             })
             .collect();
 
-        let (kind, status) = editing.map_or((AccessoryKind::Bow, AccessoryStatus::Idea), |a| {
+        let (kind, status) = start.map_or((AccessoryKind::Bow, AccessoryStatus::Idea), |a| {
             (a.kind, a.status)
         });
-        let (bought, brand) = match editing.map(|a| &a.source) {
+        let (bought, brand) = match start.map(|a| &a.source) {
             Some(Source::Bought { brand }) => (true, brand.clone().unwrap_or_default()),
             _ => (false, String::new()),
         };
 
-        let details = editing.map(|a| a.details.clone()).unwrap_or_default();
+        let details = start.map(|a| a.details.clone()).unwrap_or_default();
 
         Self {
             heading: editing.map_or("New accessory".into(), |a| format!("Edit {}", a.name)),
@@ -738,20 +816,20 @@ impl AccessoryFormPage {
             first_event: details.first_event,
             event_choices: Vec::new(),
             style_boxes: style_boxes(&details),
-            name: editing.map(|a| a.name.clone()).unwrap_or_default(),
+            name: start.map(|a| a.name.clone()).unwrap_or_default(),
             name_idea: None,
-            description: editing.map(|a| a.description.clone()).unwrap_or_default(),
-            tags: editing.map(|a| join_list(&a.tags)).unwrap_or_default(),
-            colors: color_rows(editing.map_or(&[], |a| &a.colors)),
+            description: start.map(|a| a.description.clone()).unwrap_or_default(),
+            tags: start.map(|a| join_list(&a.tags)).unwrap_or_default(),
+            colors: color_rows(start.map_or(&[], |a| &a.colors)),
             // New accessories start with the box ticked: less typing.
-            colors_from_fabrics: editing.is_none_or(|a| a.colors_from_fabrics),
+            colors_from_fabrics: start.is_none_or(|a| a.colors_from_fabrics),
             bought,
             brand,
-            make_days: editing
+            make_days: start
                 .and_then(|a| a.make_days)
                 .map(|d| d.to_string())
                 .unwrap_or_default(),
-            quantity: editing.map_or(1, |a| a.quantity).to_string(),
+            quantity: start.map_or(1, |a| a.quantity).to_string(),
             fabric_colors: Vec::new(),
             fabric_chips: fabrics
                 .iter()
@@ -768,6 +846,9 @@ impl AccessoryFormPage {
             partner_ideas,
             editing_id: editing_id.map(|id| id.0.to_string()).unwrap_or_default(),
             outfits: Vec::new(),
+            other_versions: Vec::new(),
+            saved: false,
+            copied_from: None,
             blocked: Blockers::default(),
             photos: PhotoSection::unsaved(),
             color_ideas: Vec::new(),
@@ -776,6 +857,18 @@ impl AccessoryFormPage {
         }
         .with_fabric_colors()
         .with_name_idea(editing_id, accessories, fabrics)
+    }
+
+    /// Whether "More details" starts open: when one of the fields in it is
+    /// filled in (so nothing saved is hidden), or after a mistake (the
+    /// message may be about one of them).
+    fn more_open(&self) -> bool {
+        !self.errors.is_empty()
+            || self.first_event.is_some()
+            || !self.description.trim().is_empty()
+            || !self.tags.trim().is_empty()
+            || !self.make_days.trim().is_empty()
+            || !matches!(self.quantity.trim(), "" | "1")
     }
 
     /// Fill in `fabric_colors` from the fabrics named in the boxes, main
@@ -1120,6 +1213,7 @@ async fn edit_page(state: &AppState, accessory: &Accessory) -> Result<AccessoryF
     let mut page = AccessoryFormPage::new(Some(accessory), &usage.accessories, &fabrics);
     page.blocked = blockers::for_accessory(accessory.id, &usage);
     page.outfits = outfits::outfits_with(accessory.id, &state.db.list_outfits().await?);
+    page.other_versions = other_version_links(accessory);
     let owner = PhotoOwner::Accessory(accessory.id);
     let photos = state.db.list_photos(owner).await?;
     page.photos = PhotoSection::gallery(owner, &accessory.name, &photos);
@@ -1142,15 +1236,44 @@ async fn form_response(
     Ok((status, render(page)?).into_response())
 }
 
-pub async fn new_form(State(state): State<AppState>) -> Result<Response, AppError> {
+/// `/accessories/new`, or `?partner_of=ID&pet=momo` for the other pet's
+/// version of accessory ID (see [`other_version`]).
+pub async fn new_form(
+    State(state): State<AppState>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Result<Response, AppError> {
     let accessories = state.db.list_accessories().await?;
     let fabrics = state.db.list_fabrics().await?;
-    form_response(
-        &state,
-        StatusCode::OK,
-        AccessoryFormPage::new(None, &accessories, &fabrics),
-    )
-    .await
+    let page = match query.get("partner_of") {
+        None => AccessoryFormPage::new(None, &accessories, &fabrics),
+        Some(id) => {
+            let id = id
+                .parse()
+                .map(AccessoryId)
+                .map_err(|_| AppError::NotFound)?;
+            let original = accessories
+                .iter()
+                .find(|a| a.id == id)
+                .ok_or(AppError::NotFound)?;
+            let pet = query
+                .get("pet")
+                .and_then(|p| parse_choice(&PETS, p))
+                .ok_or(AppError::BadRequest)?;
+            AccessoryFormPage::other_version(original, pet, &accessories, &fabrics)
+        }
+    };
+    form_response(&state, StatusCode::OK, page).await
+}
+
+/// Where to go after saving a new accessory: its own page when it says
+/// which pet it's for and has no partner yet (to offer "+ Make the other
+/// pet's version" next), otherwise the list.
+fn after_create(id: AccessoryId, input: &AccessoryInput) -> String {
+    if input.partner.is_none() && input.accessory.details.made_for.is_some() {
+        format!("/accessories/{}?saved=1", id.0)
+    } else {
+        "/accessories".to_string()
+    }
 }
 
 pub async fn create(
@@ -1180,15 +1303,18 @@ pub async fn create(
     let id = state.db.create_accessory(&input.accessory).await?;
     apply_partner(&state, id, None, input.partner).await?;
     photos::save_all(&state, PhotoOwner::Accessory(id), files).await?;
-    Ok(Redirect::to("/accessories").into_response())
+    Ok(Redirect::to(&after_create(id, &input)).into_response())
 }
 
 pub async fn edit_form(
     State(state): State<AppState>,
     Path(id): Path<i64>,
+    Query(query): Query<HashMap<String, String>>,
 ) -> Result<Response, AppError> {
     let accessory = state.db.get_accessory(AccessoryId(id)).await?;
-    form_response(&state, StatusCode::OK, edit_page(&state, &accessory).await?).await
+    let mut page = edit_page(&state, &accessory).await?;
+    page.saved = query.contains_key("saved");
+    form_response(&state, StatusCode::OK, page).await
 }
 
 pub async fn update(
@@ -1257,6 +1383,7 @@ pub async fn delete(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::{Size, Style};
 
     fn form(pairs: &[(&str, &str)]) -> FormData {
         FormData::new(
@@ -1511,5 +1638,70 @@ mod tests {
             Ok(Some(AccessoryId(3)))
         );
         assert!(pick_partner("Ghost scraf", &[bow]).is_err());
+    }
+
+    #[test]
+    fn other_pets_are_the_ones_without_a_version_yet() {
+        let mut scarf = ghost_scarf();
+        assert_eq!(
+            other_pets(&scarf),
+            [Pet::Mochi, Pet::Momo],
+            "not said: either"
+        );
+        scarf.details.made_for = Some(Pet::Mochi);
+        assert_eq!(other_pets(&scarf), [Pet::Momo]);
+        scarf.pair_id = Some(AccessoryId(9));
+        assert!(other_pets(&scarf).is_empty(), "already in a set");
+    }
+
+    #[test]
+    fn the_other_version_copies_what_a_pair_shares() {
+        let mut original = ghost_scarf();
+        original.name = "Ghost scarf Large".into();
+        original.description = "Mochi's, slightly frayed".into();
+        original.tags = vec!["spooky".into()];
+        original.quantity = 2;
+        original.fabrics = vec![FabricUse {
+            fabric_id: FabricId(1),
+            role: FabricRole::Main,
+        }];
+        original.details = AccessoryDetails {
+            size: Some(Size::Large),
+            made_for: Some(Pet::Mochi),
+            first_event: Some(EventId(5)),
+            styles: vec![Style::Clip],
+        };
+        let copy = other_version(&original, Pet::Momo);
+        // Shared.
+        assert_eq!(copy.kind, original.kind);
+        assert_eq!(copy.status, original.status);
+        assert_eq!(copy.fabrics, original.fabrics);
+        assert_eq!(copy.tags, original.tags);
+        assert_eq!(copy.details.first_event, Some(EventId(5)));
+        assert_eq!(copy.details.styles, [Style::Clip]);
+        // Per pet.
+        assert_eq!(copy.details.made_for, Some(Pet::Momo));
+        assert_eq!(copy.details.size, None);
+        assert_eq!(copy.name, "");
+        assert_eq!(copy.description, "");
+        assert_eq!(copy.quantity, 1);
+        assert_eq!(copy.pair_id, Some(original.id));
+
+        // Already in a set: still a copy, but it doesn't break up that set.
+        original.pair_id = Some(AccessoryId(8));
+        assert_eq!(other_version(&original, Pet::Momo).pair_id, None);
+    }
+
+    #[test]
+    fn more_details_open_when_something_in_them_is_filled_in() {
+        let blank = AccessoryFormPage::new(None, &[], &[]);
+        assert!(!blank.more_open(), "a new accessory starts folded");
+        let mut scarf = ghost_scarf();
+        assert!(!AccessoryFormPage::new(Some(&scarf), &[], &[]).more_open());
+        scarf.description = "Glows in the dark".into();
+        assert!(AccessoryFormPage::new(Some(&scarf), &[], &[]).more_open());
+        scarf.description.clear();
+        scarf.quantity = 2;
+        assert!(AccessoryFormPage::new(Some(&scarf), &[], &[]).more_open());
     }
 }
