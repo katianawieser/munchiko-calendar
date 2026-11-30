@@ -9,7 +9,7 @@
 use chrono::NaiveDate;
 
 use crate::models::{
-    AccessoryKind, AccessoryStatus, Color, EventKind, FabricRole, Pet, Size, Style,
+    AccessoryKind, AccessoryStatus, Attachment, Color, EventKind, FabricRole, Pet, Shape, Size,
 };
 
 /// A field that should have held a number didn't.
@@ -224,15 +224,20 @@ pub const SIZES: [(Size, &str, &str); 3] = [
     (Size::Large, "large", "Large"),
 ];
 
-/// The accessory form's style ticks, in [`Style::ALL`] order.
-pub const STYLES: [(Style, &str, &str); 7] = [
-    (Style::BowTie, "bow_tie", "bow tie"),
-    (Style::NoTails, "no_tails", "no tails"),
-    (Style::LongTails, "long_tails", "long tails"),
-    (Style::Velcro, "velcro", "velcro"),
-    (Style::Clip, "clip", "clip"),
-    (Style::NeckLoop, "neck_loop", "neck loop"),
-    (Style::TiesOn, "ties_on", "ties on"),
+/// The accessory form's shape choices (one at most).
+pub const SHAPES: [(Shape, &str, &str); 3] = [
+    (Shape::BowTie, "bow_tie", "bow tie"),
+    (Shape::NoTails, "no_tails", "no tails"),
+    (Shape::LongTails, "long_tails", "long tails"),
+];
+
+/// The accessory form's "Attaches with" ticks, in the enum's order.
+pub const ATTACHMENTS: [(Attachment, &str, &str); 5] = [
+    (Attachment::Velcro, "velcro", "velcro"),
+    (Attachment::Clip, "clip", "clip"),
+    (Attachment::Elastic, "elastic", "elastic"),
+    (Attachment::NeckLoop, "neck_loop", "neck loop"),
+    (Attachment::TiesOn, "ties_on", "ties on"),
 ];
 
 /// Each fabric role has its own `<select>` on the accessory form.

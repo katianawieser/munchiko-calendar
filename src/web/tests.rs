@@ -2272,13 +2272,15 @@ async fn accessory_details_are_picked_saved_and_shown() {
         html.contains("<option value=\"mochi\" >Mochi</option>"),
         "{html}"
     );
-    assert!(html.contains("value=\"bow_tie\" > bow tie</label>"));
+    assert!(html.contains("name=\"shape\" value=\"bow_tie\" > bow tie</label>"));
+    assert!(html.contains("name=\"shape\" value=\"\" checked> not said</label>"));
+    assert!(html.contains("name=\"attaches\" value=\"elastic\" > elastic</label>"));
     assert!(html.contains("Halloween · Oct 31, 2026"));
 
     let body = format!(
         "kind=bow&status=ready&name=Bat+bow+Small&color_hex=&color_name=&main_fabric=\
          &middle_fabric=&accent_fabric=&source=handmade&brand=&make_days=&partner=&quantity=\
-         &size=small&made_for=momo&first_event={}&style=velcro&style=no_tails",
+         &size=small&made_for=momo&first_event={}&shape=no_tails&attaches=elastic&attaches=velcro",
         event.0
     );
     let reply = post(&app, "/accessories", &body).await;
@@ -2298,9 +2300,10 @@ async fn accessory_details_are_picked_saved_and_shown() {
     assert!(html.contains("<option value=\"momo\" selected>Momo</option>"));
     assert!(html.contains(&format!("<option value=\"{}\" selected>", event.0)));
     assert!(html.contains("value=\"velcro\" checked> velcro"));
+    assert!(html.contains("name=\"shape\" value=\"no_tails\" checked> no tails"));
     let (_, html) = get(&app, "/accessories").await;
     assert!(
-        html.contains("Small · for Momo · no tails, velcro"),
+        html.contains("Small · for Momo · no tails, velcro, elastic"),
         "{html}"
     );
 
@@ -2336,7 +2339,7 @@ async fn a_name_is_suggested_from_fabric_kind_and_size() {
     let (status, html) = get(
         &app,
         "/accessories/name-idea?main_fabric=orange+velvet&kind=bow&size=small\
-         &style=bow_tie&name=&editing=",
+         &shape=bow_tie&name=&editing=",
     )
     .await;
     assert_eq!(status, StatusCode::OK);

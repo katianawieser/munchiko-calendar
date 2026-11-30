@@ -677,6 +677,18 @@ See README.md for the planning rules, data model and roadmap.
   `after_create`: made_for set + no partner → `/accessories/{id}?saved=1` ("✓
   Saved." + the button), else the list. Verified in Firefox 160 on a copy: save
   Mochi's → Momo's version → suggested name "… Small" → both paired.
+- **Shape + attaches with (after M16c, her request):** M16a's "styles" (taken
+  from her descriptions: "velcro bow tie, no tails") mixed two questions and let
+  "bow tie" + "no tails" (redundant) be ticked together. Migration 0017 adds
+  `shape` (bow_tie / no_tails / long_tails, CHECK, nullable), moves the shape
+  word out of the list (bow tie > long tails > no tails if several), renames
+  `styles` → `attachments` (RENAME COLUMN keeps its CHECK). Models: `Shape`,
+  `Attachment` (velcro, clip, **elastic** (new, her ask), neck loop, ties on),
+  `AccessoryDetails { shape: Option, attachments }`, `with_attachments`. Form:
+  Shape radios (`shape`, "not said" first) + "Attaches with" ticks
+  (`attaches`); `naming::NameParts.shape` ("Bow Tie" for that shape). Real-data
+  copy 16→17: no styles were saved yet, other columns identical, checks clean.
+  Verified in Firefox 160.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

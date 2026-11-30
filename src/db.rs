@@ -173,19 +173,18 @@ sql_text!(AccessoryKind {
     Prop => "prop",
 });
 sql_text!(Size { Small => "small", Medium => "medium", Large => "large" });
-sql_text!(Style {
-    BowTie => "bow_tie",
-    NoTails => "no_tails",
-    LongTails => "long_tails",
+sql_text!(Shape { BowTie => "bow_tie", NoTails => "no_tails", LongTails => "long_tails" });
+sql_text!(Attachment {
     Velcro => "velcro",
     Clip => "clip",
+    Elastic => "elastic",
     NeckLoop => "neck_loop",
     TiesOn => "ties_on",
 });
 
-/// An accessory's styles as the JSON array its `styles` column holds.
-fn styles_json(details: &AccessoryDetails) -> Json<Vec<&'static str>> {
-    Json(details.styles.iter().map(|s| s.to_sql()).collect())
+/// An accessory's attachments as the JSON array its `attachments` column holds.
+fn attachments_json(details: &AccessoryDetails) -> Json<Vec<&'static str>> {
+    Json(details.attachments.iter().map(|a| a.to_sql()).collect())
 }
 
 sql_text!(FabricRole { Main => "main", Middle => "middle", Accent => "accent" });
@@ -314,7 +313,8 @@ struct AccessoryRow {
     size: Option<String>,
     made_for: Option<String>,
     first_event_id: Option<i64>,
-    styles: Json<Vec<String>>,
+    shape: Option<String>,
+    attachments: Json<Vec<String>>,
 }
 
 #[derive(FromRow)]
@@ -459,11 +459,12 @@ impl AccessoryRow {
                 size: self.size.as_deref().map(Size::from_sql).transpose()?,
                 made_for: self.made_for.as_deref().map(Pet::from_sql).transpose()?,
                 first_event: self.first_event_id.map(EventId),
-                styles: self
-                    .styles
+                shape: self.shape.as_deref().map(Shape::from_sql).transpose()?,
+                attachments: self
+                    .attachments
                     .0
                     .iter()
-                    .map(|s| Style::from_sql(s))
+                    .map(|a| Attachment::from_sql(a))
                     .collect::<Result<_>>()?,
             },
         })
@@ -1204,8 +1205,8 @@ impl Repository {
         let id: i64 = sqlx::query_scalar(
             "INSERT INTO accessories
                  (kind, name, description, colors_from_fabrics, tags, source, brand,
-                  status, make_days, quantity, size, made_for, first_event_id, styles)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  status, make_days, quantity, size, made_for, first_event_id, shape, attachments)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              RETURNING id",
         )
         .bind(new.kind.to_sql())
@@ -1221,7 +1222,8 @@ impl Repository {
         .bind(new.details.size.map(Size::to_sql))
         .bind(new.details.made_for.map(Pet::to_sql))
         .bind(new.details.first_event.map(|e| e.0))
-        .bind(styles_json(&new.details))
+        .bind(new.details.shape.map(Shape::to_sql))
+        .bind(attachments_json(&new.details))
         .fetch_one(&mut *tx)
         .await?;
         insert_fabric_uses(&mut tx, id, &new.fabrics).await?;
@@ -1249,7 +1251,7 @@ impl Repository {
         let rows: Vec<AccessoryRow> = sqlx::query_as(
             "SELECT id, kind, name, description, colors_from_fabrics, tags, source, brand,
                     status, pair_id, make_days, quantity,
-                    size, made_for, first_event_id, styles
+                    size, made_for, first_event_id, shape, attachments
              FROM accessories
              WHERE ?1 IS NULL OR id = ?1
              ORDER BY name, id",
@@ -1303,7 +1305,8 @@ impl Repository {
              SET kind = ?, name = ?, description = ?, colors_from_fabrics = ?,
                  tags = ?, source = ?, brand = ?,
                  status = ?, make_days = ?, quantity = ?,
-                 size = ?, made_for = ?, first_event_id = ?, styles = ?
+                 size = ?, made_for = ?, first_event_id = ?, shape = ?,
+                 attachments = ?
              WHERE id = ?",
         )
         .bind(new.kind.to_sql())
@@ -1319,7 +1322,8 @@ impl Repository {
         .bind(new.details.size.map(Size::to_sql))
         .bind(new.details.made_for.map(Pet::to_sql))
         .bind(new.details.first_event.map(|e| e.0))
-        .bind(styles_json(&new.details))
+        .bind(new.details.shape.map(Shape::to_sql))
+        .bind(attachments_json(&new.details))
         .bind(id.0)
         .execute(&mut *tx)
         .await?;
@@ -3058,15 +3062,20 @@ mod tests {
             size: Some(Size::Large),
             made_for: Some(Pet::Mochi),
             first_event: Some(new_year),
-            styles: Vec::new(),
+            shape: Some(Shape::BowTie),
+            attachments: Vec::new(),
         }
-        .with_styles([Style::Velcro, Style::BowTie, Style::Velcro]);
+        .with_attachments([
+            Attachment::NeckLoop,
+            Attachment::Velcro,
+            Attachment::NeckLoop,
+        ]);
         let id = db.create_accessory(&bow).await.unwrap();
         let saved = db.get_accessory(id).await.unwrap().details;
         assert_eq!(saved, bow.details);
         assert_eq!(
-            saved.styles,
-            [Style::BowTie, Style::Velcro],
+            saved.attachments,
+            [Attachment::Velcro, Attachment::NeckLoop],
             "each once, in list order"
         );
 
@@ -3080,6 +3089,41 @@ mod tests {
         let after = db.get_accessory(id).await.unwrap().details;
         assert_eq!(after.first_event, None);
         assert_eq!(after.size, Some(Size::Small));
+    }
+
+    #[tokio::test]
+    async fn migration_0017_splits_styles_into_shape_and_attachments() {
+        // Styles as 0016 saved them: shape and attachment words mixed.
+        let pool = database_at_version(16).await;
+        sqlx::raw_sql(
+            r#"INSERT INTO accessories (id, kind, name, source, status, styles) VALUES
+                 (1, 'bow', 'Moose bow tie', 'handmade', 'ready', '["no_tails","velcro","bow_tie","neck_loop"]'),
+                 (2, 'bow', 'Ghost bow', 'bought', 'ready', '["long_tails","clip"]'),
+                 (3, 'scarf', 'Fox bandana', 'bought', 'ready', '["ties_on"]'),
+                 (4, 'bow', 'Plain bow', 'handmade', 'ready', '[]');"#,
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        let db = Repository::migrate(pool).await.unwrap();
+        let get = |id| db.get_accessory(AccessoryId(id));
+        let moose = get(1).await.unwrap().details;
+        assert_eq!(
+            moose.shape,
+            Some(Shape::BowTie),
+            "bow tie wins over no tails"
+        );
+        assert_eq!(
+            moose.attachments,
+            [Attachment::Velcro, Attachment::NeckLoop]
+        );
+        let ghost = get(2).await.unwrap().details;
+        assert_eq!(ghost.shape, Some(Shape::LongTails));
+        assert_eq!(ghost.attachments, [Attachment::Clip]);
+        let fox = get(3).await.unwrap().details;
+        assert_eq!(fox.shape, None);
+        assert_eq!(fox.attachments, [Attachment::TiesOn]);
+        assert_eq!(get(4).await.unwrap().details, AccessoryDetails::default());
     }
 
     #[tokio::test]

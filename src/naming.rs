@@ -11,7 +11,7 @@
 //! It's only ever offered (a hint to click); a typed name is never replaced.
 //! Like `suggest` and `planner`, this module is pure, so it's easy to test.
 
-use crate::models::{AccessoryKind, Size, Style};
+use crate::models::{AccessoryKind, Shape, Size};
 
 /// Words at the end of a fabric's name that say what the cloth is rather
 /// than what it shows. Names drop them ("Pink Floral Japanese Crepe" makes
@@ -26,7 +26,7 @@ pub struct NameParts<'a> {
     pub main_fabric: Option<&'a str>,
     pub kind: AccessoryKind,
     pub size: Option<Size>,
-    pub styles: &'a [Style],
+    pub shape: Option<Shape>,
 }
 
 /// The suggested name, or `None` without a main fabric (there's nothing to
@@ -45,7 +45,7 @@ pub fn suggest_name(parts: &NameParts<'_>) -> Option<String> {
         return None;
     }
 
-    let kind = kind_words(parts.kind, parts.styles);
+    let kind = kind_words(parts.kind, parts.shape);
     // "Moose Bow Tie" fabric is already named for the kind: don't say it twice.
     if !ends_with_words(&words, kind) {
         words.extend(kind.split(' '));
@@ -57,9 +57,9 @@ pub fn suggest_name(parts: &NameParts<'_>) -> Option<String> {
 }
 
 /// How the kind is written in a name. A bow made as a bow tie is a "Bow Tie".
-fn kind_words(kind: AccessoryKind, styles: &[Style]) -> &'static str {
+fn kind_words(kind: AccessoryKind, shape: Option<Shape>) -> &'static str {
     match kind {
-        AccessoryKind::Bow if styles.contains(&Style::BowTie) => "Bow Tie",
+        AccessoryKind::Bow if shape == Some(Shape::BowTie) => "Bow Tie",
         AccessoryKind::Bow => "Bow",
         AccessoryKind::Scarf => "Scarf",
         AccessoryKind::Costume => "Costume",
@@ -82,12 +82,12 @@ fn ends_with_words(words: &[&str], phrase: &str) -> bool {
 mod tests {
     use super::*;
 
-    fn name(fabric: &str, kind: AccessoryKind, size: Option<Size>, styles: &[Style]) -> String {
+    fn name(fabric: &str, kind: AccessoryKind, size: Option<Size>, shape: Option<Shape>) -> String {
         suggest_name(&NameParts {
             main_fabric: Some(fabric),
             kind,
             size,
-            styles,
+            shape,
         })
         .unwrap()
     }
@@ -95,11 +95,11 @@ mod tests {
     #[test]
     fn names_are_fabric_then_kind_then_size() {
         assert_eq!(
-            name("Chicago Bears", AccessoryKind::Bow, Some(Size::Large), &[]),
+            name("Chicago Bears", AccessoryKind::Bow, Some(Size::Large), None),
             "Chicago Bears Bow Large"
         );
         assert_eq!(
-            name("Batik Pumpkin - Yellow", AccessoryKind::Scarf, None, &[]),
+            name("Batik Pumpkin - Yellow", AccessoryKind::Scarf, None, None),
             "Batik Pumpkin - Yellow Scarf",
             "no size, no size word"
         );
@@ -108,7 +108,7 @@ mod tests {
                 "  Fox   on Green ",
                 AccessoryKind::Hat,
                 Some(Size::Small),
-                &[]
+                None
             ),
             "Fox on Green Hat Small",
             "spaces tidied"
@@ -122,7 +122,7 @@ mod tests {
                 "Red & Orange Celebration Japanese Crepe",
                 AccessoryKind::Bow,
                 Some(Size::Small),
-                &[]
+                None
             ),
             "Red & Orange Celebration Japanese Bow Small"
         );
@@ -131,13 +131,13 @@ mod tests {
                 "Japanese Crepe Purple Flower",
                 AccessoryKind::Bow,
                 None,
-                &[]
+                None
             ),
             "Japanese Crepe Purple Flower Bow",
             "only from the end"
         );
         assert_eq!(
-            name("Crepe", AccessoryKind::Bow, None, &[]),
+            name("Crepe", AccessoryKind::Bow, None, None),
             "Crepe Bow",
             "never the whole name"
         );
@@ -150,17 +150,22 @@ mod tests {
                 "Silver Music Instruments",
                 AccessoryKind::Bow,
                 Some(Size::Small),
-                &[Style::BowTie, Style::Velcro]
+                Some(Shape::BowTie)
             ),
             "Silver Music Instruments Bow Tie Small"
         );
         assert_eq!(
-            name("Moose bow tie", AccessoryKind::Bow, None, &[Style::BowTie]),
+            name(
+                "Moose bow tie",
+                AccessoryKind::Bow,
+                None,
+                Some(Shape::BowTie)
+            ),
             "Moose bow tie",
             "already says it"
         );
         assert_eq!(
-            name("Turtle Batik Bow", AccessoryKind::Bow, None, &[]),
+            name("Turtle Batik Bow", AccessoryKind::Bow, None, None),
             "Turtle Batik Bow"
         );
     }
@@ -171,7 +176,7 @@ mod tests {
             main_fabric: fabric,
             kind: AccessoryKind::Bow,
             size: Some(Size::Large),
-            styles: &[],
+            shape: None,
         };
         assert_eq!(suggest_name(&parts(None)), None);
         assert_eq!(suggest_name(&parts(Some("   "))), None);

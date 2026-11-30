@@ -233,31 +233,26 @@ impl Size {
     }
 }
 
-/// How an accessory is made or put on: the "bow tie, no tails, velcro" that
-/// descriptions kept spelling out. A fixed list so it can be ticked, not
-/// typed; free words still go in tags.
+/// A bow's shape: the "bow tie" / "no tails" / "long tails" that
+/// descriptions kept spelling out. At most one per accessory (a bow tie has
+/// no tails, so ticking both said the same thing twice).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum Style {
+pub enum Shape {
     BowTie,
     NoTails,
     LongTails,
-    Velcro,
-    Clip,
-    NeckLoop,
-    TiesOn,
 }
 
-impl Style {
-    /// In the order forms show them; [`AccessoryDetails::styles`] keeps this order.
-    pub const ALL: [Style; 7] = [
-        Style::BowTie,
-        Style::NoTails,
-        Style::LongTails,
-        Style::Velcro,
-        Style::Clip,
-        Style::NeckLoop,
-        Style::TiesOn,
-    ];
+/// How an accessory is put on. An accessory can have several (a neck loop
+/// with velcro). A fixed list so it can be ticked, not typed; free words
+/// still go in tags.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Attachment {
+    Velcro,
+    Clip,
+    Elastic,
+    NeckLoop,
+    TiesOn,
 }
 
 /// Facts about an accessory that used to be typed into its description
@@ -269,18 +264,19 @@ pub struct AccessoryDetails {
     pub made_for: Option<Pet>,
     /// The event it was first made for ("originally for Lunar New Year").
     pub first_event: Option<EventId>,
-    /// Each style once, in [`Style::ALL`] order (see [`AccessoryDetails::with_styles`]).
-    pub styles: Vec<Style>,
+    pub shape: Option<Shape>,
+    /// Each once, in the enum's order (see [`AccessoryDetails::with_attachments`]).
+    pub attachments: Vec<Attachment>,
 }
 
 impl AccessoryDetails {
-    /// `styles` tidied: each once, in [`Style::ALL`] order, so two lists
+    /// `attachments` tidied: each once, in the enum's order, so two lists
     /// with the same ticks always compare (and save) the same.
-    pub fn with_styles(mut self, styles: impl IntoIterator<Item = Style>) -> Self {
-        let mut styles: Vec<Style> = styles.into_iter().collect();
-        styles.sort();
-        styles.dedup();
-        self.styles = styles;
+    pub fn with_attachments(mut self, attachments: impl IntoIterator<Item = Attachment>) -> Self {
+        let mut attachments: Vec<Attachment> = attachments.into_iter().collect();
+        attachments.sort();
+        attachments.dedup();
+        self.attachments = attachments;
         self
     }
 }
@@ -310,7 +306,7 @@ pub struct Accessory {
     pub make_days: Option<u32>,
     /// How many there are (or will be, once made). At least 1.
     pub quantity: u32,
-    /// Size, made for, first event, styles.
+    /// Size, made for, first event, shape, attachments.
     pub details: AccessoryDetails,
 }
 

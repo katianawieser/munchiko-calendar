@@ -428,7 +428,8 @@ document.querySelectorAll(".partner-ideas").forEach((box) => {
 });
 
 // Accessory form: the suggested name under the name box. The name is built
-// in Rust (naming::suggest_name: main fabric + kind + size); this asks the
+// in Rust (naming::suggest_name: main fabric + kind + size, and "Bow Tie"
+// for that shape); this asks the
 // server again when any of those (or the name) change, and fills the name
 // box when the suggestion is clicked. A typed name is never replaced.
 document.querySelectorAll(".name-idea").forEach((box) => {
@@ -436,7 +437,7 @@ document.querySelectorAll(".name-idea").forEach((box) => {
   const name = form.querySelector('input[name="name"]');
   const watched = [
     ...form.querySelectorAll(
-      'input[name="name"], input[name="main_fabric"], select[name="kind"], select[name="size"], input[name="style"]'
+      'input[name="name"], input[name="main_fabric"], select[name="kind"], select[name="size"], input[name="shape"]'
     ),
   ];
   let latest = 0;
@@ -457,7 +458,7 @@ document.querySelectorAll(".name-idea").forEach((box) => {
     const ask = ++latest;
     const params = new URLSearchParams();
     for (const el of watched) {
-      if (el.type === "checkbox" && !el.checked) continue;
+      if (el.type === "radio" && !el.checked) continue;
       params.append(el.name, el.value);
     }
     params.append("editing", box.dataset.editing || "");
@@ -473,7 +474,7 @@ document.querySelectorAll(".name-idea").forEach((box) => {
   }
 
   watched.forEach((el) =>
-    el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input", () => {
+    el.addEventListener(el.tagName === "SELECT" || el.type === "radio" ? "change" : "input", () => {
       clearTimeout(timer);
       timer = setTimeout(refresh, 400);
     })

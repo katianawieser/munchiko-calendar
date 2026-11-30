@@ -33,9 +33,15 @@
       </select>
     </label>
   </div>
+  {#- Shape is one choice (a bow tie has no tails, so they can't both be
+      ticked); a bow can attach in several ways (a neck loop with velcro). -#}
   <fieldset class="style-boxes">
-    <legend>Style</legend>
-    {% for b in style_boxes %}<label class="inline-check"><input type="checkbox" name="style" value="{{ b.value }}" {% if b.selected %}checked{% endif %}> {{ b.label }}</label>{% endfor %}
+    <legend>Shape</legend>
+    {% for c in shape_choices %}<label class="inline-check"><input type="radio" name="shape" value="{{ c.value }}" {% if c.selected %}checked{% endif %}> {{ c.label }}</label>{% endfor %}
+  </fieldset>
+  <fieldset class="style-boxes">
+    <legend>Attaches with</legend>
+    {% for b in attachment_boxes %}<label class="inline-check"><input type="checkbox" name="attaches" value="{{ b.value }}" {% if b.selected %}checked{% endif %}> {{ b.label }}</label>{% endfor %}
   </fieldset>
 
   <fieldset>

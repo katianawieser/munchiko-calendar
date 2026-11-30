@@ -15,9 +15,9 @@ use super::blockers::{self, Blockers, Link};
 use super::browse::{Browse, Controls, Filter, query_string};
 use super::colors;
 use super::forms::{
-    Choice, ColorRow, FormData, KINDS, PETS, ROLES, SIZES, STATUSES, STYLES, choices, color_rows,
-    color_rows_from_form, join_list, label_of, local_back, optional_choices, parse_choice,
-    read_colors, split_list,
+    ATTACHMENTS, Choice, ColorRow, FormData, KINDS, PETS, ROLES, SHAPES, SIZES, STATUSES, choices,
+    color_rows, color_rows_from_form, join_list, label_of, local_back, optional_choices,
+    parse_choice, read_colors, split_list,
 };
 use super::outfits;
 use super::photos::{self, FormWithPhotos, IdeaGroup, PhotoSection};
@@ -118,13 +118,19 @@ struct AccessoriesPage {
     back: String,
 }
 
-/// An accessory's size, pet and styles in a few words for lists:
-/// "Large · for Mochi · bow tie, velcro". Empty if none are set.
+/// An accessory's size, pet, shape and attachments in a few words for
+/// lists: "Large · for Mochi · bow tie, velcro". Empty if none are set.
 fn describe_details(details: &AccessoryDetails) -> String {
     let styles: Vec<&str> = details
-        .styles
-        .iter()
-        .map(|s| label_of(&STYLES, *s))
+        .shape
+        .map(|s| label_of(&SHAPES, s))
+        .into_iter()
+        .chain(
+            details
+                .attachments
+                .iter()
+                .map(|a| label_of(&ATTACHMENTS, *a)),
+        )
         .collect();
     let parts = [
         details.size.map(|s| label_of(&SIZES, s).to_string()),
@@ -342,7 +348,7 @@ fn other_pets(accessory: &Accessory) -> Vec<Pet> {
 }
 
 /// The starting values for `pet`'s version of `original`: what a matching
-/// pair shares (kind, status, fabrics, colors, style, first occasion, made
+/// pair shares (kind, status, fabrics, colors, shape, attachments, first occasion, made
 /// or bought, tags) is copied; what differs per pet (size, name,
 /// description) starts empty, so the suggested name appears once a size
 /// is picked. It's partnered with `original` unless that's already in a set
@@ -412,8 +418,10 @@ struct AccessoryFormPage {
     /// (`event_choices`) is filled in by `form_response`, which loads events.
     first_event: Option<EventId>,
     event_choices: Vec<Choice>,
-    /// One checkbox per style; `selected` = ticked.
-    style_boxes: Vec<Choice>,
+    /// Shape radios (one at most), "not said" first.
+    shape_choices: Vec<Choice>,
+    /// One "Attaches with" checkbox each; `selected` = ticked.
+    attachment_boxes: Vec<Choice>,
     name: String,
     /// "Chicago Bears Bow Large", offered under the name (see [`name_idea`]).
     name_idea: Option<NameIdea>,
@@ -567,7 +575,7 @@ struct NameInput<'a> {
     main_fabric: &'a str,
     kind: &'a str,
     size: &'a str,
-    styles: Vec<&'a str>,
+    shape: &'a str,
     /// The name box as it is: no idea is offered if it already says it.
     current: &'a str,
     editing: Option<AccessoryId>,
@@ -586,16 +594,11 @@ fn name_idea(
         FabricPick::Existing(id) => fabrics.iter().find(|f| f.id == id)?.name.clone(),
         FabricPick::New(name) => name,
     };
-    let styles: Vec<_> = input
-        .styles
-        .iter()
-        .filter_map(|v| parse_choice(&STYLES, v))
-        .collect();
     let name = naming::suggest_name(&NameParts {
         main_fabric: Some(&fabric),
         kind: parse_choice(&KINDS, input.kind).unwrap_or(AccessoryKind::Bow),
         size: parse_choice(&SIZES, input.size),
-        styles: &styles,
+        shape: parse_choice(&SHAPES, input.shape),
     })?;
     if name.eq_ignore_ascii_case(input.current.trim()) {
         return None;
@@ -613,7 +616,7 @@ struct NameIdeaPart {
     name_idea: Option<NameIdea>,
 }
 
-/// `GET /accessories/name-idea?main_fabric=…&kind=…&size=…&style=…&name=…&editing=ID`:
+/// `GET /accessories/name-idea?main_fabric=…&kind=…&size=…&shape=…&name=…&editing=ID`:
 /// the suggested name for what's in the form, as a piece of HTML (empty if
 /// there's none).
 pub async fn name_idea_part(
@@ -621,17 +624,18 @@ pub async fn name_idea_part(
     Query(query): Query<Vec<(String, String)>>,
 ) -> Result<Response, AppError> {
     let form = FormData::new(query);
-    let (main_fabric, kind, size, current) = (
+    let (main_fabric, kind, size, shape, current) = (
         form.text("main_fabric"),
         form.text("kind"),
         form.text("size"),
+        form.text("shape"),
         form.text("name"),
     );
     let input = NameInput {
         main_fabric: &main_fabric,
         kind: &kind,
         size: &size,
-        styles: form.all("style").collect(),
+        shape: &shape,
         current: &current,
         editing: form.text("editing").parse().ok().map(AccessoryId),
     };
@@ -678,7 +682,11 @@ impl AccessoryFormPage {
                 .map(|c| c.value.clone())
                 .unwrap_or_default()
         };
-        let (kind, size) = (selected(&self.kind_choices), selected(&self.size_choices));
+        let (kind, size, shape) = (
+            selected(&self.kind_choices),
+            selected(&self.size_choices),
+            selected(&self.shape_choices),
+        );
         let main = self
             .fabric_boxes
             .iter()
@@ -689,12 +697,7 @@ impl AccessoryFormPage {
             main_fabric: &main,
             kind: &kind,
             size: &size,
-            styles: self
-                .style_boxes
-                .iter()
-                .filter(|b| b.selected)
-                .map(|b| b.value.as_str())
-                .collect(),
+            shape: &shape,
             current: &self.name,
             editing,
         };
@@ -815,7 +818,8 @@ impl AccessoryFormPage {
             made_for_choices: optional_choices(&PETS, details.made_for, "either"),
             first_event: details.first_event,
             event_choices: Vec::new(),
-            style_boxes: style_boxes(&details),
+            shape_choices: optional_choices(&SHAPES, details.shape, "not said"),
+            attachment_boxes: attachment_boxes(&details),
             name: start.map(|a| a.name.clone()).unwrap_or_default(),
             name_idea: None,
             description: start.map(|a| a.description.clone()).unwrap_or_default(),
@@ -894,8 +898,9 @@ impl AccessoryFormPage {
         select(&mut self.size_choices, form.text("size"));
         select(&mut self.made_for_choices, form.text("made_for"));
         self.first_event = form.text("first_event").parse().ok().map(EventId);
-        let ticked: Vec<&str> = form.all("style").collect();
-        for b in &mut self.style_boxes {
+        select(&mut self.shape_choices, form.text("shape"));
+        let ticked: Vec<&str> = form.all("attaches").collect();
+        for b in &mut self.attachment_boxes {
             b.selected = ticked.contains(&b.value.as_str());
         }
         self.partner = form.text("partner");
@@ -1054,15 +1059,15 @@ fn read_form(
     }
 }
 
-/// The style checkboxes, ticked as in `details`.
-fn style_boxes(details: &AccessoryDetails) -> Vec<Choice> {
-    STYLES
+/// The "Attaches with" checkboxes, ticked as in `details`.
+fn attachment_boxes(details: &AccessoryDetails) -> Vec<Choice> {
+    ATTACHMENTS
         .iter()
-        .map(|(style, value, label)| Choice::new(value, *label, details.styles.contains(style)))
+        .map(|(a, value, label)| Choice::new(value, *label, details.attachments.contains(a)))
         .collect()
 }
 
-/// Size, "made for", "first made for" and styles from the form. Every field
+/// Size, "made for", "first made for", shape and attachments from the form. Every field
 /// is optional; only a value that isn't one of the choices is a mistake
 /// (a changed page, or an event deleted while the form was open).
 fn read_details(form: &FormData, events: &[Event]) -> Result<AccessoryDetails, Vec<String>> {
@@ -1089,20 +1094,28 @@ fn read_details(form: &FormData, events: &[Event]) -> Result<AccessoryDetails, V
         "The event it was first made for isn't there any more; choose it again.",
         &mut errors,
     );
-    let mut styles = Vec::new();
-    for value in form.all("style") {
-        match parse_choice(&STYLES, value) {
-            Some(style) => styles.push(style),
-            None => errors.push(format!("“{value}” isn't one of the styles.")),
+    let shape = optional_field(
+        form,
+        "shape",
+        parse_choice(&SHAPES, &form.text("shape")),
+        "Choose a shape from the list.",
+        &mut errors,
+    );
+    let mut attachments = Vec::new();
+    for value in form.all("attaches") {
+        match parse_choice(&ATTACHMENTS, value) {
+            Some(a) => attachments.push(a),
+            None => errors.push(format!("“{value}” isn't one of the ways to attach it.")),
         }
     }
     let details = AccessoryDetails {
         size,
         made_for,
         first_event,
-        styles: Vec::new(),
+        shape,
+        attachments: Vec::new(),
     }
-    .with_styles(styles);
+    .with_attachments(attachments);
     if errors.is_empty() {
         Ok(details)
     } else {
@@ -1383,7 +1396,7 @@ pub async fn delete(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::{Size, Style};
+    use crate::models::{Attachment, Shape, Size};
 
     fn form(pairs: &[(&str, &str)]) -> FormData {
         FormData::new(
@@ -1420,16 +1433,19 @@ mod tests {
             ("size", "large"),
             ("made_for", "mochi"),
             ("first_event", "7"),
-            ("style", "velcro"),
-            ("style", "bow_tie"),
+            ("shape", "bow_tie"),
+            ("attaches", "neck_loop"),
+            ("attaches", "velcro"),
         ]);
         let details = read_details(&filled, &events).unwrap();
         assert_eq!(details.size, Some(crate::models::Size::Large));
         assert_eq!(details.made_for, Some(crate::models::Pet::Mochi));
         assert_eq!(details.first_event, Some(EventId(7)));
+        assert_eq!(details.shape, Some(Shape::BowTie));
         assert_eq!(
-            details.styles,
-            [crate::models::Style::BowTie, crate::models::Style::Velcro]
+            details.attachments,
+            [Attachment::Velcro, Attachment::NeckLoop],
+            "each once, in list order"
         );
     }
 
@@ -1438,30 +1454,33 @@ mod tests {
         let bad = form(&[
             ("size", "huge"),
             ("first_event", "99"),
-            ("style", "sparkly"),
+            ("shape", "round"),
+            ("attaches", "sparkly"),
         ]);
         let errors = read_details(&bad, &[lunar_new_year()]).unwrap_err();
-        assert_eq!(errors.len(), 3, "{errors:?}");
+        assert_eq!(errors.len(), 4, "{errors:?}");
         assert!(errors[1].contains("isn't there any more"));
-        assert!(errors[2].contains("“sparkly”"));
+        assert!(errors[2].contains("shape"));
+        assert!(errors[3].contains("“sparkly”"));
     }
 
     #[test]
     fn details_are_described_in_a_few_words() {
-        use crate::models::{Pet, Size, Style};
+        use crate::models::Pet;
         assert_eq!(describe_details(&AccessoryDetails::default()), "");
         let details = AccessoryDetails {
             size: Some(Size::Small),
             made_for: Some(Pet::Momo),
             first_event: Some(EventId(7)),
-            styles: vec![Style::BowTie, Style::NoTails],
+            shape: Some(Shape::BowTie),
+            attachments: vec![Attachment::Velcro, Attachment::Elastic],
         };
         assert_eq!(
             describe_details(&details),
-            "Small · for Momo · bow tie, no tails"
+            "Small · for Momo · bow tie, velcro, elastic"
         );
         let only_style = AccessoryDetails {
-            styles: vec![Style::Clip],
+            attachments: vec![Attachment::Clip],
             ..AccessoryDetails::default()
         };
         assert_eq!(describe_details(&only_style), "clip");
@@ -1581,7 +1600,7 @@ mod tests {
             main_fabric: main,
             kind: "bow",
             size,
-            styles: vec![],
+            shape: "",
             current,
             editing: None,
         };
@@ -1669,7 +1688,8 @@ mod tests {
             size: Some(Size::Large),
             made_for: Some(Pet::Mochi),
             first_event: Some(EventId(5)),
-            styles: vec![Style::Clip],
+            shape: Some(Shape::LongTails),
+            attachments: vec![Attachment::Clip],
         };
         let copy = other_version(&original, Pet::Momo);
         // Shared.
@@ -1678,7 +1698,8 @@ mod tests {
         assert_eq!(copy.fabrics, original.fabrics);
         assert_eq!(copy.tags, original.tags);
         assert_eq!(copy.details.first_event, Some(EventId(5)));
-        assert_eq!(copy.details.styles, [Style::Clip]);
+        assert_eq!(copy.details.shape, Some(Shape::LongTails));
+        assert_eq!(copy.details.attachments, [Attachment::Clip]);
         // Per pet.
         assert_eq!(copy.details.made_for, Some(Pet::Momo));
         assert_eq!(copy.details.size, None);
