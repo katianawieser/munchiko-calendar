@@ -3436,3 +3436,35 @@ async fn the_tidy_page_fills_in_ticked_details_and_remembers_the_rest() {
     let (_, list) = get(&app, "/accessories").await;
     assert!(!list.contains("/accessories/tidy"));
 }
+
+#[tokio::test]
+async fn ideas_show_each_items_photo() {
+    let (app, db, _, _dir) = setup_with_photos(d(2026, 10, 5)).await;
+    // Pumpkin bow (1) gets a photo; Bat bow (2) has none.
+    let reply = upload(&app, "/accessories/1/photos", &[&JPEG], SAME_SITE).await;
+    assert_eq!(reply.status, StatusCode::SEE_OTHER);
+    let photo = db
+        .list_photos(PhotoOwner::Accessory(AccessoryId(1)))
+        .await
+        .unwrap()[0]
+        .id;
+
+    for page in [
+        format!("/events/{}", halloween(&db).await.0),
+        format!("/posts/new?event={}", halloween(&db).await.0),
+    ] {
+        let (_, html) = get(&app, &page).await;
+        let ideas = ideas_box(&html);
+        assert!(
+            ideas.contains(&format!(
+                "<a href=\"/accessories/1\" class=\"idea-thumb\" tabindex=\"-1\" aria-hidden=\"true\"><img src=\"/photos/{}/thumb\"",
+                photo.0
+            )),
+            "{page}: {ideas}"
+        );
+        assert!(
+            ideas.contains("<a href=\"/accessories/2\" class=\"idea-thumb\" tabindex=\"-1\" aria-hidden=\"true\"></a>"),
+            "{page}: an empty square without a photo"
+        );
+    }
+}

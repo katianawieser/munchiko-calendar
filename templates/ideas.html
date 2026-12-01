@@ -1,18 +1,25 @@
-{# The "Ideas for Halloween" box. Expects `ideas: Option<Ideas>`. #}
+{# The "Ideas for Halloween" box. Expects `ideas: Option<Ideas>`. Each idea
+   has its first photo beside it (an empty square if it has none, so the
+   names line up). #}
 {% if let Some(ideas) = ideas %}
 <article class="ideas">
   <header><strong>💡 Ideas for {{ ideas.event_name }}</strong></header>
   {% if !ideas.accessories.is_empty() %}
-  <ul>
+  <ul class="idea-list">
     {% for idea in ideas.accessories %}
-    <li><a href="{{ idea.href }}">{{ idea.name }}</a><br><small class="muted">{{ idea.reasons }}</small></li>
+    <li>
+      <a href="{{ idea.href }}" class="idea-thumb" tabindex="-1" aria-hidden="true">{% if let Some(src) = idea.thumb %}<img src="{{ src }}" alt="" loading="lazy">{% endif %}</a>
+      <div><a href="{{ idea.href }}">{{ idea.name }}</a><br><small class="muted">{{ idea.reasons }}</small></div>
+    </li>
     {% endfor %}
   </ul>
   {% else if !ideas.fabrics.is_empty() %}
   <p>Nothing you own fits yet. These fabrics would make a good new bow:</p>
-  <ul>
+  <ul class="idea-list">
     {% for idea in ideas.fabrics %}
     <li>
+      <a href="{{ idea.href }}" class="idea-thumb" tabindex="-1" aria-hidden="true">{% if let Some(src) = idea.thumb %}<img src="{{ src }}" alt="" loading="lazy">{% endif %}</a>
+      <div>
       <a href="{{ idea.href }}">{{ idea.name }}</a>
       <small class="muted">{{ idea.reasons }}</small><br>
       {% if idea.too_late %}
@@ -20,6 +27,7 @@
       {% else %}
       <small>Start by <strong>{{ idea.start_by }}</strong> to make one in time.</small>
       {% endif %}
+      </div>
     </li>
     {% endfor %}
   </ul>

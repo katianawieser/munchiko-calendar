@@ -601,6 +601,8 @@ struct FormOptions {
     series: Vec<Series>,
     outfits: Vec<Outfit>,
     today: NaiveDate,
+    /// Each item's first photo, for the ideas box.
+    thumbnails: HashMap<PhotoOwner, String>,
 }
 
 impl FormOptions {
@@ -612,6 +614,7 @@ impl FormOptions {
             fabrics: state.db.list_fabrics().await?,
             series: state.db.list_series().await?,
             today: state.today(),
+            thumbnails: photos::thumbnails(state).await?,
         })
     }
 
@@ -957,6 +960,7 @@ fn form_ideas(
             &options.accessories,
             &options.fabrics,
             &state.lead_times,
+            &options.thumbnails,
         )
     })
 }

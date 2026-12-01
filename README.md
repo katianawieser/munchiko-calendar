@@ -40,7 +40,7 @@ take the photos, and it suggests what to wear from what's already in the stash.
 **Built with** Rust · Axum · SQLite (sqlx, migrations) · Askama server-rendered
 templates · Pico CSS · a few small optional scripts (the logic stays in Rust) ·
 the `image` crate.
-279 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
+280 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
 
 ## Quick start
 
@@ -79,8 +79,8 @@ chosen as one outfit.
 
 ![Halloween post with an outfit for Momo](docs/screenshots/post-outfit.png)
 
-**Suggestions:** accessories that fit the event, best first, with the reasons
-why.
+**Suggestions:** accessories that fit the event, best first, each with its
+photo and the reasons why.
 
 ![Ideas for Christmas](docs/screenshots/ideas.png)
 
@@ -414,9 +414,11 @@ Settings (all optional environment variables):
   - [x] **M16b**: a suggested name from the main fabric, kind and size
   - [x] **M16c**: a shorter form in the order it's filled in; "+ Make Momo's version" for the other half of a set
   - [x] **M16d**: Fill in details: read those fields out of older descriptions, for review
+- [ ] **M17**: Small additions
+  - [x] **M17a**: photos beside each suggestion in the ideas box
+  - [ ] **M17b**: a calendar nudge for upcoming events with no post planned yet
 
-Ideas for later: outfits in suggestions; photos in the suggestion box; a
-calendar nudge for upcoming events with no post planned yet.
+Ideas for later: outfits in suggestions.
 
 ## Project layout
 

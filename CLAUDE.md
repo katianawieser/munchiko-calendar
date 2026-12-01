@@ -737,6 +737,15 @@ See README.md for the planning rules, data model and roadmap.
   instead); `sips -c … --cropOffset` silently didn't crop a viewport capture.
   Next (her order): photo thumbnails in the ideas box, then the calendar nudge,
   then back to her real-use notes.
+- **M17a done (2026-12-01):** photos in the ideas box: `ideas::for_event(…,
+  thumbnails)` (stays pure; callers pass `photos::thumbnails`, post form via
+  `FormOptions.thumbnails`), `AccessoryIdea.thumb` / `FabricIdea.thumb`;
+  `ideas.html` `.idea-list` rows with a 3rem `.idea-thumb` link (empty grey
+  square without a photo, `tabindex=-1 aria-hidden`: the name is the same
+  link). Tests: 2 unit, 1 request (event page + post form, real upload).
+  Firefox on real data: all 5 Christmas ideas have photos. Retook
+  docs/screenshots/ideas.png. Element screenshots: `WebDriver:TakeScreenshot`
+  with `id`. Next: M17b calendar nudge.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

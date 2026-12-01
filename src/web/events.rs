@@ -17,7 +17,7 @@ use super::forms::{
     Choice, EVENT_KINDS, FormData, NotADate, choices, join_list, label_of, parse_choice, split_list,
 };
 use super::ideas::{self, Ideas};
-use super::{AppError, AppState, load_usage, render};
+use super::{AppError, AppState, load_usage, photos, render};
 use crate::db::{DbError, NewEvent};
 use crate::models::{Event, EventId, EventKind, PostPlan};
 
@@ -183,6 +183,7 @@ pub async fn show(
         &accessories,
         &fabrics,
         &state.lead_times,
+        &photos::thumbnails(&state).await?,
     );
     Ok(render(EventPage {
         name: event.name.clone(),

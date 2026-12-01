@@ -6,9 +6,11 @@
 //! something new from, with the date you'd have to start by. Plain logic,
 //! unit tested.
 
+use std::collections::HashMap;
+
 use chrono::NaiveDate;
 
-use crate::models::{Accessory, Event, Fabric};
+use crate::models::{Accessory, Event, Fabric, PhotoOwner};
 use crate::planner::LeadTimes;
 use crate::suggest::{self, Reason};
 
@@ -20,6 +22,8 @@ pub const MAX_FABRIC_IDEAS: usize = 3;
 pub struct AccessoryIdea {
     pub name: String,
     pub href: String,
+    /// Its first photo's thumbnail, if it has one.
+    pub thumb: Option<String>,
     /// "halloween, pumpkin, orange (color) · matching set with Bat bow"
     pub reasons: String,
 }
@@ -28,6 +32,7 @@ pub struct AccessoryIdea {
 pub struct FabricIdea {
     pub name: String,
     pub href: String,
+    pub thumb: Option<String>,
     pub reasons: String,
     /// "Apr 12"
     pub start_by: String,
@@ -65,7 +70,9 @@ fn describe(reasons: &[Reason]) -> String {
     parts.join(" · ")
 }
 
-/// Ideas for `event`, for a post going up on `post_date`.
+/// Ideas for `event`, for a post going up on `post_date`. `thumbnails` is
+/// each item's first photo (see `photos::thumbnails`), shown beside its idea
+/// so it can be recognised at a glance.
 pub fn for_event(
     event: &Event,
     post_date: NaiveDate,
@@ -73,6 +80,7 @@ pub fn for_event(
     accessories: &[Accessory],
     fabrics: &[Fabric],
     lead: &LeadTimes,
+    thumbnails: &HashMap<PhotoOwner, String>,
 ) -> Ideas {
     let accessory_ideas: Vec<AccessoryIdea> =
         suggest::suggest_accessories(event, accessories, fabrics)
@@ -81,6 +89,9 @@ pub fn for_event(
             .map(|s| AccessoryIdea {
                 name: s.name,
                 href: format!("/accessories/{}", s.accessory_id.0),
+                thumb: thumbnails
+                    .get(&PhotoOwner::Accessory(s.accessory_id))
+                    .cloned(),
                 reasons: describe(&s.reasons),
             })
             .collect();
@@ -94,6 +105,7 @@ pub fn for_event(
             .map(|s| FabricIdea {
                 name: s.name,
                 href: format!("/fabrics/{}", s.fabric_id.0),
+                thumb: thumbnails.get(&PhotoOwner::Fabric(s.fabric_id)).cloned(),
                 reasons: describe(&s.reasons),
                 start_by: s.start_by.format("%a %b %-d").to_string(),
                 too_late: s.start_by < today,
@@ -198,6 +210,11 @@ mod tests {
             .map(|i| bow(i, &format!("Green bow {i}"), &["green"]))
             .collect();
         let fabrics = vec![fabric(1, "Shamrock cotton", &["green"], &["shamrock"])];
+        // Only the first bow has a photo.
+        let thumbnails = HashMap::from([(
+            PhotoOwner::Accessory(AccessoryId(1)),
+            "/photos/9/thumb".to_string(),
+        )]);
         let ideas = for_event(
             &event("St. Patrick's Day", &["green", "shamrock"], d(3, 17)),
             d(3, 17),
@@ -205,9 +222,15 @@ mod tests {
             &accessories,
             &fabrics,
             &LeadTimes::default(),
+            &thumbnails,
         );
         assert_eq!(ideas.accessories.len(), MAX_ACCESSORY_IDEAS);
         assert_eq!(ideas.accessories[0].href, "/accessories/1");
+        assert_eq!(
+            ideas.accessories[0].thumb.as_deref(),
+            Some("/photos/9/thumb")
+        );
+        assert_eq!(ideas.accessories[1].thumb, None, "no photo, no thumbnail");
         assert!(
             ideas.fabrics.is_empty(),
             "fabrics only when nothing you own fits"
@@ -229,6 +252,7 @@ mod tests {
             &accessories,
             &fabrics,
             &LeadTimes::default(),
+            &HashMap::new(),
         );
 
         assert!(ideas.accessories.is_empty());
@@ -247,6 +271,7 @@ mod tests {
             &accessories,
             &fabrics,
             &LeadTimes::default(),
+            &HashMap::new(),
         );
         assert!(late.fabrics[0].too_late);
     }
@@ -260,6 +285,7 @@ mod tests {
             &[bow(1, "Snowflake bow", &["white"])],
             &[fabric(1, "Plain white", &["white"], &[])],
             &LeadTimes::default(),
+            &HashMap::new(),
         );
         assert!(ideas.is_empty());
     }
@@ -281,7 +307,16 @@ mod tests {
             &[bow_from_fabric],
             &[fabric(1, "Leaf print", &["green"], &[])],
             &LeadTimes::default(),
+            &HashMap::from([
+                // The bow's photo isn't the fabric's.
+                (
+                    PhotoOwner::Accessory(AccessoryId(1)),
+                    "/photos/1/thumb".into(),
+                ),
+                (PhotoOwner::Fabric(FabricId(1)), "/photos/2/thumb".into()),
+            ]),
         );
         assert_eq!(ideas.fabrics[0].href, "/fabrics/1");
+        assert_eq!(ideas.fabrics[0].thumb.as_deref(), Some("/photos/2/thumb"));
     }
 }

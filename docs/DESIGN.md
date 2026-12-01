@@ -493,5 +493,5 @@ output (the existing tests guarded the refactor).
   real data; a new way of saying something ("hook and loop" for velcro) isn't
   read until a rule is added. Only this year's and next year's holidays exist
   as events, so an older first occasion ("Superbowl throwback") can't be linked.
-- **Next:** outfits in suggestions; photos in the suggestion box; a calendar
-  nudge for upcoming events with no post yet.
+- **Next:** outfits in suggestions; a calendar nudge for upcoming events with
+  no post yet.
