@@ -722,6 +722,21 @@ See README.md for the planning rules, data model and roadmap.
   while N > 0. Real-data copy: 41 accessories, 75 suggestions, all matched her
   descriptions except one doubtful (Winter Gondola Pajama "Christmas pet pajama
   set" → Christmas 2026); real Firefox save filled 74, declined 1, page empty.
+- **Docs for M16 (2026-12-01):** README (highlight, 279 tests, Accessories row +
+  "Accessory details" paragraph, data model, `declined_details`, roadmap M16,
+  layout; stale JSON-colors line fixed) and DESIGN.md (new section "Accessory
+  details: from descriptions to fields" + "Reading details out of old
+  descriptions"; naming/tidy in the core; 0001…0019; limitations). Screenshots:
+  retook accessories-grid; new accessory-details (Red Blue and White Small edit
+  page), other-version (Mochi's version, size Large → "Red Stars Bow Large"),
+  tidy (copy with the M16 fields emptied, disclosed in README). Her real data
+  had already been through the tidy page. Screenshot gotchas: headless Firefox
+  ignores `--window-size` (use `WebDriver:SetWindowRect` 1200 wide; user.js
+  devPixelsPerPx 2.0 works); ExecuteAsyncScript with args passes the callback
+  LAST; sticky bars land mid-page in full-page captures (scroll + viewport shot
+  instead); `sips -c … --cropOffset` silently didn't crop a viewport capture.
+  Next (her order): photo thumbnails in the ideas box, then the calendar nudge,
+  then back to her real-use notes.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

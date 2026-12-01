@@ -26,12 +26,13 @@ thin storage layer and a thin web layer around them:
                   │       pure core: no I/O       │
    ┌──────────────▼───────────────────────────────▼───────────────┐
    │ models · planner · suggest · holidays · palette · shades ·    │
-   │ process                                                       │
+   │ naming · tidy · process                                       │
    └───────────────────────────────────────────────────────────────┘
 ```
 
 **Decision: keep the core free of databases, files and HTTP.** `models`,
-`planner`, `suggest`, `holidays`, `palette`, `shades` and `photos::process`
+`planner`, `suggest`, `holidays`, `palette`, `shades`, `naming`, `tidy` and
+`photos::process`
 take values and return values. That makes most of the logic testable with plain unit
 tests and no setup, and it kept later changes local. Swapping the scoring
 rules, or adding plural matching, never touched SQL or HTML.
@@ -120,7 +121,7 @@ Thanksgiving + 1).
 ## Storage: SQLite with migrations, and rules in the schema
 
 - **SQLite** fits a single-user local app: one file, no server, easy to back
-  up. **Numbered migrations** (`migrations/0001…0015`) run on startup.
+  up. **Numbered migrations** (`migrations/0001…0019`) run on startup.
 Migrations that rebuild a table or move existing data are tested from an
 older database version, and every one was run on a copy of the real database
 first.
@@ -350,6 +351,91 @@ keeps every name to one spelling. The Palette page shows each color's closest
 survey name as a second opinion, with "use it" (one click; it offers a merge
 if another color already has that name) or "keep my name".
 
+## Accessory details: from descriptions to fields
+
+Real use showed every accessory's description repeating the same facts:
+"Small velcro bow tie, no tails", "made for Mochi, originally made for Lunar
+New Year". Those became fields, and the work around them shows how the design
+followed the user.
+
+- **Picked, not typed, and optional.** Size, which pet it was made for, the
+  event it was first made for, the bow's shape and how it attaches are short
+  fixed lists (checked by `CHECK` rules) or a link to an event. Empty means
+  "not said", never "no", so older accessories stay valid without guessing.
+  All were plain `ADD COLUMN`s: no table rebuild.
+- **The user corrected the model, twice.** The first version had one "style"
+  list taken from the descriptions' own words (bow tie, no tails, long tails,
+  velcro, clip…). In use it mixed two questions, a bow's *shape* and how it
+  *attaches*, and allowed "bow tie" + "no tails", which say the same thing.
+  Splitting it fixed that. Then the user explained that every bow is pinched in
+  the middle, so the only visible difference is the tails: shape became one
+  choice, **bow tie (no tails)** or **sailor bow (tails)**, shown only for bows.
+  The lesson: the words in the data were the user's, but the categories behind
+  them had to come from asking.
+- **Never edit a migration that has run.** By the second change the real
+  database had already applied migration 0017, and sqlx refuses to start if an
+  applied migration's file changes. So 0018 is a new migration. SQLite can't
+  change a column's `CHECK` in place, and rebuilding `accessories` would mean
+  saving and restoring every table that points at it (the trap described
+  above), so 0018 adds a new column with the new rule, copies the values across
+  (no tails → bow tie, long tails → sailor bow), drops the old column and
+  renames the new one. Tested from a version-17 database, and run on a copy of
+  the real data first.
+- **A suggested name, never an automatic one.** Most real names are the main
+  fabric plus a size, but in two orders ("Small Chicago Bears", "Chicago Bears
+  Large"). The user chose one pattern, main fabric + kind + size ("Red Stars
+  Bow Large"); the form offers it as a one-click hint and never overwrites a
+  typed name. It's worked out in Rust (`naming`), and the page asks a small
+  endpoint again as the fabric, kind or size changes.
+- **The form follows the order it's filled in, and folds what's rarely used.**
+  The suggested name needs the fabric and size, so Name moved below them. The
+  data said which fields to fold: none of 56 accessories used "days to make" or
+  more than one copy, and two had tags. "More details" opens by itself whenever
+  one of its fields is filled in or the form has an error, so nothing saved is
+  ever hidden.
+- **"+ Make Momo's version" copies, then pairs.** Half the accessories are in
+  Mochi & Momo sets, which meant entering everything twice. The button opens a
+  new form with what a pair shares (kind, fabrics, colors, shape, attachments,
+  first occasion) and the original as its partner; size, name and description
+  start empty, since those differ per pet. Nothing is saved until Save, and if
+  the original is already in a set it isn't paired, because pairing would
+  quietly break up the existing set. Saving a new accessory that says which pet
+  it's for leads straight to this button.
+
+### Reading details out of old descriptions
+
+The new fields started empty for 56 existing accessories. Instead of retyping,
+a **Fill in details** page reads them out of names and descriptions for the
+user to review.
+
+- **Prototyped on the real data first.** A quick Python prototype found 71
+  details for 40 accessories. Reading every one turned up a single mistake:
+  "*reused* for memorial day" isn't the first occasion. That became a rule
+  before any Rust was written.
+- **Narrow word rules, not "understanding".** A size word only counts when a
+  word like "bow", "bandana" or "sized" follows within a few words, in the same
+  phrase ("large orange pumpkins" is about the print, and a comma ends the
+  phrase). A pet needs "for Mochi", a possessive ("Momo's pun costume") or the
+  name to start with it; "since Mochi redesigned it" doesn't count. Event names
+  are matched ignoring capitals, spaces and apostrophes ("Earthday" is Earth
+  Day), as whole words, and not after "reused", "also" or "again". In a matching
+  set, one half's size or pet suggests the opposite for the other.
+- **Every suggestion says where it came from.** The pure `tidy` module returns
+  the exact words (a byte range of the description), which the page
+  highlights, so a wrong suggestion is obvious at a glance.
+- **Ticked by default, and declines are remembered.** Since nearly all were
+  right, everything starts ticked and the user unticks the wrong ones. An
+  unticked suggestion is stored in a small `declined_details` table, so the page
+  only ever shows what hasn't been decided and can empty out completely.
+- **The server doesn't trust the page.** On Save it works the suggestions out
+  again and acts only on ones still suggested, so an old tab or a hand-made
+  request can't fill in anything else. Everything happens in one transaction,
+  and each field is only written while it's still empty (`… WHERE size IS
+  NULL`), so nothing typed in since the page was opened is replaced.
+- **Descriptions aren't rewritten.** Cutting phrases out automatically would
+  leave awkward sentences; the page highlights what's now repeated and links
+  to the edit page instead.
+
 ## Performance: measure first
 
 Pages with photos first took ~0.9 s in a debug build. Timing showed a
@@ -367,7 +453,8 @@ output (the existing tests guarded the refactor).
 
 - **Unit tests** on the pure modules: planner dates, holiday rules (Easter,
   "last Monday"), scoring and reasons, plurals, Lab values, color merging,
-  magic bytes, thumbnails.
+  magic bytes, thumbnails, suggested names, and the rules for reading details
+  out of descriptions (including the cases they must *not* match).
 - **Repository tests** on a fresh **in-memory SQLite** database each, including
   foreign-key and cascade behavior and the data migration.
 - **Request tests** build the whole router and send requests directly (no
@@ -402,6 +489,9 @@ output (the existing tests guarded the refactor).
   color. Both are one click to ignore or rename.
 - **Name lists are built in:** the holidays and color names are data files
   read at build or start time; editing them means a restart or rebuild.
+- **Reading descriptions is rule-based:** the rules cover the phrasings in the
+  real data; a new way of saying something ("hook and loop" for velcro) isn't
+  read until a rule is added. Only this year's and next year's holidays exist
+  as events, so an older first occasion ("Superbowl throwback") can't be linked.
 - **Next:** outfits in suggestions; photos in the suggestion box; a calendar
-  nudge for upcoming events with no post yet; a suggested name for new bows
-  built from the main fabric, kind and size.
+  nudge for upcoming events with no post yet.

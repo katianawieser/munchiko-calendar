@@ -29,13 +29,18 @@ take the photos, and it suggests what to wear from what's already in the stash.
   and take the main colors straight from them, matched to the palette.
 - **Outfits and inventory:** pieces worn together (Glinda's crown, dress and
   wand), how many of each you own, and type-to-search pickers for long lists.
+- **Quick accessory entry:** size, which pet it's for, bow shape and how it
+  attaches are picked, not typed; a suggested name from the main fabric, kind
+  and size; **"+ Make Momo's version"** copies a bow for the other pet; and a
+  review page reads those details out of older descriptions, showing the words
+  each came from.
 - **~45 holidays from an editable file**, with date rules for "4th Thursday of
   November", Easter-relative days and multi-day events.
 
 **Built with** Rust · Axum · SQLite (sqlx, migrations) · Askama server-rendered
 templates · Pico CSS · a few small optional scripts (the logic stays in Rust) ·
 the `image` crate.
-243 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
+279 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
 
 ## Quick start
 
@@ -55,7 +60,8 @@ Real data from the account's stash (its fabrics, bows, photos and palette),
 with posts planned for the screenshots. Two small changes were made on a copy
 of the data for the pictures: one bow (Embroidered Candy Canes - Small) marked
 as not arrived yet, so a Done button shows, and the Elphaba outfit chosen for
-Momo in the Halloween Shoot.
+Momo in the Halloween Shoot. The "Fill in details" page is shown on a copy with
+the newer detail fields emptied, as it looked before it was first used.
 
 **Calendar:** holidays and every prep task, worked backward from the post
 dates; the box at the top says what's due today, with a Done button for the
@@ -79,9 +85,23 @@ why.
 ![Ideas for Christmas](docs/screenshots/ideas.png)
 
 **Accessories:** a photo grid (small / medium / large), filters by kind,
-status, tag and warm/cool tone, sort by color.
+status, tag and warm/cool tone, sort by color. Each card says the size, pet,
+shape and how it attaches in a few words.
 
-![Accessory grid with photos, colors and tags](docs/screenshots/accessories-grid.png)
+![Accessory grid with photos, details, colors and tags](docs/screenshots/accessories-grid.png)
+
+**An accessory's details:** kind, status, who it's for and size up top, then
+the bow's shape (tails or not) and how it attaches, all picked rather than
+typed. A bow without a partner offers to make the other pet's version.
+
+![Top of an accessory's page with its details and "+ Make Mochi's version"](docs/screenshots/accessory-details.png)
+
+**The other pet's version:** a new form that copies what a matching pair
+shares (fabrics, colors, shape, attachments) and is already paired; pick a
+size and the suggested name follows ("Red Stars Bow Large"). The form runs
+in the order it's filled in: details, fabrics and colors, then the name.
+
+![Mochi's version of a bow, copied and paired, with a suggested name](docs/screenshots/other-version.png)
 
 **An accessory's fabrics and colors:** fabrics chosen by typing their name;
 colors from the palette (each shows its own shade); colors found in the
@@ -93,6 +113,13 @@ photos, reusing palette colors ("yours") or offered as new ones.
 the reason (a paired fabric, shared name words).
 
 ![Partner ideas under the matching set box](docs/screenshots/partner-ideas.png)
+
+**Filling in details from old descriptions:** sizes, pets, shapes,
+attachments and first occasions read out of each accessory's name and
+description, with the words they came from highlighted. All start ticked;
+Save fills in the ticked ones and remembers the rest as "not this".
+
+![Fill in details page with highlighted words and ticked suggestions](docs/screenshots/tidy.png)
 
 **Colors from photos:** the fabric's photo, its palette colors, and the main
 colors found in the photo: mostly "yours", with "or new" where a palette color
@@ -140,7 +167,7 @@ Example: Halloween (post Oct 31, default lead times):
 | **Calendar** | Month view of holidays, outings and every post's prep tasks; "to do today" box with **Done** buttons ("✓ Made it", "✓ Bought it"); overdue work outlined in red |
 | **Posts** | Plan a post for an event (with the same ideas shown above the choices), choose who wears what (single pieces or whole **outfits**), see its prep timeline and slack with **Done** buttons, add reference photos; save **ideas** with no date yet |
 | **Events** | Upcoming / past holidays and outings; "Plan a post" from any event; **ideas** for what to wear (or which fabric to make something from, and the date to start by); add and edit your own outings (holidays are edited in `data/holidays.toml`) |
-| **Accessories** | Bows, scarves, costumes, hats, props: table or photo grid (small / medium / large cards), tags (plus their fabrics' tags), filter by kind, status, tag and warm/cool tone, sort by color, one-click status, how many you have (×2), fabrics by role and the matching partner chosen by typing part of a name (a new name makes a new fabric, in the stash or on the shopping list), matching sets (with suggested partners: same fabric, paired fabrics, or shared name words), photos |
+| **Accessories** | Bows, scarves, costumes, hats, props: table or photo grid (small / medium / large cards), tags (plus their fabrics' tags), filter by kind, status, tag and warm/cool tone, sort by color, one-click status, how many you have (×2), size, who it's for, bow shape and how it attaches (picked, not typed), a suggested name, "+ Make Momo's version" for the other half of a set, a **Fill in details** page for older items, fabrics by role and the matching partner chosen by typing part of a name (a new name makes a new fabric, in the stash or on the shopping list), matching sets (with suggested partners: same fabric, paired fabrics, or shared name words), photos |
 | **Outfits** | Pieces worn together (Glinda's crown, dress and wand), with notes and photos; ready once every piece is |
 | **Fabrics** | Stash and shopping list as a table or photo grid, tags, tag and warm/cool filters, sort by color, pairings, what each fabric is used by, photos |
 | **Palette** | Every color the stash uses, once, in rainbow order, with what uses it; add, rename and reshade (it changes everywhere), merge one color into another (with a preview and an automatic database backup first), delete unused ones |
@@ -165,6 +192,19 @@ post ticks all its pieces, and any can be unticked for that post. Posts keep
 their own copy, so editing an outfit never changes a planned post, but when a
 piece is *added* to an outfit, the post offers it once: **Add it** or **Not
 for this post**.
+
+**Accessory details:** size, who it was made for, the occasion it was first
+made for, a bow's shape (bow tie = no tails, sailor bow = tails) and how it
+attaches (velcro, clip, elastic, neck loop, ties on) each have their own field,
+so the description is left for everything else. Rarely used fields (first
+occasion, description, tags, days to make, how many) fold away under **More
+details**, which opens by itself when one of them is filled in. The form
+suggests a name from the main fabric, kind and size; it's a click to use and
+never overwrites a typed name. Saving one pet's accessory leads straight to
+**+ Make Momo's version** (or Mochi's), a copy of everything a pair shares.
+For accessories entered before these fields existed, **Fill in details**
+(on the Accessories page) reads them out of names and descriptions for you to
+review; it only fills empty fields, and what you untick isn't suggested again.
 
 **How many:** an accessory can be ×2, so both pets can wear it in the same
 post. A post that needs more than you have shows a warning (saving still
@@ -253,7 +293,7 @@ out by the planner itself.
 |---|---|
 | **Palette color** | name (unique), optional `#rrggbb` shade; used by fabrics and accessories |
 | **Fabric** | name, description, colors (palette colors, in order), keywords, pairings, in stock |
-| **Accessory** (bow / scarf / costume / hat / prop) | name, description, tags, colors, fabrics (main/middle/accent), handmade or bought (brand), status (idea → in progress → ready), how many, matching pair |
+| **Accessory** (bow / scarf / costume / hat / prop) | name, description, tags, colors, fabrics (main/middle/accent), handmade or bought (brand), status (idea → in progress → ready), how many, matching pair, size, made for, first made for (an event), shape (bows: bow tie / sailor bow), attaches with |
 | **Outfit** | name, notes, pieces (accessories; a piece can be in several outfits); status worked out from its pieces |
 | **Event** | name, description, type, start/end date, keywords |
 | **Post plan** | title, event (optional), post date (none = an idea), series (optional), who wears what, outfits chosen per pet (and which pieces they had then), backdrop idea |
@@ -297,10 +337,11 @@ when the app starts.
 | `series` | posts from one shared setup and photo shoot; deleting one keeps its posts |
 | `looks` | which pet wears which accessory in a post |
 | `photos` | which item each photo belongs to (exactly one), and its image type; the image files are in the `photos/` folder, named by id |
+| `declined_details` | details the Fill in details page shouldn't suggest again |
 
 The database enforces the rules itself: enum values and dates are checked,
-colors and keywords must be JSON arrays (a color is
-`{"name": "baby pink", "hex": "#f4c2c2"}`, hex optional), a photo must belong
+tags and attachments must be JSON arrays, a palette color's shade must be
+`#rrggbb` (or none), a photo must belong
 to exactly one thing, and you can't delete a fabric a bow still uses, or an
 event or accessory that a planned post still uses.
 
@@ -368,9 +409,13 @@ Settings (all optional environment variables):
   - [x] **M15a**: palette colors (items point at them; edits change everywhere), moved over losing nothing; Palette page with merge, replacing the Shades page
   - [x] **M15b**: color rows on the forms pick from the palette (new names join it on save); photo color ideas, name suggestions and "Pick from your palette" use it
   - [x] **M15c**: color names from the xkcd survey (vulgar ones left out); "hard to tell apart" pairs with keep apart; closest everyday name per color
+- [x] **M16**: Easier accessory entry
+  - [x] **M16a**: size, made for, first made for, and the bow's shape and how it attaches, as their own fields
+  - [x] **M16b**: a suggested name from the main fabric, kind and size
+  - [x] **M16c**: a shorter form in the order it's filled in; "+ Make Momo's version" for the other half of a set
+  - [x] **M16d**: Fill in details: read those fields out of older descriptions, for review
 
-Ideas for later: consistent naming (a suggested name from the main fabric,
-kind and size); outfits in suggestions; photos in the suggestion box; a
+Ideas for later: outfits in suggestions; photos in the suggestion box; a
 calendar nudge for upcoming events with no post planned yet.
 
 ## Project layout
@@ -388,6 +433,8 @@ src/
   models.rs   fabric, accessories, outfits, events, post plans, photos, colors
   planner.rs  the scheduling engine + its tests
   suggest.rs  scores accessories and fabrics for an event, with reasons + tests
+  naming.rs   suggested accessory names (main fabric + kind + size) + tests
+  tidy.rs     reads size, pet, shape, attachments, first occasion from descriptions + tests
   palette.rs  finds a photo's main colors and names them (CIE Lab) + tests
   shades.rs   the shades in use: look-alike groups, matching photo colors + tests
   holidays.rs reads holidays.toml and calculates dates (Easter, nth weekday...) + tests
@@ -410,6 +457,7 @@ src/
     series.rs   series pages (shared setup, posts, shared timeline)
     outfits.rs  outfit pages + tests
     palette.rs  Palette page: add, rename, reshade, merge (preview + backup), delete
+    tidy.rs     Fill in details page: review, accept or decline + tests
     calendar.rs, posts.rs, events.rs, fabrics.rs, accessories.rs   page handlers
     tests.rs    request-level tests against an in-memory app
   main.rs     starts the server
