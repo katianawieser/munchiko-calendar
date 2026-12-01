@@ -378,6 +378,7 @@ fn start_by_for_new_bow(fabric: &Fabric, post_date: NaiveDate, lead: &LeadTimes)
         outfits: vec![],
         backdrop: String::new(),
         notes: String::new(),
+        setup: Default::default(),
     };
     let bows = [bow];
     let inventory = Inventory {

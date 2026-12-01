@@ -65,6 +65,12 @@
     {% endfor %}
   </div>
 
+  <fieldset>
+    <legend>Photos</legend>
+    <label class="inline-check"><input type="radio" name="photos" value="shoot" {% if !existing_photos %}checked{% endif %}> A new photo shoot</label>
+    <label class="inline-check"><input type="radio" name="photos" value="existing" {% if existing_photos %}checked{% endif %}> Photos from before (a throwback): no backdrop or shoot</label>
+    {% if in_series %}<small>In a series, the series' choice is used; change it on the series page.</small>{% endif %}
+  </fieldset>
   <label>Backdrop idea
     <input name="backdrop" value="{{ backdrop }}" placeholder="hay bales and mini pumpkins">
     {% if in_series %}<small>In a series, the series' backdrop is used; edit it on the series page.</small>{% endif %}

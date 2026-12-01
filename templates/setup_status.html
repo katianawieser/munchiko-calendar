@@ -1,0 +1,18 @@
+{#- A post's or series' setup: what's done (with Undo), and buttons to mark
+    the rest done now. Expects `setup` (a SetupView) and `back`. -#}
+{% for line in setup.lines %}
+<div class="setup-line">{{ line.text }}
+  {% if let Some(action) = line.undo %}
+  <form method="post" action="{{ action }}" class="inline">
+    <input type="hidden" name="done" value="0">
+    <input type="hidden" name="back" value="{{ back }}">
+    <button type="submit" class="link-button">Undo</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% if !setup.buttons.is_empty() %}
+<div class="setup-buttons">
+  {% for done in setup.buttons %}{% include "done_button.html" %} {% endfor %}
+</div>
+{% endif %}

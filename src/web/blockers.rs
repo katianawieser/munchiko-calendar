@@ -217,6 +217,7 @@ mod tests {
             outfits: vec![],
             backdrop: String::new(),
             notes: String::new(),
+            setup: Default::default(),
         }
     }
 

@@ -121,6 +121,7 @@ pub async fn seed_halloween(db: &Repository, year: i32) -> Result<PostPlanId, Bo
             outfits: vec![],
             backdrop: "hay bales and mini pumpkins".into(),
             notes: String::new(),
+            existing_photos: false,
         })
         .await?;
     Ok(plan)

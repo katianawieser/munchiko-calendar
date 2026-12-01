@@ -762,6 +762,42 @@ See README.md for the planning rules, data model and roadmap.
   Real data on Dec 1 had no events in the window (correct: no box); checked in
   Firefox 160 with two outings added to a scratch copy (too late / start by
   Tue Dec 8) and a real Skip click.
+- **Real-use notes #3 (2026-12-01), planned with Katiana:** M18 series &
+  progress → M19 picking (fabric "goes with" pairing list is the long list;
+  coordinating fabrics on a bow's page; "+ Make a bow from this fabric") →
+  M20 colors (photo colors match the palette more; pick palette colors
+  visually; "Pick from your palette (56)" too long → filter by color family).
+  Her answers: series can be shared shoot (as now), separate shoots, or old
+  photos; Done buttons for backdrop/shoot (also early); splitting a shared post
+  makes solos BEFORE the shared one (Momo day −2, Mochi −1, both on the day);
+  relative dates = a quick "on the day / 1 day before…" picker that fills the
+  date (not stored as relative). M18a progress, M18b series kinds + split +
+  relative dates, M18c date picker (check Firefox first). Check in after each.
+- **M18a done:** migration 0021 adds `existing_photos` (0/1), `backdrop_ready_on`,
+  `shot_on` (dates, CHECK date()) to post_plans AND series (plain ADD COLUMN).
+  `models::Setup { existing_photos, backdrop_ready_on, shot_on }` with
+  `needs_shoot` / `needs_backdrop`; `PostPlan.setup`, `Series.setup`;
+  `models::{SetupOwner::{Post, Series}, SetupStep::{Backdrop, Shoot}}`. Planner:
+  photos exist (existing or shot) → only Publish; backdrop ready → no
+  BuildBackdrop; `PlanTask.setup: Option<SetupOwner>` on backdrop/shoot tasks
+  (series_id → Series, else Post); `combined_plan` uses `series.setup`.
+  `NewPostPlan/NewSeries.existing_photos` (form radio `photos` =
+  shoot|existing); progress only via `Repository::set_setup_progress(owner,
+  step, Option<date>)` so a form save never undoes it. `series_from_post` moves
+  the setup to the series (post reset); `delete_series` copies it back.
+  `done::for_task`: "✓ Backdrop ready" / "✓ Shot it" (`done=1` to
+  `/posts|series/{id}/setup/{backdrop|shoot}`, `done::setup_action`);
+  `done::setup_view` → lines (with Undo, `done=0`) + buttons to mark early;
+  partial `setup_status.html` in the post's Backdrop box and the series'
+  Shared setup box (post in a series shows the series' setup; none once
+  published). `posts::save_setup` shared by both routes (bad step 404, bad
+  value 400). **Gotcha caught in Firefox:** a `<form>` inside `<p>` is moved out
+  by the HTML parser (Rust tests can't see it); use `<div>`. Fixer script for
+  missing struct fields from E0063 errors (scratchpad `fix_fields.py`).
+  Real-data copy 20→21: posts unchanged; Throwback series set to "photos from
+  before" → its late backdrop/shoot tasks left the to-do box; Thanksgiving
+  "Shot it" works. Note: "Shot it" records TODAY; Thanksgiving was shot before
+  the 26th (raise for M18b: let her pick the day).
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

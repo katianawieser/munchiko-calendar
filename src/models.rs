@@ -618,6 +618,51 @@ pub struct PostPlan {
     /// backdrop is used instead.
     pub backdrop: String,
     pub notes: String,
+    /// Photos from before, backdrop ready, shoot done (see [`Setup`]). In a
+    /// series, the series' setup is used instead.
+    pub setup: Setup,
+}
+
+/// How far a post's setup has got: where its photos come from, and whether
+/// the backdrop and the shoot are done. The planner leaves out what's done.
+/// For a post in a series, the series' setup is the one that counts.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Setup {
+    /// Uses photos taken before (a throwback): no backdrop or shoot, and
+    /// nothing has to be made or bought to wear.
+    pub existing_photos: bool,
+    /// The day the backdrop was marked ready.
+    pub backdrop_ready_on: Option<NaiveDate>,
+    /// The day the photo shoot was marked done (it can be early: Thanksgiving
+    /// photos taken a week ahead).
+    pub shot_on: Option<NaiveDate>,
+}
+
+impl Setup {
+    /// Photos still have to be taken.
+    pub fn needs_shoot(&self) -> bool {
+        !self.existing_photos && self.shot_on.is_none()
+    }
+
+    /// The backdrop still has to be built (not once the shoot is done).
+    pub fn needs_backdrop(&self) -> bool {
+        self.needs_shoot() && self.backdrop_ready_on.is_none()
+    }
+}
+
+/// Whose setup a backdrop or shoot belongs to: a post on its own, or a
+/// series (shared by its posts).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SetupOwner {
+    Post(PostPlanId),
+    Series(SeriesId),
+}
+
+/// A setup step that can be marked done (or undone).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SetupStep {
+    Backdrop,
+    Shoot,
 }
 
 /// Several posts from one setup and one photo shoot, published on different
@@ -629,6 +674,8 @@ pub struct Series {
     /// The shared setup.
     pub backdrop: String,
     pub notes: String,
+    /// Its posts' shared setup progress (see [`Setup`]).
+    pub setup: Setup,
 }
 
 /// Pieces worn together, like Glinda's crown, dress and wand. Each piece is
@@ -803,6 +850,7 @@ mod tests {
             outfits: vec![],
             backdrop: String::new(),
             notes: String::new(),
+            setup: Default::default(),
         }
     }
 

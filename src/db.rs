@@ -305,6 +305,10 @@ pub struct NewPostPlan {
     pub outfits: Vec<OutfitChoice>,
     pub backdrop: String,
     pub notes: String,
+    /// Uses photos from before (a throwback). The rest of [`Setup`] (backdrop
+    /// ready, shot on) is recorded with `set_setup_progress`, so saving the
+    /// form never undoes it.
+    pub existing_photos: bool,
 }
 
 impl From<PostPlan> for NewPostPlan {
@@ -320,6 +324,7 @@ impl From<PostPlan> for NewPostPlan {
             outfits: plan.outfits,
             backdrop: plan.backdrop,
             notes: plan.notes,
+            existing_photos: plan.setup.existing_photos,
         }
     }
 }
@@ -337,6 +342,8 @@ pub struct NewSeries {
     pub title: String,
     pub backdrop: String,
     pub notes: String,
+    /// Its posts use photos from before (see [`NewPostPlan::existing_photos`]).
+    pub existing_photos: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -401,6 +408,9 @@ struct PostPlanRow {
     series_id: Option<i64>,
     backdrop: String,
     notes: String,
+    existing_photos: bool,
+    backdrop_ready_on: Option<NaiveDate>,
+    shot_on: Option<NaiveDate>,
 }
 
 #[derive(FromRow)]
@@ -409,6 +419,9 @@ struct SeriesRow {
     title: String,
     backdrop: String,
     notes: String,
+    existing_photos: bool,
+    backdrop_ready_on: Option<NaiveDate>,
+    shot_on: Option<NaiveDate>,
 }
 
 #[derive(FromRow)]
@@ -435,6 +448,11 @@ impl SeriesRow {
             title: self.title,
             backdrop: self.backdrop,
             notes: self.notes,
+            setup: Setup {
+                existing_photos: self.existing_photos,
+                backdrop_ready_on: self.backdrop_ready_on,
+                shot_on: self.shot_on,
+            },
         }
     }
 }
@@ -554,6 +572,11 @@ impl PostPlanRow {
             outfits,
             backdrop: self.backdrop,
             notes: self.notes,
+            setup: Setup {
+                existing_photos: self.existing_photos,
+                backdrop_ready_on: self.backdrop_ready_on,
+                shot_on: self.shot_on,
+            },
         }
     }
 }
@@ -1828,8 +1851,9 @@ impl Repository {
         let mut tx = self.pool.begin().await?;
 
         let id: i64 = sqlx::query_scalar(
-            "INSERT INTO post_plans (title, event_id, post_date, series_id, backdrop, notes)
-             VALUES (?, ?, ?, ?, ?, ?)
+            "INSERT INTO post_plans
+                 (title, event_id, post_date, series_id, backdrop, notes, existing_photos)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
              RETURNING id",
         )
         .bind(&new.title)
@@ -1838,6 +1862,7 @@ impl Repository {
         .bind(new.series_id.map(|id| id.0))
         .bind(&new.backdrop)
         .bind(&new.notes)
+        .bind(new.existing_photos)
         .fetch_one(&mut *tx)
         .await?;
 
@@ -1862,7 +1887,8 @@ impl Repository {
         let mut tx = self.pool.begin().await?;
 
         let rows: Vec<PostPlanRow> = sqlx::query_as(
-            "SELECT id, title, event_id, post_date, series_id, backdrop, notes
+            "SELECT id, title, event_id, post_date, series_id, backdrop, notes,
+                    existing_photos, backdrop_ready_on, shot_on
              FROM post_plans
              WHERE ?1 IS NULL OR id = ?1
              ORDER BY post_date IS NULL, post_date, id",
@@ -1946,7 +1972,8 @@ impl Repository {
         let mut tx = self.pool.begin().await?;
         let result = sqlx::query(
             "UPDATE post_plans
-             SET title = ?, event_id = ?, post_date = ?, series_id = ?, backdrop = ?, notes = ?
+             SET title = ?, event_id = ?, post_date = ?, series_id = ?, backdrop = ?, notes = ?,
+                 existing_photos = ?
              WHERE id = ?",
         )
         .bind(&new.title)
@@ -1955,6 +1982,7 @@ impl Repository {
         .bind(new.series_id.map(|id| id.0))
         .bind(&new.backdrop)
         .bind(&new.notes)
+        .bind(new.existing_photos)
         .bind(id.0)
         .execute(&mut *tx)
         .await?;
@@ -2000,18 +2028,21 @@ impl Repository {
 
     pub async fn create_series(&self, new: &NewSeries) -> Result<SeriesId> {
         let id: i64 = sqlx::query_scalar(
-            "INSERT INTO series (title, backdrop, notes) VALUES (?, ?, ?) RETURNING id",
+            "INSERT INTO series (title, backdrop, notes, existing_photos)
+             VALUES (?, ?, ?, ?) RETURNING id",
         )
         .bind(&new.title)
         .bind(&new.backdrop)
         .bind(&new.notes)
+        .bind(new.existing_photos)
         .fetch_one(&self.pool)
         .await?;
         Ok(SeriesId(id))
     }
 
     /// Turn a post into the first post of a new series: the series is named
-    /// `title` and takes over the post's backdrop (the shared setup).
+    /// `title` and takes over the post's backdrop and setup progress (the
+    /// shared setup).
     pub async fn series_from_post(&self, post: PostPlanId, title: &str) -> Result<SeriesId> {
         let mut tx = self.pool.begin().await?;
         let backdrop: Option<String> =
@@ -2023,27 +2054,39 @@ impl Repository {
             what: "post plan",
             id: post.0,
         })?;
-        let id: i64 =
-            sqlx::query_scalar("INSERT INTO series (title, backdrop) VALUES (?, ?) RETURNING id")
-                .bind(title)
-                .bind(&backdrop)
-                .fetch_one(&mut *tx)
-                .await?;
-        sqlx::query("UPDATE post_plans SET series_id = ?, backdrop = '' WHERE id = ?")
-            .bind(id)
-            .bind(post.0)
-            .execute(&mut *tx)
-            .await?;
+        let id: i64 = sqlx::query_scalar(
+            "INSERT INTO series (title, backdrop, existing_photos, backdrop_ready_on, shot_on)
+             SELECT ?1, ?2, existing_photos, backdrop_ready_on, shot_on
+             FROM post_plans WHERE id = ?3
+             RETURNING id",
+        )
+        .bind(title)
+        .bind(&backdrop)
+        .bind(post.0)
+        .fetch_one(&mut *tx)
+        .await?;
+        sqlx::query(
+            "UPDATE post_plans
+             SET series_id = ?, backdrop = '', existing_photos = 0,
+                 backdrop_ready_on = NULL, shot_on = NULL
+             WHERE id = ?",
+        )
+        .bind(id)
+        .bind(post.0)
+        .execute(&mut *tx)
+        .await?;
         tx.commit().await?;
         Ok(SeriesId(id))
     }
 
     pub async fn get_series(&self, id: SeriesId) -> Result<Series> {
-        let row: Option<SeriesRow> =
-            sqlx::query_as("SELECT id, title, backdrop, notes FROM series WHERE id = ?")
-                .bind(id.0)
-                .fetch_optional(&self.pool)
-                .await?;
+        let row: Option<SeriesRow> = sqlx::query_as(
+            "SELECT id, title, backdrop, notes, existing_photos, backdrop_ready_on, shot_on
+                 FROM series WHERE id = ?",
+        )
+        .bind(id.0)
+        .fetch_optional(&self.pool)
+        .await?;
         row.map(SeriesRow::into_model).ok_or(DbError::NotFound {
             what: "series",
             id: id.0,
@@ -2052,22 +2095,27 @@ impl Repository {
 
     /// All series, by title.
     pub async fn list_series(&self) -> Result<Vec<Series>> {
-        let rows: Vec<SeriesRow> =
-            sqlx::query_as("SELECT id, title, backdrop, notes FROM series ORDER BY title, id")
-                .fetch_all(&self.pool)
-                .await?;
+        let rows: Vec<SeriesRow> = sqlx::query_as(
+            "SELECT id, title, backdrop, notes, existing_photos, backdrop_ready_on, shot_on
+                 FROM series ORDER BY title, id",
+        )
+        .fetch_all(&self.pool)
+        .await?;
         Ok(rows.into_iter().map(SeriesRow::into_model).collect())
     }
 
     pub async fn update_series(&self, id: SeriesId, new: &NewSeries) -> Result<()> {
-        let result =
-            sqlx::query("UPDATE series SET title = ?, backdrop = ?, notes = ? WHERE id = ?")
-                .bind(&new.title)
-                .bind(&new.backdrop)
-                .bind(&new.notes)
-                .bind(id.0)
-                .execute(&self.pool)
-                .await?;
+        let result = sqlx::query(
+            "UPDATE series SET title = ?, backdrop = ?, notes = ?, existing_photos = ?
+                 WHERE id = ?",
+        )
+        .bind(&new.title)
+        .bind(&new.backdrop)
+        .bind(&new.notes)
+        .bind(new.existing_photos)
+        .bind(id.0)
+        .execute(&self.pool)
+        .await?;
         if result.rows_affected() == 0 {
             return Err(DbError::NotFound {
                 what: "series",
@@ -2089,6 +2137,19 @@ impl Repository {
         .bind(id.0)
         .execute(&mut *tx)
         .await?;
+        // Its setup progress goes back to each post (they were all at the
+        // series' one shoot).
+        sqlx::query(
+            "UPDATE post_plans
+             SET existing_photos = s.existing_photos,
+                 backdrop_ready_on = s.backdrop_ready_on,
+                 shot_on = s.shot_on
+             FROM (SELECT existing_photos, backdrop_ready_on, shot_on FROM series WHERE id = ?1) AS s
+             WHERE series_id = ?1",
+        )
+        .bind(id.0)
+        .execute(&mut *tx)
+        .await?;
         // ON DELETE SET NULL takes the posts out of the series.
         let result = sqlx::query("DELETE FROM series WHERE id = ?")
             .bind(id.0)
@@ -2101,6 +2162,46 @@ impl Repository {
             });
         }
         tx.commit().await?;
+        Ok(())
+    }
+
+    /// Mark a backdrop ready or a shoot done `on` a day, or with `None`,
+    /// not done after all. For a series it's the series' shared setup.
+    pub async fn set_setup_progress(
+        &self,
+        owner: SetupOwner,
+        step: SetupStep,
+        on: Option<NaiveDate>,
+    ) -> Result<()> {
+        // Fixed SQL per case: table and column names can't be bound.
+        let (sql, id, what) = match (owner, step) {
+            (SetupOwner::Post(id), SetupStep::Backdrop) => (
+                "UPDATE post_plans SET backdrop_ready_on = ? WHERE id = ?",
+                id.0,
+                "post plan",
+            ),
+            (SetupOwner::Post(id), SetupStep::Shoot) => (
+                "UPDATE post_plans SET shot_on = ? WHERE id = ?",
+                id.0,
+                "post plan",
+            ),
+            (SetupOwner::Series(id), SetupStep::Backdrop) => (
+                "UPDATE series SET backdrop_ready_on = ? WHERE id = ?",
+                id.0,
+                "series",
+            ),
+            (SetupOwner::Series(id), SetupStep::Shoot) => {
+                ("UPDATE series SET shot_on = ? WHERE id = ?", id.0, "series")
+            }
+        };
+        let result = sqlx::query(sql)
+            .bind(on)
+            .bind(id)
+            .execute(&self.pool)
+            .await?;
+        if result.rows_affected() == 0 {
+            return Err(DbError::NotFound { what, id });
+        }
         Ok(())
     }
 
@@ -2635,6 +2736,7 @@ mod tests {
             outfits: vec![],
             backdrop: "museum props".into(),
             notes: String::new(),
+            existing_photos: false,
         };
         let id = db.create_post_plan(&idea).await.unwrap();
         let loaded = db.get_post_plan(id).await.unwrap();
@@ -2669,6 +2771,63 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn setup_progress_is_recorded_and_moves_with_the_series() {
+        let db = Repository::in_memory().await.unwrap();
+        let thanksgiving = db
+            .create_event(&event("Thanksgiving", d(2026, 11, 26), None))
+            .await
+            .unwrap();
+        let new = NewPostPlan {
+            title: String::new(),
+            event_id: Some(thanksgiving),
+            post_date: Some(d(2026, 11, 26)),
+            series_id: None,
+            looks: vec![],
+            outfits: vec![],
+            backdrop: "hay bales".into(),
+            notes: String::new(),
+            existing_photos: false,
+        };
+        let post = db.create_post_plan(&new).await.unwrap();
+        let owner = SetupOwner::Post(post);
+        db.set_setup_progress(owner, SetupStep::Backdrop, Some(d(2026, 11, 18)))
+            .await
+            .unwrap();
+        db.set_setup_progress(owner, SetupStep::Shoot, Some(d(2026, 11, 20)))
+            .await
+            .unwrap();
+        let setup = db.get_post_plan(post).await.unwrap().setup;
+        assert_eq!(setup.backdrop_ready_on, Some(d(2026, 11, 18)));
+        assert_eq!(setup.shot_on, Some(d(2026, 11, 20)));
+
+        // Saving the form again keeps the progress (it isn't on the form).
+        db.update_post_plan(post, &new).await.unwrap();
+        assert_eq!(db.get_post_plan(post).await.unwrap().setup, setup);
+
+        // Becoming a series moves it to the series; deleting the series
+        // gives it back.
+        let series = db.series_from_post(post, "Thanksgiving").await.unwrap();
+        assert_eq!(db.get_series(series).await.unwrap().setup, setup);
+        assert_eq!(
+            db.get_post_plan(post).await.unwrap().setup,
+            Setup::default()
+        );
+        db.set_setup_progress(SetupOwner::Series(series), SetupStep::Shoot, None)
+            .await
+            .unwrap();
+        db.delete_series(series).await.unwrap();
+        let back = db.get_post_plan(post).await.unwrap().setup;
+        assert_eq!(back.shot_on, None, "undone while in the series");
+        assert_eq!(back.backdrop_ready_on, Some(d(2026, 11, 18)));
+
+        assert!(matches!(
+            db.set_setup_progress(SetupOwner::Series(SeriesId(99)), SetupStep::Shoot, None)
+                .await,
+            Err(DbError::NotFound { .. })
+        ));
+    }
+
+    #[tokio::test]
     async fn a_series_takes_over_a_posts_backdrop_and_gives_it_back() {
         let db = Repository::in_memory().await.unwrap();
         let earth = db
@@ -2685,6 +2844,7 @@ mod tests {
                 outfits: vec![],
                 backdrop: "moss and ferns".into(),
                 notes: String::new(),
+                existing_photos: false,
             })
             .await
             .unwrap();
@@ -2939,6 +3099,7 @@ mod tests {
                 outfits: choices.clone(),
                 backdrop: String::new(),
                 notes: String::new(),
+                existing_photos: false,
             })
             .await
             .unwrap();
@@ -3487,6 +3648,7 @@ mod tests {
             outfits: vec![],
             backdrop: "hay bales".into(),
             notes: String::new(),
+            existing_photos: false,
         };
         let id = db.create_post_plan(&new).await.unwrap();
 
@@ -3539,6 +3701,7 @@ mod tests {
                 outfits: vec![],
                 backdrop: "hay bales".into(),
                 notes: String::new(),
+                existing_photos: false,
             })
             .await
             .unwrap();
@@ -3668,6 +3831,7 @@ mod tests {
             outfits: vec![],
             backdrop: String::new(),
             notes: String::new(),
+            existing_photos: false,
         })
         .await
         .unwrap();
@@ -3949,6 +4113,7 @@ mod tests {
                 outfits: vec![],
                 backdrop: String::new(),
                 notes: String::new(),
+                existing_photos: false,
             })
             .await
             .unwrap();
@@ -3965,6 +4130,7 @@ mod tests {
             outfits: vec![],
             backdrop: "black velvet".into(),
             notes: "Momo solo".into(),
+            existing_photos: false,
         };
         db.update_post_plan(plan, &edited).await.unwrap();
         let loaded = db.get_post_plan(plan).await.unwrap();

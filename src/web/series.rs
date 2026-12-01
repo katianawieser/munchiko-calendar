@@ -11,11 +11,12 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Redirect, Response};
 
+use super::done;
 use super::forms::FormData;
 use super::posts::{TaskRow, task_rows};
 use super::{AppError, AppState, load_posts, render};
 use crate::db::NewSeries;
-use crate::models::{Pet, Series, SeriesId};
+use crate::models::{Pet, Series, SeriesId, SetupOwner};
 
 // ---------------------------------------------------------------------------
 // /series/{id}
@@ -47,6 +48,8 @@ struct SeriesPage {
     readiness: Option<String>,
     /// Why there's no timeline, if planning failed (e.g. a missing accessory).
     problem: Option<String>,
+    /// Backdrop ready / shoot done for the whole series (see `done::setup_view`).
+    setup: done::SetupView,
     add_href: String,
     edit_href: String,
     delete_action: String,
@@ -112,6 +115,7 @@ pub async fn show(
     }
 
     Ok(render(SeriesPage {
+        setup: done::setup_view(&series.setup, SetupOwner::Series(series.id)),
         title: series.title,
         backdrop: series.backdrop,
         notes: series.notes,
@@ -139,6 +143,8 @@ struct SeriesFormPage {
     cancel_href: String,
     title: String,
     backdrop: String,
+    /// "Photos from before": its posts are throwbacks (no backdrop or shoot).
+    existing_photos: bool,
     notes: String,
     errors: Vec<String>,
 }
@@ -151,6 +157,7 @@ impl SeriesFormPage {
             cancel_href: editing.map_or("/posts".into(), |s| format!("/series/{}", s.id.0)),
             title: editing.map(|s| s.title.clone()).unwrap_or_default(),
             backdrop: editing.map(|s| s.backdrop.clone()).unwrap_or_default(),
+            existing_photos: editing.is_some_and(|s| s.setup.existing_photos),
             notes: editing.map(|s| s.notes.clone()).unwrap_or_default(),
             errors: Vec::new(),
         }
@@ -159,6 +166,7 @@ impl SeriesFormPage {
     fn refill(mut self, form: &FormData, errors: Vec<String>) -> Self {
         self.title = form.text("title");
         self.backdrop = form.text("backdrop");
+        self.existing_photos = form.text("photos") == "existing";
         self.notes = form.text("notes");
         self.errors = errors;
         self
@@ -174,6 +182,7 @@ fn read_form(form: &FormData) -> Result<NewSeries, Vec<String>> {
         title,
         backdrop: form.text("backdrop"),
         notes: form.text("notes"),
+        existing_photos: form.text("photos") == "existing",
     })
 }
 
@@ -236,4 +245,14 @@ pub async fn delete(
 ) -> Result<Redirect, AppError> {
     state.db.delete_series(SeriesId(id)).await?;
     Ok(Redirect::to("/posts"))
+}
+
+/// `POST /series/{id}/setup/{step}`: the series' shared backdrop or shoot
+/// (see `posts::save_setup`).
+pub async fn record_setup(
+    State(state): State<AppState>,
+    Path((id, step)): Path<(i64, String)>,
+    Form(pairs): Form<Vec<(String, String)>>,
+) -> Result<Response, AppError> {
+    super::posts::save_setup(&state, SetupOwner::Series(SeriesId(id)), &step, pairs).await
 }

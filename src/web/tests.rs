@@ -888,12 +888,14 @@ async fn post_form_shows_ideas_without_ticking_anything() {
     let event = halloween(&db).await.0;
     let (_, html) = get(&app, &format!("/posts/new?event={event}")).await;
     assert!(ideas_box(&html).contains("Pumpkin bow"));
-    // The only thing pre-selected is the "On a date" choice, not a look.
+    // The only things pre-selected are "On a date" and "A new photo shoot",
+    // not a look.
     assert_eq!(
         html.matches("checked").count(),
-        1,
+        2,
         "suggestions are only suggestions"
     );
+    assert!(html.contains("value=\"shoot\" checked"));
     assert!(html.contains("value=\"date\" checked"));
 
     // A plain new post with no event chosen has no ideas box yet.
@@ -2663,15 +2665,18 @@ async fn tasks_can_be_marked_done_from_the_calendar_and_the_post() {
         "the task is gone"
     );
 
-    // The post page: buying fabric and making bows get buttons, the
-    // backdrop and the shoot don't.
+    // The post page: buying fabric, making bows, the backdrop and the shoot
+    // get buttons.
     let page = format!("/posts/{}", post_id.0);
     let (_, html) = get(&app, &page).await;
     assert!(html.contains("action=\"/fabrics/1/stock\""));
     assert!(html.contains("✓ Bought it"));
     assert!(html.contains("✓ Made it"));
-    // Buy fabric + make two bows; the scarf is done, the rest are untracked.
-    assert_eq!(html.matches("done-form").count(), 3);
+    // Timeline: buy fabric, make two bows, backdrop, shoot (the scarf is
+    // done; publishing isn't tracked). The Backdrop box offers the last two
+    // again, to mark them early.
+    assert_eq!(html.matches("done-form").count(), 7);
+    assert!(html.contains("action=\"/posts/1/setup/shoot\""));
     assert!(html.contains(&format!("name=\"back\" value=\"{page}\"")));
 
     // "Bought it" sets, never toggles: twice still leaves it in the stash.
@@ -3518,6 +3523,73 @@ async fn the_calendar_points_out_upcoming_events_with_nothing_planned() {
 
     assert_eq!(
         post(&app, &format!("/events/{}/skip", birthday.0), "skip=maybe")
+            .await
+            .status,
+        StatusCode::BAD_REQUEST
+    );
+}
+
+#[tokio::test]
+async fn a_shoot_done_early_or_old_photos_leave_only_publishing() {
+    let (app, db, post_id) = setup(d(2026, 10, 5)).await;
+    let page = format!("/posts/{}", post_id.0);
+
+    // Mark the shoot done today (Oct 5), long before it was planned.
+    let reply = post(
+        &app,
+        &format!("{page}/setup/shoot"),
+        &format!("done=1&back={}", page.replace('/', "%2F")),
+    )
+    .await;
+    assert_eq!(reply.location.as_deref(), Some(page.as_str()));
+    assert_eq!(
+        db.get_post_plan(post_id).await.unwrap().setup.shot_on,
+        Some(d(2026, 10, 5))
+    );
+    let (_, html) = get(&app, &page).await;
+    assert!(html.contains("✓ Photo shoot done Mon Oct 5"));
+    assert_eq!(html.matches("done-form").count(), 0, "nothing left to mark");
+    assert!(
+        !html.contains("Make Pumpkin bow"),
+        "the bows were worn already"
+    );
+    // The calendar has only the publish day left for it.
+    let (_, html) = get(&app, "/calendar/2026/10").await;
+    assert!(!html.contains("Photo shoot with"));
+    assert!(!html.contains("Build the backdrop"));
+
+    // Undo brings the prep back.
+    post(&app, &format!("{page}/setup/shoot"), "done=0").await;
+    let (_, html) = get(&app, &page).await;
+    assert!(html.contains("Make Pumpkin bow"));
+    assert!(html.contains("✓ Shot it"));
+    // Forms can't go inside a <p> (the browser would move them out of it).
+    assert!(html.contains("<div class=\"setup-buttons\">"));
+
+    // A post with photos from before (throwback) has no backdrop or shoot.
+    let event = halloween(&db).await.0;
+    let reply = post(
+        &app,
+        "/posts",
+        &format!("title=Throwback&event={event}&when=date&post_date=2026-10-29&photos=existing&backdrop=&notes="),
+    )
+    .await;
+    assert_eq!(reply.status, StatusCode::SEE_OTHER, "{}", reply.html);
+    let throwback = reply.location.unwrap();
+    let (_, html) = get(&app, &throwback).await;
+    assert!(html.contains("📷 Uses photos from before"));
+    assert!(!html.contains("Build the backdrop"));
+    assert!(!html.contains("Photo shoot with"));
+
+    // Unknown step or value.
+    assert_eq!(
+        post(&app, &format!("{page}/setup/lights"), "done=1")
+            .await
+            .status,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        post(&app, &format!("{page}/setup/shoot"), "done=yes")
             .await
             .status,
         StatusCode::BAD_REQUEST

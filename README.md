@@ -40,7 +40,7 @@ take the photos, and it suggests what to wear from what's already in the stash.
 **Built with** Rust · Axum · SQLite (sqlx, migrations) · Askama server-rendered
 templates · Pico CSS · a few small optional scripts (the logic stays in Rust) ·
 the `image` crate.
-286 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
+293 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
 
 ## Quick start
 
@@ -418,6 +418,11 @@ Settings (all optional environment variables):
 - [x] **M17**: Small additions
   - [x] **M17a**: photos beside each suggestion in the ideas box
   - [x] **M17b**: a calendar nudge for upcoming events with no post planned yet (skip one to stop it)
+
+- [ ] **M18**: Series and progress (from the third round of real-use notes)
+  - [x] **M18a**: mark the backdrop ready and the photo shoot done (also early, with undo); posts and series that use photos from before (throwbacks) get no backdrop or shoot
+  - [ ] **M18b**: series kinds (shared shoot, separate shoots, old photos); split a shared post into Mochi and Momo solo posts; dates relative to the event
+  - [ ] **M18c**: a calendar to pick a post's date
 
 Ideas for later: outfits in suggestions.
 

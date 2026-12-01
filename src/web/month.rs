@@ -330,6 +330,7 @@ mod tests {
             due,
             accessory_id: None,
             fabric_id: None,
+            setup: Default::default(),
         }
     }
 

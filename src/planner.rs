@@ -21,7 +21,8 @@ use std::fmt;
 use chrono::{Duration, NaiveDate};
 
 use crate::models::{
-    Accessory, AccessoryId, AccessoryStatus, Fabric, FabricId, Look, Pet, PostPlan, Series, Source,
+    Accessory, AccessoryId, AccessoryStatus, Fabric, FabricId, Look, Pet, PostPlan, Series,
+    SetupOwner, Source,
 };
 
 /// How long each kind of prep takes. All values are in days.
@@ -70,6 +71,9 @@ pub struct PlanTask {
     pub due: NaiveDate,
     pub accessory_id: Option<AccessoryId>,
     pub fabric_id: Option<FabricId>,
+    /// For the backdrop and the shoot: whose setup it is (a post, or the
+    /// series it shares a shoot with), so "done" can be recorded there.
+    pub setup: Option<SetupOwner>,
 }
 
 /// Where a task stands relative to "today".
@@ -89,6 +93,7 @@ impl PlanTask {
             due,
             accessory_id: None,
             fabric_id: None,
+            setup: None,
         }
     }
 
@@ -228,34 +233,47 @@ pub fn build_timeline_on(
 ) -> Result<Timeline, PlanError> {
     let shoot_date = post_date - days(lead.editing_buffer_days);
     let ready_by = shoot_date - days(1);
+    let publish = PlanTask::new(
+        TaskKind::Publish,
+        "Publish the post".into(),
+        post_date,
+        post_date,
+    );
 
-    let mut tasks = vec![
-        PlanTask::new(
-            TaskKind::Publish,
-            "Publish the post".into(),
+    // The photos already exist (taken before, or the shoot is done): nothing
+    // is left to build, make, buy or shoot, only publishing.
+    if !plan.setup.needs_shoot() {
+        return Ok(Timeline {
             post_date,
-            post_date,
-        ),
-        PlanTask::new(
-            TaskKind::PhotoShoot,
-            shoot_title(plan),
             shoot_date,
-            shoot_date,
-        ),
-    ];
+            ready_by,
+            tasks: vec![publish],
+        });
+    }
 
-    let (start, due) = window(ready_by, lead.backdrop_build_days);
-    let backdrop_title = if plan.backdrop.trim().is_empty() {
-        "Build the backdrop".to_string()
-    } else {
-        format!("Build the backdrop: {}", plan.backdrop.trim())
-    };
-    tasks.push(PlanTask::new(
-        TaskKind::BuildBackdrop,
-        backdrop_title,
-        start,
-        due,
-    ));
+    let owner = plan
+        .series_id
+        .map_or(SetupOwner::Post(plan.id), SetupOwner::Series);
+    let mut shoot = PlanTask::new(
+        TaskKind::PhotoShoot,
+        shoot_title(plan),
+        shoot_date,
+        shoot_date,
+    );
+    shoot.setup = Some(owner);
+    let mut tasks = vec![publish, shoot];
+
+    if plan.setup.needs_backdrop() {
+        let (start, due) = window(ready_by, lead.backdrop_build_days);
+        let backdrop_title = if plan.backdrop.trim().is_empty() {
+            "Build the backdrop".to_string()
+        } else {
+            format!("Build the backdrop: {}", plan.backdrop.trim())
+        };
+        let mut backdrop = PlanTask::new(TaskKind::BuildBackdrop, backdrop_title, start, due);
+        backdrop.setup = Some(owner);
+        tasks.push(backdrop);
+    }
 
     // Out-of-stock fabric -> the latest day we can have it in hand.
     // Collected first so a fabric used in two bows only gets bought once.
@@ -379,6 +397,7 @@ pub fn combined_plan(series: &Series, posts: &[&PostPlan]) -> PostPlan {
         outfits: vec![],
         backdrop: series.backdrop.clone(),
         notes: String::new(),
+        setup: series.setup,
     }
 }
 
@@ -547,6 +566,7 @@ mod tests {
             outfits: vec![],
             backdrop: "pumpkin patch".into(),
             notes: String::new(),
+            setup: Default::default(),
         }
     }
 
@@ -849,6 +869,7 @@ mod tests {
             title: "Earth Day".into(),
             backdrop: "moss and ferns".into(),
             notes: String::new(),
+            setup: Default::default(),
         };
         let accessories = vec![
             handmade_bow(1, "Leaf bow", &[], AccessoryStatus::Idea),
@@ -940,5 +961,98 @@ mod tests {
         let r = readiness(&combined, &inv, &LeadTimes::default()).unwrap();
         assert!(!r.everything_to_wear_is_ready());
         assert_eq!(r.days_needed, 7);
+    }
+
+    #[test]
+    fn a_ready_backdrop_drops_only_its_own_task() {
+        let (accessories, fabrics, mut p) = halloween();
+        let inv = Inventory {
+            accessories: &accessories,
+            fabrics: &fabrics,
+        };
+        let before = build_timeline(&p, &inv, &LeadTimes::default()).unwrap();
+        let backdrop = tasks_of(&before, TaskKind::BuildBackdrop);
+        assert_eq!(
+            backdrop[0].setup,
+            Some(SetupOwner::Post(p.id)),
+            "knows whose it is"
+        );
+        assert_eq!(
+            tasks_of(&before, TaskKind::PhotoShoot)[0].setup,
+            Some(SetupOwner::Post(p.id))
+        );
+
+        p.setup.backdrop_ready_on = Some(d(2026, 10, 20));
+        let after = build_timeline(&p, &inv, &LeadTimes::default()).unwrap();
+        assert!(tasks_of(&after, TaskKind::BuildBackdrop).is_empty());
+        assert_eq!(after.tasks.len(), before.tasks.len() - 1);
+    }
+
+    #[test]
+    fn once_photos_exist_only_publishing_is_left() {
+        let (accessories, fabrics, mut p) = halloween();
+        let inv = Inventory {
+            accessories: &accessories,
+            fabrics: &fabrics,
+        };
+        // Shot early (like Thanksgiving), or a throwback with photos from before:
+        // no backdrop, bows, fabric or shoot, even though the bows aren't made.
+        for setup in [
+            Setup {
+                shot_on: Some(d(2026, 10, 20)),
+                ..Setup::default()
+            },
+            Setup {
+                existing_photos: true,
+                ..Setup::default()
+            },
+        ] {
+            p.setup = setup;
+            let t = build_timeline(&p, &inv, &LeadTimes::default()).unwrap();
+            let kinds: Vec<TaskKind> = t.tasks.iter().map(|t| t.kind).collect();
+            assert_eq!(kinds, [TaskKind::Publish], "{setup:?}");
+        }
+        // An idea that's a throwback needs no prep at all.
+        p.post_date = None;
+        let ready = readiness(&p, &inv, &LeadTimes::default()).unwrap();
+        assert!(ready.prep.is_empty());
+        assert_eq!(ready.days_needed, 0);
+    }
+
+    #[test]
+    fn a_series_uses_its_own_setup_and_owns_its_tasks() {
+        let (mut series, accessories) = earth_day_series();
+        let inv = Inventory {
+            accessories: &accessories,
+            fabrics: &[],
+        };
+        let mut momo = plan(d(2027, 4, 20), &[(Pet::Momo, 1)]);
+        // A post's own setup doesn't count inside a series.
+        momo.setup.shot_on = Some(d(2027, 4, 1));
+        let both = plan(d(2027, 4, 22), &[(Pet::Momo, 1), (Pet::Mochi, 2)]);
+        let posts = [
+            SeriesPost {
+                plan: &momo,
+                name: "Momo's Earth Day",
+            },
+            SeriesPost {
+                plan: &both,
+                name: "Earth Day together",
+            },
+        ];
+        let t = build_series_timeline(&series, &posts, &inv, &LeadTimes::default()).unwrap();
+        assert_eq!(
+            tasks_of(&t, TaskKind::PhotoShoot)[0].setup,
+            Some(SetupOwner::Series(series.id))
+        );
+
+        series.setup.shot_on = Some(d(2027, 4, 15));
+        let t = build_series_timeline(&series, &posts, &inv, &LeadTimes::default()).unwrap();
+        let kinds: Vec<TaskKind> = t.tasks.iter().map(|t| t.kind).collect();
+        assert_eq!(
+            kinds,
+            [TaskKind::Publish, TaskKind::Publish],
+            "one per post"
+        );
     }
 }

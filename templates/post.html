@@ -52,6 +52,7 @@
     <header><strong>Backdrop</strong></header>
     <p>{% if backdrop.is_empty() %}Not decided yet.{% else %}{{ backdrop }}{% endif %}</p>
     {% if !notes.is_empty() %}<p><em>{{ notes }}</em></p>{% endif %}
+    {% include "setup_status.html" %}
   </article>
 </div>
 

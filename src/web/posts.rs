@@ -16,14 +16,14 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use chrono::NaiveDate;
 
 use super::done::{self, DoneButton};
-use super::forms::{Choice, FormData, KINDS, NotADate, PETS, STATUSES, label_of};
+use super::forms::{Choice, FormData, KINDS, NotADate, PETS, STATUSES, label_of, local_back};
 use super::ideas::{self, Ideas};
 use super::photos::{self, PhotoSection};
 use super::{AppError, AppState, LoadedPost, load_posts, render};
 use crate::db::NewPostPlan;
 use crate::models::{
     Accessory, AccessoryId, Event, EventId, Fabric, Look, Outfit, OutfitId, Pet, PhotoOwner,
-    PostPlan, PostPlanId, Series, SeriesId, choose_outfits,
+    PostPlan, PostPlanId, Series, SeriesId, SetupOwner, SetupStep, choose_outfits,
 };
 use crate::planner::{TaskKind, TaskStatus, Timeline};
 
@@ -374,6 +374,9 @@ struct PostPage {
     offer_action: String,
     backdrop: String,
     notes: String,
+    /// Backdrop ready / shoot done (or photos from before), with Undo and
+    /// buttons to mark them now. In a series, the series' setup.
+    setup: done::SetupView,
     tasks: Vec<TaskRow>,
     /// This page, for the "Done" buttons to come back to.
     back: String,
@@ -494,10 +497,18 @@ pub async fn show(
         }
     });
 
-    // In a series, the backdrop is the series' shared one.
-    let backdrop = match &post.series {
-        Some(info) => info.series.backdrop.clone(),
-        None => post.plan.backdrop.clone(),
+    // In a series, the backdrop and its progress are the series' shared ones.
+    let (backdrop, setup, owner) = match &post.series {
+        Some(info) => (
+            info.series.backdrop.clone(),
+            info.series.setup,
+            SetupOwner::Series(info.series.id),
+        ),
+        None => (
+            post.plan.backdrop.clone(),
+            post.plan.setup,
+            SetupOwner::Post(post.plan.id),
+        ),
     };
 
     render(PostPage {
@@ -516,7 +527,13 @@ pub async fn show(
         edit_href: format!("/posts/{id}/edit"),
         delete_action: format!("/posts/{id}/delete"),
         post_date: post.plan.post_date.map(date_long),
-        shoot_date: post.timeline.as_ref().ok().map(|t| date_long(t.shoot_date)),
+        // Only while there's a shoot still to do (the setup lines say the rest).
+        shoot_date: post
+            .timeline
+            .as_ref()
+            .ok()
+            .filter(|_| setup.needs_shoot())
+            .map(|t| date_long(t.shoot_date)),
         idea,
         health: health(post, today),
         looks: look_rows(&post.plan, &accessories, &outfits),
@@ -540,10 +557,52 @@ pub async fn show(
         },
         backdrop,
         notes: post.plan.notes.clone(),
+        setup: if published {
+            done::SetupView::default()
+        } else {
+            done::setup_view(&setup, owner)
+        },
         tasks,
         back: format!("/posts/{id}"),
         photos,
     })
+}
+
+/// `POST /posts/{id}/setup/{step}` (and the series' route): `done=1` marks
+/// the backdrop ready or the shoot done today, `done=0` undoes it. Goes back
+/// to `back`, else the post's (or series') page.
+pub async fn record_setup(
+    State(state): State<AppState>,
+    Path((id, step)): Path<(i64, String)>,
+    Form(pairs): Form<Vec<(String, String)>>,
+) -> Result<Response, AppError> {
+    save_setup(&state, SetupOwner::Post(PostPlanId(id)), &step, pairs).await
+}
+
+/// Shared by posts and series.
+pub(super) async fn save_setup(
+    state: &AppState,
+    owner: SetupOwner,
+    step: &str,
+    pairs: Vec<(String, String)>,
+) -> Result<Response, AppError> {
+    let step = match step {
+        "backdrop" => SetupStep::Backdrop,
+        "shoot" => SetupStep::Shoot,
+        _ => return Err(AppError::NotFound),
+    };
+    let form = FormData::new(pairs);
+    let on = match form.text("done").as_str() {
+        "1" => Some(state.today()),
+        "0" => None,
+        _ => return Err(AppError::BadRequest),
+    };
+    state.db.set_setup_progress(owner, step, on).await?;
+    let page = match owner {
+        SetupOwner::Post(id) => format!("/posts/{}", id.0),
+        SetupOwner::Series(id) => format!("/series/{}", id.0),
+    };
+    Ok(Redirect::to(&local_back(&form.text("back"), &page)).into_response())
 }
 
 // ---------------------------------------------------------------------------
@@ -587,6 +646,8 @@ struct PostFormPage {
     post_date: String,
     pets: Vec<PetLooks>,
     backdrop: String,
+    /// "Photos from before" is chosen (a throwback: no backdrop or shoot).
+    existing_photos: bool,
     notes: String,
     /// Suggestions for the chosen event, shown above the checkboxes.
     ideas: Option<Ideas>,
@@ -775,6 +836,7 @@ impl PostFormPage {
                 }),
             ),
             backdrop: editing.map(|p| p.backdrop.clone()).unwrap_or_default(),
+            existing_photos: editing.is_some_and(|p| p.setup.existing_photos),
             notes: editing.map(|p| p.notes.clone()).unwrap_or_default(),
             ideas: None,
             errors: Vec::new(),
@@ -804,6 +866,7 @@ impl PostFormPage {
         self.is_idea = form.text("when") == "idea";
         self.post_date = form.text("post_date");
         self.backdrop = form.text("backdrop");
+        self.existing_photos = form.text("photos") == "existing";
         self.notes = form.text("notes");
         self.errors = errors;
         self
@@ -940,6 +1003,7 @@ fn read_form(
         outfits,
         backdrop: form.text("backdrop"),
         notes: form.text("notes"),
+        existing_photos: form.text("photos") == "existing",
     })
 }
 
