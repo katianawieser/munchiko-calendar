@@ -745,7 +745,23 @@ See README.md for the planning rules, data model and roadmap.
   link). Tests: 2 unit, 1 request (event page + post form, real upload).
   Firefox on real data: all 5 Christmas ideas have photos. Retook
   docs/screenshots/ideas.png. Element screenshots: `WebDriver:TakeScreenshot`
-  with `id`. Next: M17b calendar nudge.
+  with `id`.
+- **M17b done (M17 complete), her picks:** window = new bow from fabric to
+  buy + a week (`suggest::days_for_new_bow(lead, in_stock)` runs the planner
+  on a made-up bow: 7 in stock / 10 to buy; `nudge::window_days` = 10 + 7 =
+  17); all event kinds, with Skip (remembered); box beside To do on the
+  calendar (`.top-boxes.with-nudge` grid, stacked under 768px). `web/nudge.rs`
+  (pure, 3 tests): `unplanned(events, plans, skipped, today, window,
+  in_stock_days)` = start in [today, today+window], no post plan with that
+  event (ideas count as planned), not skipped; soonest first; `start_by` =
+  start − in-stock days, None once passed ("Too late for a new bow").
+  Migration 0020 `skipped_events` (event_id PK, CASCADE); `Repository::
+  {skipped_events, set_event_skipped}`; POST /events/{id}/skip `skip=1|0` +
+  `back` (local_back); event page shows "Skipped… Show it again". Askama
+  escapes inserted values only, not literal template text (test gotcha).
+  Real data on Dec 1 had no events in the window (correct: no box); checked in
+  Firefox 160 with two outings added to a scratch copy (too late / start by
+  Tue Dec 8) and a real Skip click.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

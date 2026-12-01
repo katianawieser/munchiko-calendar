@@ -3468,3 +3468,58 @@ async fn ideas_show_each_items_photo() {
         );
     }
 }
+
+#[tokio::test]
+async fn the_calendar_points_out_upcoming_events_with_nothing_planned() {
+    let (app, db, _) = setup(d(2026, 10, 5)).await;
+    let birthday = db
+        .list_events()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|e| e.name == "Mochi's Birthday" && e.start == d(2026, 10, 15))
+        .unwrap()
+        .id;
+
+    let (_, html) = get(&app, "/").await;
+    let start = html
+        .find("Coming up, nothing planned")
+        .expect("a nudge box");
+    let nudge = &html[start..start + html[start..].find("</article>").unwrap()];
+    assert!(
+        nudge.contains("Mochi&#39;s Birthday</a> (Thu Oct 15, in 10 days)"),
+        "{nudge}"
+    );
+    assert!(nudge.contains("A new bow: start by Thu Oct 8."));
+    assert!(nudge.contains(&format!("href=\"/posts/new?event={}\"", birthday.0)));
+    assert!(
+        !nudge.contains("Halloween"),
+        "has a post (and is 26 days away)"
+    );
+
+    // Skip it: back to the calendar, and it's gone from the box.
+    let reply = post(
+        &app,
+        &format!("/events/{}/skip", birthday.0),
+        "skip=1&back=%2F",
+    )
+    .await;
+    assert_eq!(reply.location.as_deref(), Some("/"));
+    let (_, html) = get(&app, "/").await;
+    assert!(!html.contains("Mochi&#39;s Birthday</a> (Thu Oct 15"));
+
+    // Its page says so and can undo it.
+    let (_, page) = get(&app, &format!("/events/{}", birthday.0)).await;
+    assert!(page.contains("Skipped: the calendar won't point it out."));
+    let reply = post(&app, &format!("/events/{}/skip", birthday.0), "skip=0").await;
+    assert_eq!(reply.location, Some(format!("/events/{}", birthday.0)));
+    let (_, html) = get(&app, "/").await;
+    assert!(html.contains("Mochi&#39;s Birthday</a> (Thu Oct 15"));
+
+    assert_eq!(
+        post(&app, &format!("/events/{}/skip", birthday.0), "skip=maybe")
+            .await
+            .status,
+        StatusCode::BAD_REQUEST
+    );
+}

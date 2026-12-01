@@ -1605,6 +1605,37 @@ impl Repository {
         rows.into_iter().map(EventRow::into_model).collect()
     }
 
+    /// Events skipped in the calendar's "nothing planned" nudge.
+    pub async fn skipped_events(&self) -> Result<Vec<EventId>> {
+        let ids: Vec<i64> =
+            sqlx::query_scalar("SELECT event_id FROM skipped_events ORDER BY event_id")
+                .fetch_all(&self.pool)
+                .await?;
+        Ok(ids.into_iter().map(EventId).collect())
+    }
+
+    /// Skip (or, with `skip` false, stop skipping) an event in the nudge.
+    /// Doing it twice is fine; an unknown event is `NotFound`.
+    pub async fn set_event_skipped(&self, id: EventId, skip: bool) -> Result<()> {
+        let exists: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM events WHERE id = ?)")
+            .bind(id.0)
+            .fetch_one(&self.pool)
+            .await?;
+        if !exists {
+            return Err(DbError::NotFound {
+                what: "event",
+                id: id.0,
+            });
+        }
+        let sql = if skip {
+            "INSERT OR IGNORE INTO skipped_events (event_id) VALUES (?)"
+        } else {
+            "DELETE FROM skipped_events WHERE event_id = ?"
+        };
+        sqlx::query(sql).bind(id.0).execute(&self.pool).await?;
+        Ok(())
+    }
+
     /// Every event that touches the range `from..=to`, sorted by start date.
     /// A multi-day event counts if any of its days fall in the range, so Shark
     /// Week shows up on a calendar page even if it started last month.
@@ -3355,6 +3386,29 @@ mod tests {
             db.declined_details().await.unwrap(),
             [(tie, V::MadeFor(Pet::Mochi))]
         );
+    }
+
+    #[tokio::test]
+    async fn events_can_be_skipped_and_unskipped() {
+        let db = Repository::in_memory().await.unwrap();
+        let party = db
+            .create_event(&event("Gotcha party", d(2026, 12, 12), None))
+            .await
+            .unwrap();
+        assert!(db.skipped_events().await.unwrap().is_empty());
+        db.set_event_skipped(party, true).await.unwrap();
+        db.set_event_skipped(party, true).await.unwrap(); // twice is fine
+        assert_eq!(db.skipped_events().await.unwrap(), [party]);
+        db.set_event_skipped(party, false).await.unwrap();
+        assert!(db.skipped_events().await.unwrap().is_empty());
+        assert!(matches!(
+            db.set_event_skipped(EventId(999), true).await,
+            Err(DbError::NotFound { .. })
+        ));
+        // Deleting the event forgets the skip.
+        db.set_event_skipped(party, true).await.unwrap();
+        db.delete_event(party).await.unwrap();
+        assert!(db.skipped_events().await.unwrap().is_empty());
     }
 
     #[tokio::test]

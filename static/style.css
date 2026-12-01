@@ -491,3 +491,13 @@ button.link-button {
 .idea-list li { display: flex; gap: 0.75rem; align-items: center; list-style: none; }
 .idea-thumb { flex: none; width: 3rem; height: 3rem; border-radius: var(--pico-border-radius); overflow: hidden; background: var(--pico-muted-border-color); }
 .idea-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Calendar: the to-do box, and the "nothing planned" nudge beside it on wide
+   screens (stacked on narrow ones). */
+.top-boxes.with-nudge { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pico-spacing); align-items: start; }
+@media (max-width: 768px) { .top-boxes.with-nudge { grid-template-columns: 1fr; } }
+.nudge { border-left: 4px solid var(--mc-seasonal); }
+.nudge ul { margin-bottom: 0; }
+.nudge li { margin-bottom: 0.4rem; }
+.nudge-actions { margin-left: 0.5rem; font-size: 0.85em; white-space: nowrap; }
+.nudge-actions form { margin-left: 0.5rem; }

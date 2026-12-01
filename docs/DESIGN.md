@@ -60,6 +60,15 @@ rules, or adding plural matching, never touched SQL or HTML.
   publish task is swapped for one per post. The shoot lands before the
   *first* post; later posts are edited while they wait. The calendar draws each
   series once, so one backdrop and one shoot, not three.
+- **"Coming up, nothing planned" asks the planner how close is too close.**
+  Rather than a fixed "next 30 days", the calendar's nudge looks as far ahead
+  as a brand-new bow needs (fabric to buy, sewing, shoot, editing: 10 days with
+  the default lead times), plus a week to decide. The number comes from running
+  the planner on a made-up bow, the same trick as the fabric ideas, so changing
+  a lead time moves the nudge too. Each event says when a new bow would have to
+  start, or that it's too late for one. An event can be skipped ("not posting
+  for this one"); skips are stored per event row, and events are stored per
+  year, so skipping this year's doesn't skip next year's.
 - **Tasks aren't stored; "Done" changes the thing itself.** A "make this bow"
   task exists because the bow isn't ready. So the Done button on the calendar
   or a timeline marks the *bow* ready (or the fabric bought), and the planner
@@ -121,7 +130,7 @@ Thanksgiving + 1).
 ## Storage: SQLite with migrations, and rules in the schema
 
 - **SQLite** fits a single-user local app: one file, no server, easy to back
-  up. **Numbered migrations** (`migrations/0001…0019`) run on startup.
+  up. **Numbered migrations** (`migrations/0001…0020`) run on startup.
 Migrations that rebuild a table or move existing data are tested from an
 older database version, and every one was run on a copy of the real database
 first.
@@ -493,5 +502,4 @@ output (the existing tests guarded the refactor).
   real data; a new way of saying something ("hook and loop" for velcro) isn't
   read until a rule is added. Only this year's and next year's holidays exist
   as events, so an older first occasion ("Superbowl throwback") can't be linked.
-- **Next:** outfits in suggestions; a calendar nudge for upcoming events with
-  no post yet.
+- **Next:** outfits in suggestions.

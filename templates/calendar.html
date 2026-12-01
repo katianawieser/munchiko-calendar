@@ -11,6 +11,9 @@
 <p class="notice bad">⚠ {{ problem }}</p>
 {% endfor %}
 
+{#- The to-do box, with "Coming up, nothing planned" beside it when there's
+    anything to point out. -#}
+<div class="top-boxes{% if !nudges.is_empty() %} with-nudge{% endif %}">
 <article class="agenda">
   {% if agenda.now.is_empty() %}
     {% if let Some(next) = agenda.next %}
@@ -32,6 +35,28 @@
     </ul>
   {% endif %}
 </article>
+{% if !nudges.is_empty() %}
+<article class="nudge">
+  <strong>Coming up, nothing planned:</strong>
+  <ul>
+    {% for n in nudges %}
+    <li>
+      <a href="{{ n.href }}">{{ n.name }}</a> ({{ n.when }}, {{ n.away }})<br>
+      <small class="muted">{% if let Some(date) = n.start_by %}A new bow: start by {{ date }}.{% else %}Too late for a new bow: plan with what you have.{% endif %}</small>
+      <span class="nudge-actions">
+        <a href="{{ n.plan_href }}">Plan a post</a>
+        <form method="post" action="/events/{{ n.id.0 }}/skip" class="inline">
+          <input type="hidden" name="skip" value="1">
+          <input type="hidden" name="back" value="{{ back }}">
+          <button type="submit" class="link-button" title="Not posting for this one: stop pointing it out">Skip</button>
+        </form>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</article>
+{% endif %}
+</div>
 
 <div class="calendar-scroll">
 <table class="calendar">

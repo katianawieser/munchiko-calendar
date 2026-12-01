@@ -40,7 +40,7 @@ take the photos, and it suggests what to wear from what's already in the stash.
 **Built with** Rust · Axum · SQLite (sqlx, migrations) · Askama server-rendered
 templates · Pico CSS · a few small optional scripts (the logic stays in Rust) ·
 the `image` crate.
-280 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
+286 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
 
 ## Quick start
 
@@ -164,7 +164,7 @@ Example: Halloween (post Oct 31, default lead times):
 
 | Page | What you can do |
 |---|---|
-| **Calendar** | Month view of holidays, outings and every post's prep tasks; "to do today" box with **Done** buttons ("✓ Made it", "✓ Bought it"); overdue work outlined in red |
+| **Calendar** | Month view of holidays, outings and every post's prep tasks; "to do today" box with **Done** buttons ("✓ Made it", "✓ Bought it"); overdue work outlined in red; **Coming up, nothing planned**: events close enough that a new bow would soon be too late, with the date to start one by, "Plan a post" and "Skip" |
 | **Posts** | Plan a post for an event (with the same ideas shown above the choices), choose who wears what (single pieces or whole **outfits**), see its prep timeline and slack with **Done** buttons, add reference photos; save **ideas** with no date yet |
 | **Events** | Upcoming / past holidays and outings; "Plan a post" from any event; **ideas** for what to wear (or which fabric to make something from, and the date to start by); add and edit your own outings (holidays are edited in `data/holidays.toml`) |
 | **Accessories** | Bows, scarves, costumes, hats, props: table or photo grid (small / medium / large cards), tags (plus their fabrics' tags), filter by kind, status, tag and warm/cool tone, sort by color, one-click status, how many you have (×2), size, who it's for, bow shape and how it attaches (picked, not typed), a suggested name, "+ Make Momo's version" for the other half of a set, a **Fill in details** page for older items, fabrics by role and the matching partner chosen by typing part of a name (a new name makes a new fabric, in the stash or on the shopping list), matching sets (with suggested partners: same fabric, paired fabrics, or shared name words), photos |
@@ -338,6 +338,7 @@ when the app starts.
 | `looks` | which pet wears which accessory in a post |
 | `photos` | which item each photo belongs to (exactly one), and its image type; the image files are in the `photos/` folder, named by id |
 | `declined_details` | details the Fill in details page shouldn't suggest again |
+| `skipped_events` | events the calendar's "nothing planned" nudge should leave out |
 
 The database enforces the rules itself: enum values and dates are checked,
 tags and attachments must be JSON arrays, a palette color's shade must be
@@ -414,9 +415,9 @@ Settings (all optional environment variables):
   - [x] **M16b**: a suggested name from the main fabric, kind and size
   - [x] **M16c**: a shorter form in the order it's filled in; "+ Make Momo's version" for the other half of a set
   - [x] **M16d**: Fill in details: read those fields out of older descriptions, for review
-- [ ] **M17**: Small additions
+- [x] **M17**: Small additions
   - [x] **M17a**: photos beside each suggestion in the ideas box
-  - [ ] **M17b**: a calendar nudge for upcoming events with no post planned yet
+  - [x] **M17b**: a calendar nudge for upcoming events with no post planned yet (skip one to stop it)
 
 Ideas for later: outfits in suggestions.
 
@@ -449,6 +450,7 @@ src/
   web/        the Axum web app
     mod.rs      router, shared state, error pages
     month.rs    month-grid layout and "to do today" (pure logic + tests)
+    nudge.rs    "Coming up, nothing planned" (pure logic + tests)
     forms.rs    reading form submissions + choices for selects
     ideas.rs    picks which suggestions to show ("Ideas for Halloween") + tests
     blockers.rs explains what's blocking a delete + tests

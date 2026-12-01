@@ -323,6 +323,25 @@ pub fn suggest_fabrics(
     suggestions
 }
 
+/// How many days before a post a brand-new handmade bow has to be started
+/// (fabric shopping if it isn't in stock, sewing, the shoot, editing),
+/// worked out by the planner on a made-up bow like [`start_by_for_new_bow`].
+/// Used by the calendar's "nothing planned yet" nudge.
+pub fn days_for_new_bow(lead: &LeadTimes, fabric_in_stock: bool) -> i64 {
+    let fabric = Fabric {
+        id: FabricId(0),
+        name: "new".into(),
+        description: String::new(),
+        colors: vec![],
+        keywords: vec![],
+        pairings: vec![],
+        in_stock: fabric_in_stock,
+    };
+    // Any date works: only the distance matters.
+    let post_date = NaiveDate::from_ymd_opt(2000, 1, 1).expect("a valid date");
+    (post_date - start_by_for_new_bow(&fabric, post_date, lead)).num_days()
+}
+
 /// Ask the planner: if we made a brand-new bow from `fabric` for a post on
 /// `post_date`, when would prep have to start? Reusing the planner (instead
 /// of re-doing its arithmetic here) keeps the two from ever disagreeing.
@@ -956,5 +975,15 @@ mod tests {
             "free first, though A sorts first by name"
         );
         assert_eq!(ideas[1].paired_with, Some(AccessoryId(9)));
+    }
+
+    #[test]
+    fn a_new_bow_needs_longer_when_the_fabric_must_be_bought() {
+        let lead = LeadTimes::default();
+        // Shoot 3 days before posting, bow ready the day before (post - 4),
+        // 4 days of sewing ending that day: start 7 days ahead. Shopping
+        // for the fabric adds 3.
+        assert_eq!(days_for_new_bow(&lead, true), 7);
+        assert_eq!(days_for_new_bow(&lead, false), 10);
     }
 }

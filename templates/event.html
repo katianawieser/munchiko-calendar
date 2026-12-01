@@ -19,6 +19,13 @@
   <ul>{% for post in posts %}<li><a href="{{ post.href }}">{{ post.label }}</a></li>{% endfor %}</ul>
   {% endif %}
   <a href="{{ plan_href }}" role="button">Plan a post</a>
+  {% if skipped %}
+  <form method="post" action="{{ skip_action }}" class="inline">
+    <input type="hidden" name="skip" value="0">
+    <span class="muted">Skipped: the calendar won't point it out.</span>
+    <button type="submit" class="link-button">Show it again</button>
+  </form>
+  {% endif %}
 </article>
 
 {% if from_holidays_file %}

@@ -9,8 +9,10 @@ use axum::response::Html;
 use chrono::Datelike;
 
 use super::month::{self, Agenda, MonthView, PlannedPost};
+use super::nudge::{self, Nudge};
 use super::{AppError, AppState, load_posts, render};
 use crate::planner::PlanError;
+use crate::suggest;
 
 #[derive(Template)]
 #[template(path = "calendar.html")]
@@ -21,6 +23,8 @@ struct CalendarPage {
     back: String,
     /// Posts that couldn't be planned, e.g. "Halloween: accessory #4 is missing".
     problems: Vec<String>,
+    /// Coming up soon with nothing planned (see [`nudge`]).
+    nudges: Vec<Nudge>,
 }
 
 /// `/`: the current month.
@@ -71,6 +75,23 @@ async fn render_month(state: &AppState, year: i32, month: u32) -> Result<Html<St
     let view =
         month::month_view(year, month, today, &events, &planned).ok_or(AppError::NotFound)?;
     let agenda = month::agenda(today, &planned);
+
+    // The nudge is about today, whichever month is shown.
+    let window = nudge::window_days(suggest::days_for_new_bow(&state.lead_times, false));
+    let soon = state
+        .db
+        .list_events_between(today, today + chrono::Duration::days(window))
+        .await?;
+    let plans: Vec<_> = posts.iter().map(|p| p.plan.clone()).collect();
+    let skipped: HashSet<_> = state.db.skipped_events().await?.into_iter().collect();
+    let nudges = nudge::unplanned(
+        &soon,
+        &plans,
+        &skipped,
+        today,
+        window,
+        suggest::days_for_new_bow(&state.lead_times, true),
+    );
     let back = if (year, month) == (today.year(), today.month()) {
         "/".to_string()
     } else {
@@ -81,5 +102,6 @@ async fn render_month(state: &AppState, year: i32, month: u32) -> Result<Html<St
         agenda,
         back,
         problems,
+        nudges,
     })
 }

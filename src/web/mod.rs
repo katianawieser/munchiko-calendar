@@ -25,6 +25,7 @@ mod fabrics;
 pub mod forms;
 pub mod ideas;
 pub mod month;
+pub mod nudge;
 mod outfits;
 mod palette;
 mod photos;
@@ -145,6 +146,7 @@ pub fn router(state: AppState) -> Router {
         .route("/events/{id}", get(events::show).post(events::update))
         .route("/events/{id}/edit", get(events::edit_form))
         .route("/events/{id}/delete", post(events::delete))
+        .route("/events/{id}/skip", post(events::skip))
         // Fabric and accessory forms can carry photos, so they get the
         // upload size limit too.
         .route(

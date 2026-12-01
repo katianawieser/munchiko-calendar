@@ -14,7 +14,8 @@ use chrono::NaiveDate;
 
 use super::blockers::{self, Blockers};
 use super::forms::{
-    Choice, EVENT_KINDS, FormData, NotADate, choices, join_list, label_of, parse_choice, split_list,
+    Choice, EVENT_KINDS, FormData, NotADate, choices, join_list, label_of, local_back,
+    parse_choice, split_list,
 };
 use super::ideas::{self, Ideas};
 use super::{AppError, AppState, load_usage, photos, render};
@@ -161,6 +162,10 @@ struct EventPage {
     plan_href: String,
     posts: Vec<PostLink>,
     ideas: Option<Ideas>,
+    /// Skipped in the calendar's "nothing planned" nudge (offers undo).
+    skipped: bool,
+    /// This event's skip / unskip address.
+    skip_action: String,
 }
 
 pub async fn show(
@@ -197,8 +202,28 @@ pub async fn show(
         plan_href: format!("/posts/new?event={}", event.id.0),
         posts: post_links(&planned),
         ideas: Some(ideas),
+        skipped: state.db.skipped_events().await?.contains(&event.id),
+        skip_action: format!("/events/{}/skip", event.id.0),
     })?
     .into_response())
+}
+
+/// `POST /events/{id}/skip`: `skip=1` skips the event in the calendar's
+/// "nothing planned" nudge, `skip=0` shows it again. Goes back to `back`.
+pub async fn skip(
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+    Form(pairs): Form<Vec<(String, String)>>,
+) -> Result<Response, AppError> {
+    let form = FormData::new(pairs);
+    let skip = match form.text("skip").as_str() {
+        "1" => true,
+        "0" => false,
+        _ => return Err(AppError::BadRequest),
+    };
+    state.db.set_event_skipped(EventId(id), skip).await?;
+    let fallback = format!("/events/{id}");
+    Ok(Redirect::to(&local_back(&form.text("back"), &fallback)).into_response())
 }
 
 // ---------------------------------------------------------------------------
