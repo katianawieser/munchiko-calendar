@@ -271,6 +271,8 @@ pub fn agenda(today: NaiveDate, posts: &[PlannedPost<'_>]) -> Agenda {
                     overdue: true,
                     done: done::for_task(task),
                 }),
+                // Already published: nothing to do.
+                TaskStatus::Done => {}
                 TaskStatus::Upcoming { starts_in_days } => {
                     if next.as_ref().is_none_or(|(start, _)| task.start < *start) {
                         let item = AgendaItem {

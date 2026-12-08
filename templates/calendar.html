@@ -43,14 +43,14 @@
     <li>
       <a href="{{ n.href }}">{{ n.name }}</a> ({{ n.when }}, {{ n.away }})<br>
       <small class="muted">{% if let Some(date) = n.start_by %}A new bow: start by {{ date }}.{% else %}Too late for a new bow: plan with what you have.{% endif %}</small>
-      <span class="nudge-actions">
+      <div class="nudge-actions">
         <a href="{{ n.plan_href }}">Plan a post</a>
         <form method="post" action="/events/{{ n.id.0 }}/skip" class="inline">
           <input type="hidden" name="skip" value="1">
           <input type="hidden" name="back" value="{{ back }}">
           <button type="submit" class="link-button" title="Not posting for this one: stop pointing it out">Skip</button>
         </form>
-      </span>
+      </div>
     </li>
     {% endfor %}
   </ul>

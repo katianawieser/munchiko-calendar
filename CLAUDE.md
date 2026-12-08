@@ -798,6 +798,33 @@ See README.md for the planning rules, data model and roadmap.
   before" → its late backdrop/shoot tasks left the to-do box; Thanksgiving
   "Shot it" works. Note: "Shot it" records TODAY; Thanksgiving was shot before
   the 26th (raise for M18b: let her pick the day).
+- **Interview plan (2026-12-08): in-person interview ~2026-12-18** for a Junior AI
+  Engineer role (Python, LLMs/agents, tests + AI evals, APIs/SQL/Git; "uses AI
+  coding assistants but responsible for understanding/testing"). Her choices:
+  (1) polish the site first (she says there's a lot to polish); (2) a STATIC
+  snapshot on GitHub Pages (repo is public, Pages not enabled yet) of a copy of
+  her REAL data, forms shown but disabled, a "read-only snapshot" banner; the
+  live app is demoed from her laptop; (3) the Python LLM-vs-rules extraction eval
+  (her 75 reviewed tidy suggestions as labels) is PARKED, to revisit in more
+  depth later. M18b/M18c paused until after the interview unless she asks.
+  Snapshot gotchas to handle: Pages serves the site under /munchiko-calendar/,
+  so absolute links (/posts/3) must be rewritten; JS endpoints (name/partner
+  ideas, photo colors) won't work statically; M18a is committed but not pushed.
+- **Walkthrough + polish P1 (2026-12-08):** crawl of a real-data copy (345 pages,
+  stdlib Python crawler in scratchpad `crawl.py`: status, timing, broken links,
+  block-in-inline markup) found no errors (slowest 0.13 s). Visual pass (Chrome,
+  then Firefox 161 after her restart) found, and P1 fixed: past publish days in a
+  series showed "late" (`TaskStatus::Done` for a Publish task whose day passed;
+  timelines say "Published", agenda skips it); phones: the 6-link nav didn't wrap
+  so every page was wider than the screen (`body > header nav { flex-wrap }` under
+  768px; month arrows smaller); accessory table 8 → 6 columns (matching set + made/
+  bought under Kind, `.accessory-table` tighter cells, status button wraps): fits
+  950px; filters on one line (smaller selects); `.form-actions` buttons aligned
+  (Pico's button margin in forms); task titles drop "for Mochi" when the name
+  already has the pet (`planner::for_pet`, whole words); nudge actions `div`
+  (no form in span). Verified in Firefox: 12 pages fit at 390 and 1200. Her data
+  still needs: Throwback series → "Photos from before". Next: P2 = fabric "Looks
+  good with" list (77 boxes) and post-form Pieces (56 × 2) grouped/searchable.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

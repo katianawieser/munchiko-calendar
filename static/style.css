@@ -499,9 +499,40 @@ button.link-button {
 .nudge { border-left: 4px solid var(--mc-seasonal); }
 .nudge ul { margin-bottom: 0; }
 .nudge li { margin-bottom: 0.4rem; }
-.nudge-actions { margin-left: 0.5rem; font-size: 0.85em; white-space: nowrap; }
 .nudge-actions form { margin-left: 0.5rem; }
 
 /* A post's or series' setup: done steps (with Undo) and buttons to mark the rest. */
 .setup-line { margin-bottom: 0.5rem; }
 .setup-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+
+/* Polish before the portfolio snapshot (2026-12). */
+
+/* Button rows: Pico gives buttons in forms a bottom margin, which made a
+   row of "Edit" (a link) and form buttons sit at different heights. */
+.form-actions form, .form-actions button { margin-bottom: 0; }
+
+/* Smaller filter selects, so a page's filters fit on one line. */
+.filters { gap: 0.5rem; }
+.filters select { padding: 0.45rem 2.2rem 0.45rem 0.7rem; font-size: 0.9rem; }
+.filters button { padding: 0.45rem 0.9rem; font-size: 0.9rem; }
+
+/* Accessory table: names get room, the status button wraps under its badge,
+   tighter cells, so all six columns fit a laptop screen. */
+.accessory-table th, .accessory-table td { padding: 0.5rem 0.6rem; }
+.accessory-table .name-cell { min-width: 10rem; }
+.accessory-table .status-cell form { display: block; margin-top: 0.3rem; }
+.kind-cell { min-width: 9.5rem; }
+.tags-cell { min-width: 7rem; }
+
+/* The calendar nudge's "Plan a post · Skip" sits on the line. */
+.nudge-actions { display: inline-flex; gap: 0.5rem; align-items: baseline; margin-left: 0.5rem; font-size: 0.85em; }
+.nudge-actions form { margin: 0; }
+
+/* Phones: the six-link menu wraps instead of making every page wider than
+   the screen, and the month arrows shrink. */
+@media (max-width: 768px) {
+  body > header nav { flex-wrap: wrap; }
+  nav ul { flex-wrap: wrap; }
+  .month-nav a[role="button"] { padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+  .month-nav h2 { font-size: 1.4rem; }
+}

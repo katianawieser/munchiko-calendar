@@ -40,14 +40,16 @@
 </div>
 {% else %}
 <div class="table-scroll">
-<table>
-  <thead><tr><th>Name</th><th>Kind</th><th>Status</th><th>Fabrics</th><th>Colors</th><th>Tags</th><th>Matching set</th><th>Source</th></tr></thead>
+<table class="accessory-table">
+  <thead><tr><th>Name</th><th>Kind</th><th>Status</th><th>Fabrics</th><th>Colors</th><th>Tags</th></tr></thead>
   <tbody>
     {% for row in rows %}
     <tr>
       <td><span class="name-cell">{% if let Some(src) = row.thumb %}<img class="thumb" src="{{ src }}" alt="" loading="lazy">{% endif %}<a href="{{ row.href }}">{{ row.name }}</a>{% if row.quantity > 1 %} <span class="muted" title="{{ row.quantity }} of them">×{{ row.quantity }}</span>{% endif %}</span></td>
-      <td>{{ row.kind }}{% if !row.details.is_empty() %}<br><small class="muted">{{ row.details }}</small>{% endif %}</td>
-      <td class="nowrap">
+      {#- Matching set and made/bought are short, so they sit under the kind
+          rather than in columns of their own (the table fits a laptop). -#}
+      <td class="kind-cell">{{ row.kind }}{% if !row.details.is_empty() %}<br><small class="muted">{{ row.details }}</small>{% endif %}{% if !row.partner.is_empty() %}<br><small class="muted">set with {{ row.partner }}</small>{% endif %}<br><small class="muted">{{ row.source }}</small></td>
+      <td class="status-cell">
         <span class="badge {{ row.status_class }}">{{ row.status }}</span>
         {% if let Some(step) = row.next_step %}
         <form method="post" action="{{ step.action }}" class="inline">
@@ -59,9 +61,7 @@
       </td>
       <td><span class="fabric-thumbs">{% for f in row.fabrics %}<a href="{{ f.href }}" title="{{ f.title }}">{% if let Some(src) = f.thumb %}<img class="thumb fabric-thumb" src="{{ src }}" alt="{{ f.title }}" loading="lazy">{% else %}<span class="chip fabric-name-chip">{{ f.name }}</span>{% endif %}</a>{% endfor %}</span></td>
       <td><span class="color-dots">{% for color in row.colors %}{% include "color_chip.html" %}{% endfor %}</span></td>
-      <td>{{ row.tags }}</td>
-      <td>{{ row.partner }}</td>
-      <td>{{ row.source }}</td>
+      <td class="tags-cell"><small>{{ row.tags }}</small></td>
     </tr>
     {% endfor %}
   </tbody>

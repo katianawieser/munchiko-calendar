@@ -299,8 +299,10 @@ pub(super) fn task_rows(timeline: &Timeline, today: NaiveDate) -> Vec<TaskRow> {
                     task.due.format("%a %b %-d")
                 )
             };
-            let (status, class) = match task.status(today) {
+            let status_now = task.status(today);
+            let (status, class) = match status_now {
                 _ if finished => ("Done".to_string(), "done"),
+                TaskStatus::Done => ("Published".to_string(), "done"),
                 TaskStatus::Upcoming { starts_in_days } => {
                     (format!("in {starts_in_days}d"), "upcoming")
                 }
@@ -312,7 +314,11 @@ pub(super) fn task_rows(timeline: &Timeline, today: NaiveDate) -> Vec<TaskRow> {
                 title: task.title.clone(),
                 status,
                 class,
-                done: if finished { None } else { done::for_task(task) },
+                done: if finished || status_now == TaskStatus::Done {
+                    None
+                } else {
+                    done::for_task(task)
+                },
             }
         })
         .collect()

@@ -2190,7 +2190,7 @@ async fn hats_and_props_can_be_added_and_filtered() {
     }
     let (_, html) = get(&app, "/accessories?kind=hat&view=table").await;
     assert!(html.contains(">Glinda crown</a>") && !html.contains(">Bubble wand</a>"));
-    assert!(html.contains("<td>Hat</td>"));
+    assert!(html.contains("<td class=\"kind-cell\">Hat<br>"));
     let (_, html) = get(&app, "/accessories/new").await;
     assert!(html.contains(r#"<option value="prop""#));
 }

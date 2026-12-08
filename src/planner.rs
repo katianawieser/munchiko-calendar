@@ -79,9 +79,17 @@ pub struct PlanTask {
 /// Where a task stands relative to "today".
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaskStatus {
-    Upcoming { starts_in_days: i64 },
+    Upcoming {
+        starts_in_days: i64,
+    },
     Active,
-    Overdue { days_late: i64 },
+    Overdue {
+        days_late: i64,
+    },
+    /// A publish day that has passed: the post went up. Publishing isn't
+    /// recorded, so a past post counts as done, never late. (Matters in a
+    /// series, whose timeline runs on after its earlier posts.)
+    Done,
 }
 
 impl PlanTask {
@@ -104,6 +112,8 @@ impl PlanTask {
             }
         } else if today <= self.due {
             TaskStatus::Active
+        } else if self.kind == TaskKind::Publish {
+            TaskStatus::Done
         } else {
             TaskStatus::Overdue {
                 days_late: (today - self.due).num_days(),
@@ -212,6 +222,20 @@ pub fn build_timeline(
     build_timeline_on(plan, post_date, inventory, lead)
 }
 
+/// "Yellow Wheat for Momo", but just "Momo's Pokemon Bow" when the name
+/// already says whose it is.
+fn for_pet(name: &str, pet: Pet) -> String {
+    let pet_name = pet.to_string().to_lowercase();
+    let says_pet = name
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|word| word.eq_ignore_ascii_case(&pet_name));
+    if says_pet {
+        name.to_string()
+    } else {
+        format!("{name} for {pet}")
+    }
+}
+
 /// "Photo shoot with Momo": whoever is wearing something in this post.
 fn shoot_title(plan: &PostPlan) -> String {
     let in_it = |pet| plan.looks.iter().any(|l| l.pet == pet);
@@ -295,7 +319,7 @@ pub fn build_timeline_on(
                 let order_on = ready_by - days(lead.shipping_days);
                 let mut task = PlanTask::new(
                     TaskKind::OrderAccessory,
-                    format!("Order {} for {}", acc.name, look.pet),
+                    format!("Order {}", for_pet(&acc.name, look.pet)),
                     order_on,
                     order_on,
                 );
@@ -314,7 +338,7 @@ pub fn build_timeline_on(
                 let (start, due) = window(ready_by, work);
                 let mut task = PlanTask::new(
                     TaskKind::MakeAccessory,
-                    format!("{verb} {} for {}", acc.name, look.pet),
+                    format!("{verb} {}", for_pet(&acc.name, look.pet)),
                     start,
                     due,
                 );
@@ -1053,6 +1077,55 @@ mod tests {
             kinds,
             [TaskKind::Publish, TaskKind::Publish],
             "one per post"
+        );
+    }
+
+    #[test]
+    fn a_publish_day_that_has_passed_is_done_not_late() {
+        let (series, accessories) = earth_day_series();
+        let inv = Inventory {
+            accessories: &accessories,
+            fabrics: &[],
+        };
+        let first = plan(d(2027, 4, 20), &[(Pet::Momo, 1)]);
+        let last = plan(d(2027, 4, 22), &[(Pet::Mochi, 2)]);
+        let posts = [
+            SeriesPost {
+                plan: &first,
+                name: "First",
+            },
+            SeriesPost {
+                plan: &last,
+                name: "Last",
+            },
+        ];
+        let t = build_series_timeline(&series, &posts, &inv, &LeadTimes::default()).unwrap();
+        // Between the two posts: the first went up, the second is still ahead.
+        let today = d(2027, 4, 21);
+        let publish = tasks_of(&t, TaskKind::Publish);
+        assert_eq!(publish[0].status(today), TaskStatus::Done);
+        assert_eq!(
+            publish[1].status(today),
+            TaskStatus::Upcoming { starts_in_days: 1 }
+        );
+        // Other work that slipped is still late.
+        let make = tasks_of(&t, TaskKind::MakeAccessory)[0];
+        assert!(matches!(make.status(today), TaskStatus::Overdue { .. }));
+    }
+
+    #[test]
+    fn task_titles_name_the_pet_only_when_the_name_doesnt() {
+        assert_eq!(for_pet("Yellow Wheat", Pet::Momo), "Yellow Wheat for Momo");
+        assert_eq!(
+            for_pet("Mochi's Pokemon Bow", Pet::Mochi),
+            "Mochi's Pokemon Bow"
+        );
+        assert_eq!(for_pet("Momo Elphaba Cape", Pet::Momo), "Momo Elphaba Cape");
+        // Another pet's name doesn't count; nor does a word that only contains it.
+        assert_eq!(for_pet("Momo's Bow", Pet::Mochi), "Momo's Bow for Mochi");
+        assert_eq!(
+            for_pet("Mochimochi Bow", Pet::Mochi),
+            "Mochimochi Bow for Mochi"
         );
     }
 }
