@@ -22,8 +22,8 @@ use super::photos::{self, PhotoSection};
 use super::{AppError, AppState, LoadedPost, load_posts, render};
 use crate::db::NewPostPlan;
 use crate::models::{
-    Accessory, AccessoryId, Event, EventId, Fabric, Look, Outfit, OutfitId, Pet, PhotoOwner,
-    PostPlan, PostPlanId, Series, SeriesId, SetupOwner, SetupStep, choose_outfits,
+    Accessory, AccessoryId, AccessoryKind, Event, EventId, Fabric, Look, Outfit, OutfitId, Pet,
+    PhotoOwner, PostPlan, PostPlanId, Series, SeriesId, SetupOwner, SetupStep, choose_outfits,
 };
 use crate::planner::{TaskKind, TaskStatus, Timeline};
 
@@ -622,7 +622,88 @@ struct PetLooks {
     /// "mochi_outfit": the outfit checkboxes' name.
     outfit_field: String,
     outfits: Vec<OutfitBox>,
-    choices: Vec<Choice>,
+    /// Every accessory as a checkbox; [`PetLooks::sections`] arranges them.
+    pieces: Vec<PieceBox>,
+    /// The event's ideas (from the ideas box), shown near the top.
+    idea_ids: Vec<AccessoryId>,
+}
+
+/// One accessory checkbox for a pet, with its photo.
+#[derive(Debug, Clone, PartialEq)]
+struct PieceBox {
+    id: AccessoryId,
+    choice: Choice,
+    kind: AccessoryKind,
+    thumb: Option<String>,
+    /// Lowercase name, kind and tags, for the page's search box.
+    search: String,
+}
+
+/// A pet's pieces arranged for the form: what it's wearing, the event's
+/// ideas, then everything else folded by kind. Each piece appears once.
+#[derive(Debug, Clone, PartialEq)]
+struct PieceSections {
+    wearing: Vec<PieceBox>,
+    ideas: Vec<PieceBox>,
+    groups: Vec<PieceGroup>,
+}
+
+/// "Bows (40)": the remaining pieces of one kind.
+#[derive(Debug, Clone, PartialEq)]
+struct PieceGroup {
+    label: &'static str,
+    boxes: Vec<PieceBox>,
+}
+
+impl PetLooks {
+    /// Ticked pieces first, then the event's ideas (in the ideas box's
+    /// order), then the rest grouped by kind in the usual kind order. Worked
+    /// out when the page is drawn, so pieces ticked before a form mistake
+    /// show under "Wearing" when it comes back.
+    fn sections(&self) -> PieceSections {
+        let wearing: Vec<PieceBox> = self
+            .pieces
+            .iter()
+            .filter(|b| b.choice.selected)
+            .cloned()
+            .collect();
+        let ideas: Vec<PieceBox> = self
+            .idea_ids
+            .iter()
+            .filter_map(|id| self.pieces.iter().find(|b| b.id == *id))
+            .filter(|b| !b.choice.selected)
+            .cloned()
+            .collect();
+        let shown = |b: &PieceBox| b.choice.selected || self.idea_ids.contains(&b.id);
+        let groups = KINDS
+            .iter()
+            .map(|(kind, _, _)| PieceGroup {
+                label: kind_plural(*kind),
+                boxes: self
+                    .pieces
+                    .iter()
+                    .filter(|b| b.kind == *kind && !shown(b))
+                    .cloned()
+                    .collect(),
+            })
+            .filter(|g| !g.boxes.is_empty())
+            .collect();
+        PieceSections {
+            wearing,
+            ideas,
+            groups,
+        }
+    }
+}
+
+fn kind_plural(kind: AccessoryKind) -> &'static str {
+    match kind {
+        AccessoryKind::Bow => "Bows",
+        AccessoryKind::Scarf => "Scarves",
+        AccessoryKind::Costume => "Costumes",
+        AccessoryKind::Hat => "Hats",
+        AccessoryKind::Prop => "Props",
+    }
 }
 
 /// An outfit checkbox: "Glinda (Crown, Dress, Wand)".
@@ -740,6 +821,7 @@ fn pet_looks(
     outfits: &[Outfit],
     looks: &[Look],
     chosen: &[(Pet, OutfitId)],
+    thumbnails: &HashMap<PhotoOwner, String>,
 ) -> Vec<PetLooks> {
     PETS.iter()
         .map(|(pet, field, label)| PetLooks {
@@ -769,7 +851,8 @@ fn pet_looks(
                     }
                 })
                 .collect(),
-            choices: accessories
+            idea_ids: Vec::new(),
+            pieces: accessories
                 .iter()
                 .map(|a| {
                     // "×2" tells her both pets can wear it at once.
@@ -787,7 +870,19 @@ fn pet_looks(
                     let worn = looks
                         .iter()
                         .any(|l| l.pet == *pet && l.accessory_id == a.id);
-                    Choice::new(a.id.0, text, worn)
+                    PieceBox {
+                        id: a.id,
+                        choice: Choice::new(a.id.0, text, worn),
+                        kind: a.kind,
+                        thumb: thumbnails.get(&PhotoOwner::Accessory(a.id)).cloned(),
+                        search: format!(
+                            "{} {} {}",
+                            a.name,
+                            label_of(&KINDS, a.kind),
+                            a.tags.join(" ")
+                        )
+                        .to_lowercase(),
+                    }
                 })
                 .collect(),
         })
@@ -840,6 +935,7 @@ impl PostFormPage {
                 &editing.map_or(Vec::new(), |p| {
                     p.outfits.iter().map(|c| (c.pet, c.outfit_id)).collect()
                 }),
+                &options.thumbnails,
             ),
             backdrop: editing.map(|p| p.backdrop.clone()).unwrap_or_default(),
             existing_photos: editing.is_some_and(|p| p.setup.existing_photos),
@@ -859,8 +955,8 @@ impl PostFormPage {
         select(&mut self.series_choices, form.text("series"));
         for pet in &mut self.pets {
             let ticked: Vec<&str> = form.all(pet.field).collect();
-            for choice in &mut pet.choices {
-                choice.selected = ticked.contains(&choice.value.as_str());
+            for piece in &mut pet.pieces {
+                piece.choice.selected = ticked.contains(&piece.choice.value.as_str());
             }
             let ticked: Vec<&str> = form.all(&pet.outfit_field).collect();
             for outfit in &mut pet.outfits {
@@ -887,6 +983,14 @@ impl PostFormPage {
         options: &FormOptions,
     ) -> Self {
         self.ideas = form_ideas(state, event, post_date, options);
+        let idea_ids: Vec<AccessoryId> = self
+            .ideas
+            .iter()
+            .flat_map(|i| i.accessories.iter().map(|a| a.id))
+            .collect();
+        for pet in &mut self.pets {
+            pet.idea_ids = idea_ids.clone();
+        }
         self
     }
 }
@@ -1283,4 +1387,56 @@ pub async fn delete(
     state.db.delete_post_plan(PostPlanId(id)).await?;
     photos::remove_files(&state, &photo_files).await;
     Ok(Redirect::to("/posts"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn piece(id: i64, name: &str, kind: AccessoryKind, ticked: bool) -> PieceBox {
+        PieceBox {
+            id: AccessoryId(id),
+            choice: Choice::new(id, name, ticked),
+            kind,
+            thumb: None,
+            search: name.to_lowercase(),
+        }
+    }
+
+    fn labels(boxes: &[PieceBox]) -> Vec<&str> {
+        boxes.iter().map(|b| b.choice.label.as_str()).collect()
+    }
+
+    #[test]
+    fn pieces_show_once_wearing_then_ideas_then_kinds() {
+        use AccessoryKind::{Bow, Costume, Scarf};
+        let pet = PetLooks {
+            label: "Momo",
+            field: "momo",
+            outfit_field: outfit_field("momo"),
+            outfits: vec![],
+            pieces: vec![
+                piece(1, "Pumpkin bow", Bow, false),
+                piece(2, "Bat bow", Bow, true),
+                piece(3, "Ghost scarf", Scarf, false),
+                piece(4, "Witch cape", Costume, false),
+                piece(5, "Leaf bow", Bow, false),
+            ],
+            // Ideas in the ideas box's order; a ticked idea stays under Wearing.
+            idea_ids: vec![AccessoryId(3), AccessoryId(2), AccessoryId(1)],
+        };
+        let s = pet.sections();
+        assert_eq!(labels(&s.wearing), ["Bat bow"]);
+        assert_eq!(labels(&s.ideas), ["Ghost scarf", "Pumpkin bow"]);
+        let groups: Vec<(&str, Vec<&str>)> = s
+            .groups
+            .iter()
+            .map(|g| (g.label, labels(&g.boxes)))
+            .collect();
+        // Kinds in the usual order; a kind with nothing left isn't shown.
+        assert_eq!(
+            groups,
+            [("Bows", vec!["Leaf bow"]), ("Costumes", vec!["Witch cape"])]
+        );
+    }
 }

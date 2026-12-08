@@ -844,6 +844,22 @@ See README.md for the planning rules, data model and roadmap.
   scrolled into view (screenshots must scroll first). Lesson: re-run the full
   test suite after the last CSS/markup tweak before committing (7b6d11d went in
   with one failing test, fixed in this commit). Next: P2b post-form Pieces.
+- **Polish P2b done: post form Pieces** (was 56 checkboxes per pet).
+  `PetLooks { pieces: Vec<PieceBox { id, choice, kind, thumb, search }>,
+  idea_ids }`; pure `PetLooks::sections()` (1 test) → `PieceSections { wearing
+  (ticked), ideas (the ideas box's accessories, in its order, not ticked),
+  groups: Vec<PieceGroup { label: "Bows"…, boxes }> }` in KINDS order, empty
+  kinds dropped, each piece once; computed at render so a refill moves new
+  ticks to Wearing. `ideas::AccessoryIdea.id` added; `with_ideas` fills each
+  pet's `idea_ids`. Thumbnails via `FormOptions.thumbnails`. Partial
+  `piece_box.html`. **Generic search** in page.js: `.search-box` container,
+  `.item-search` input, items `[data-search]`, skips `.always-shown`, opens
+  folds with a match (hides folds without), restores after clearing,
+  `.search-none`; the fabric pairings now use the same classes. outfits.js
+  opens the fold of a piece it ticks. Same field names/values, so saving is
+  unchanged. Request test (worn piece under Wearing with its photo, ideas,
+  kind folds). Verified in Firefox 161 on a copy: search, outfit ticking opens
+  Costumes + Hats, real save, phone fits.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

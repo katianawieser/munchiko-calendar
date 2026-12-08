@@ -10,7 +10,7 @@ use std::collections::HashMap;
 
 use chrono::NaiveDate;
 
-use crate::models::{Accessory, Event, Fabric, PhotoOwner};
+use crate::models::{Accessory, AccessoryId, Event, Fabric, PhotoOwner};
 use crate::planner::LeadTimes;
 use crate::suggest::{self, Reason};
 
@@ -20,6 +20,7 @@ pub const MAX_FABRIC_IDEAS: usize = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccessoryIdea {
+    pub id: AccessoryId,
     pub name: String,
     pub href: String,
     /// Its first photo's thumbnail, if it has one.
@@ -87,6 +88,7 @@ pub fn for_event(
             .into_iter()
             .take(MAX_ACCESSORY_IDEAS)
             .map(|s| AccessoryIdea {
+                id: s.accessory_id,
                 name: s.name,
                 href: format!("/accessories/{}", s.accessory_id.0),
                 thumb: thumbnails

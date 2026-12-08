@@ -40,7 +40,7 @@
 
   <div class="grid">
     {% for pet in pets %}
-    <fieldset>
+    <fieldset class="search-box">
       <legend><strong>{{ pet.label }} wears</strong></legend>
       {% if !pet.outfits.is_empty() %}
       <p class="outfit-heading"><strong>Outfits</strong><br><small class="muted">Ticking one ticks its pieces below; untick any this post won't use.</small></p>
@@ -52,15 +52,31 @@
       {% endfor %}
       <p class="outfit-heading"><strong>Pieces</strong></p>
       {% endif %}
-      {% if pet.choices.is_empty() %}
+      {% if pet.pieces.is_empty() %}
       <p class="muted">No accessories yet. <a href="/accessories/new">Add one</a>.</p>
+      {% else %}
+      {#- Wearing and the event's ideas first; the rest folded by kind, with a
+          search box (page.js; without JS the folds just open). -#}
+      {% let sections = pet.sections() %}
+      <input type="search" class="item-search" placeholder="Find a piece by name, kind or tag" aria-label="Find a piece for {{ pet.label }}" hidden>
+      {% if !sections.wearing.is_empty() %}
+      <div class="always-shown">
+        <p class="piece-heading">Wearing</p>
+        {% for piece in sections.wearing %}{% include "piece_box.html" %}{% endfor %}
+      </div>
       {% endif %}
-      {% for c in pet.choices %}
-      <label>
-        <input type="checkbox" name="{{ pet.field }}" value="{{ c.value }}" {% if c.selected %}checked{% endif %}>
-        {{ c.label }}
-      </label>
+      {% if !sections.ideas.is_empty() %}
+      <p class="piece-heading">Ideas for this event</p>
+      {% for piece in sections.ideas %}{% include "piece_box.html" %}{% endfor %}
+      {% endif %}
+      {% for group in sections.groups %}
+      <details class="piece-group">
+        <summary>{{ group.label }} ({{ group.boxes.len() }})</summary>
+        {% for piece in group.boxes %}{% include "piece_box.html" %}{% endfor %}
+      </details>
       {% endfor %}
+      <p class="search-none muted" hidden>No other piece matches that.</p>
+      {% endif %}
     </fieldset>
     {% endfor %}
   </div>

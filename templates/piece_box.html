@@ -1,0 +1,7 @@
+{#- One accessory a pet could wear: a checkbox with its photo. Expects `pet`
+    (a PetLooks) and `piece` (a PieceBox). -#}
+<label class="piece-box" data-search="{{ piece.search }}">
+  <input type="checkbox" name="{{ pet.field }}" value="{{ piece.choice.value }}" {% if piece.choice.selected %}checked{% endif %}>
+  <span class="piece-thumb">{% if let Some(src) = piece.thumb %}<img src="{{ src }}" alt="" loading="lazy">{% endif %}</span>
+  <span>{{ piece.choice.label }}</span>
+</label>

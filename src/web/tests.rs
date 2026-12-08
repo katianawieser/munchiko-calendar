@@ -3595,3 +3595,38 @@ async fn a_shoot_done_early_or_old_photos_leave_only_publishing() {
         StatusCode::BAD_REQUEST
     );
 }
+
+#[tokio::test]
+async fn the_post_form_puts_worn_pieces_and_ideas_first() {
+    let (app, db, post_id, _dir) = setup_with_photos(d(2026, 10, 5)).await;
+    upload(&app, "/accessories/2/photos", &[&JPEG], SAME_SITE).await;
+    let photo = db
+        .list_photos(PhotoOwner::Accessory(AccessoryId(2)))
+        .await
+        .unwrap()[0]
+        .id;
+
+    // The Halloween post: Mochi wears Pumpkin bow + Ghost scarf, Momo Bat bow.
+    let (_, html) = get(&app, &format!("/posts/{}/edit", post_id.0)).await;
+    let momo = &html[html.find("<strong>Momo wears</strong>").unwrap()..];
+    let momo = &momo[..momo.find("</fieldset>").unwrap()];
+    let wearing = momo.find("Wearing").expect("a Wearing section");
+    let ideas = momo
+        .find("Ideas for this event")
+        .expect("the event's ideas");
+    assert!(wearing < ideas);
+    // Bat bow is worn (with its photo), so it's under Wearing, not an idea.
+    let bat = momo.find("value=\"2\" checked").unwrap();
+    assert!(wearing < bat && bat < ideas, "{momo}");
+    assert!(momo.contains(&format!("src=\"/photos/{}/thumb\"", photo.0)));
+    // Pumpkin bow and Ghost scarf are Halloween ideas for Momo.
+    assert!(momo[ideas..].contains("Pumpkin bow"));
+    assert!(momo[ideas..].contains("Ghost scarf"));
+    assert!(momo.contains("class=\"item-search\""));
+
+    // Without an event, nothing is an idea: everything folds by kind.
+    let (_, html) = get(&app, "/posts/new").await;
+    assert!(!html.contains("Ideas for this event"));
+    assert!(html.contains("<summary>Bows (2)</summary>"));
+    assert!(html.contains("<summary>Scarves (1)</summary>"));
+}

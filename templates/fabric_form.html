@@ -31,11 +31,11 @@
   {#- Chosen ones first, then likely matches (worked out in Rust from shared
       tags, name words and colors), then the rest folded with a search box
       (page.js filters it; without JS the fold just opens). -#}
-  <fieldset class="pairings">
+  <fieldset class="pairings search-box">
     <legend>Looks good with{% if !pairs.chosen.is_empty() %} <small class="muted">({{ pairs.chosen.len() }} chosen)</small>{% endif %}</legend>
-    <input type="search" class="pair-search" placeholder="Find a fabric by name or tag" aria-label="Find a fabric" hidden>
+    <input type="search" class="item-search" placeholder="Find a fabric by name or tag" aria-label="Find a fabric" hidden>
     {% if !pairs.chosen.is_empty() %}
-    <div class="pair-tiles">{% for tile in pairs.chosen %}{% include "pair_tile.html" %}{% endfor %}</div>
+    <div class="pair-tiles always-shown">{% for tile in pairs.chosen %}{% include "pair_tile.html" %}{% endfor %}</div>
     {% endif %}
     {% if !pairs.ideas.is_empty() %}
     <p class="pair-heading">Likely matches <small class="muted">share tags, name words or colors with this fabric</small></p>
@@ -45,7 +45,7 @@
       <summary>{% if pairs.chosen.is_empty() && pairs.ideas.is_empty() %}Your fabrics{% else %}All other fabrics{% endif %} ({{ pairs.rest.len() }})</summary>
       <div class="pair-tiles">{% for tile in pairs.rest %}{% include "pair_tile.html" %}{% endfor %}</div>
     </details>
-    <p class="pair-none muted" hidden>No other fabric matches that.</p>
+    <p class="search-none muted" hidden>No other fabric matches that.</p>
   </fieldset>
   {% endif %}
 

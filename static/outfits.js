@@ -22,7 +22,12 @@
           const piece = document.querySelector(
             `input[type="checkbox"][name="${field}"][value="${id}"]`
           );
-          if (piece) piece.checked = true;
+          if (piece) {
+            piece.checked = true;
+            // Show it, if it's in a folded group of pieces.
+            const fold = piece.closest("details");
+            if (fold) fold.open = true;
+          }
         }
       });
     });
