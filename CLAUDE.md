@@ -825,6 +825,25 @@ See README.md for the planning rules, data model and roadmap.
   (no form in span). Verified in Firefox: 12 pages fit at 390 and 1200. Her data
   still needs: Throwback series → "Photos from before". Next: P2 = fabric "Looks
   good with" list (77 boxes) and post-form Pieces (56 × 2) grouped/searchable.
+- **Polish P2a done: fabric "Looks good with"** (was 77 checkboxes). Measured
+  first on her 37 pairings: 89% share a color or tag (33% of random pairs);
+  `suggest::pairing_ideas(of, fabrics, leave_out, limit)` (pure, 2 tests):
+  shared color 1, tag 2 (singular), name word 2 (`name_words`), minimum 2
+  (`PAIRING_MIN_SCORE`: one shared color alone is noise; costs 1 of 74 real
+  partners); real partner in the top 8 for 62/74. `web/fabrics.rs::pair_tiles`
+  (pure, 2 tests) → `PairTiles { chosen, ideas (≤8), rest }`, each fabric once,
+  never itself; built in `form_response` (loads fabrics + `photos::thumbnails`);
+  page keeps `pairing_for` + `pair_ticked` (refill parses submitted `pairs`).
+  Template: search box (`.pair-search`, hidden without JS), chosen tiles,
+  "Likely matches" with reasons, `<details class="pair-all">` for the rest
+  (open when there's nothing else); partial `pair_tile.html` (photo or color
+  dots). page.js filters ideas + rest by `data-search` (name + tags), opens the
+  fold while searching, "No other fabric matches that.", Enter doesn't submit.
+  Same `pairs` checkboxes, so saving is unchanged. Verified in Firefox 161 on a
+  copy: search + tick + real save (two-way). Lazy thumbnails only load when
+  scrolled into view (screenshots must scroll first). Lesson: re-run the full
+  test suite after the last CSS/markup tweak before committing (7b6d11d went in
+  with one failing test, fixed in this commit). Next: P2b post-form Pieces.
 - **Possible next steps (not started; ask first):** photo thumbnails in the ideas box; drop "(bow)" from planner task
   titles; "upcoming events with no post yet" nudge on
   the calendar; deploying/screenshots for the portfolio.

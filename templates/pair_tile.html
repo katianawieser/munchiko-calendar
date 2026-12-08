@@ -1,0 +1,7 @@
+{#- One "looks good with" fabric: a checkbox with its photo (or its color
+    dots) and, for a likely match, why. Expects `tile` (a PairTile). -#}
+<label class="pair-tile" data-search="{{ tile.search }}">
+  <input type="checkbox" name="pairs" value="{{ tile.value }}" {% if tile.ticked %}checked{% endif %}>
+  <span class="pair-thumb">{% if let Some(src) = tile.thumb %}<img src="{{ src }}" alt="" loading="lazy">{% else %}<span class="color-dots">{% for color in tile.colors %}{% include "color_chip.html" %}{% endfor %}</span>{% endif %}</span>
+  <span class="pair-text">{{ tile.name }}{% if !tile.note.is_empty() %}<small class="muted">{{ tile.note }}</small>{% endif %}</span>
+</label>

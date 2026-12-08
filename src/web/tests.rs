@@ -2086,7 +2086,7 @@ async fn the_grid_view_is_remembered() {
     let (app, _, _) = setup(d(2026, 10, 5)).await;
 
     let (_, _, table) = get_with(&app, "/accessories", &[]).await;
-    assert!(table.contains("<table>") && !table.contains("card-grid"));
+    assert!(table.contains("<table class=\"accessory-table\">") && !table.contains("card-grid"));
 
     let (_, headers, grid) = get_with(&app, "/accessories?view=grid", &[]).await;
     assert!(grid.contains("card-grid") && grid.contains("Pumpkin bow"));

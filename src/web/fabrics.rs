@@ -17,13 +17,14 @@ use super::blockers::{self, Blockers};
 use super::browse::{Browse, Controls};
 use super::colors;
 use super::forms::{
-    Choice, ColorRow, FormData, color_rows, color_rows_from_form, join_list, local_back,
-    read_colors, split_list,
+    ColorRow, FormData, color_rows, color_rows_from_form, join_list, local_back, read_colors,
+    split_list,
 };
 use super::photos::{self, FormWithPhotos, IdeaGroup, PhotoSection};
 use super::{AppError, AppState, load_usage, render};
 use crate::db::{DbError, NewFabric};
 use crate::models::{Accessory, Color, Fabric, FabricId, PhotoOwner};
+use crate::suggest;
 
 // ---------------------------------------------------------------------------
 // /fabrics
@@ -183,7 +184,13 @@ struct FabricFormPage {
     colors: Vec<ColorRow>,
     keywords: String,
     in_stock: bool,
-    pair_choices: Vec<Choice>,
+    /// "Looks good with": chosen, likely matches, and the rest (see
+    /// [`pair_tiles`]). Filled in by `form_response`, which loads photos.
+    pairs: PairTiles,
+    /// The fabric whose likely matches to show (`None` for a new fabric).
+    pairing_for: Option<FabricId>,
+    /// Ticked "looks good with" fabrics, as saved or as submitted.
+    pair_ticked: Vec<FabricId>,
     /// What's in the way of deleting it, shown instead of the delete button.
     blocked: Blockers,
     photos: PhotoSection,
@@ -197,15 +204,10 @@ struct FabricFormPage {
 impl FabricFormPage {
     /// The form for `editing` (or a new fabric), with every other fabric
     /// offered as a pairing.
-    fn new(editing: Option<&Fabric>, all: &[Fabric]) -> Self {
-        let pair_choices = all
-            .iter()
-            .filter(|f| Some(f.id) != editing.map(|e| e.id))
-            .map(|f| {
-                let ticked = editing.is_some_and(|e| e.pairings.contains(&f.id));
-                Choice::new(f.id.0, f.name.clone(), ticked)
-            })
-            .collect();
+    fn new(editing: Option<&Fabric>) -> Self {
+        let pairs = PairTiles::default();
+        let pairing_for = editing.map(|f| f.id);
+        let pair_ticked = editing.map(|f| f.pairings.clone()).unwrap_or_default();
         match editing {
             Some(f) => Self {
                 heading: format!("Edit {}", f.name),
@@ -216,7 +218,9 @@ impl FabricFormPage {
                 colors: color_rows(&f.colors),
                 keywords: join_list(&f.keywords),
                 in_stock: f.in_stock,
-                pair_choices,
+                pairs,
+                pairing_for,
+                pair_ticked,
                 blocked: Blockers::default(),
                 photos: PhotoSection::unsaved(),
                 color_ideas: Vec::new(),
@@ -232,7 +236,9 @@ impl FabricFormPage {
                 colors: color_rows(&[]),
                 keywords: String::new(),
                 in_stock: true,
-                pair_choices,
+                pairs,
+                pairing_for,
+                pair_ticked,
                 blocked: Blockers::default(),
                 photos: PhotoSection::unsaved(),
                 color_ideas: Vec::new(),
@@ -250,13 +256,95 @@ impl FabricFormPage {
         self.colors = color_rows_from_form(form);
         self.keywords = form.text("keywords");
         self.in_stock = form.checked("in_stock");
-        let ticked: Vec<&str> = form.all("pairs").collect();
-        for choice in &mut self.pair_choices {
-            choice.selected = ticked.contains(&choice.value.as_str());
-        }
+        self.pair_ticked = form
+            .all("pairs")
+            .filter_map(|v| v.parse().ok().map(FabricId))
+            .collect();
         self.errors = errors;
         self
     }
+}
+
+/// One fabric in "Looks good with": a checkbox with its photo (or color
+/// dots) and why it's there.
+#[derive(Debug, Clone, PartialEq)]
+struct PairTile {
+    value: String,
+    name: String,
+    thumb: Option<String>,
+    colors: Vec<Color>,
+    /// "tags: batik · colors: red" for a likely match, else empty.
+    note: String,
+    ticked: bool,
+    /// Lowercase name and tags, for the page's search box.
+    search: String,
+}
+
+/// "Looks good with", split so a fabric shows exactly once: what's chosen,
+/// up to [`PAIRING_IDEAS`] likely matches, then everything else (folded, with
+/// a search box). All of them are the same `pairs` checkboxes.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct PairTiles {
+    chosen: Vec<PairTile>,
+    ideas: Vec<PairTile>,
+    rest: Vec<PairTile>,
+}
+
+impl PairTiles {
+    fn is_empty(&self) -> bool {
+        self.chosen.is_empty() && self.ideas.is_empty() && self.rest.is_empty()
+    }
+}
+
+/// How many likely matches to show (the real partner was in the top 8 for
+/// 85% of real pairings; see `suggest::pairing_ideas`).
+const PAIRING_IDEAS: usize = 8;
+
+/// The tiles for the fabric `of` (`None` while it's new: no likely matches
+/// yet). `this` is the fabric being edited, never offered as its own pair.
+fn pair_tiles(
+    of: Option<&Fabric>,
+    this: Option<FabricId>,
+    fabrics: &[Fabric],
+    ticked: &[FabricId],
+    thumbnails: &HashMap<PhotoOwner, String>,
+) -> PairTiles {
+    let ideas = of.map_or_else(Vec::new, |f| {
+        suggest::pairing_ideas(f, fabrics, ticked, PAIRING_IDEAS)
+    });
+    let tile = |f: &Fabric, note: String| PairTile {
+        value: f.id.0.to_string(),
+        name: f.name.clone(),
+        thumb: thumbnails.get(&PhotoOwner::Fabric(f.id)).cloned(),
+        colors: f.colors.clone(),
+        note,
+        ticked: ticked.contains(&f.id),
+        search: std::iter::once(f.name.as_str())
+            .chain(f.keywords.iter().map(String::as_str))
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase(),
+    };
+    let others = || fabrics.iter().filter(|f| Some(f.id) != this);
+    let mut tiles = PairTiles {
+        chosen: others()
+            .filter(|f| ticked.contains(&f.id))
+            .map(|f| tile(f, String::new()))
+            .collect(),
+        ideas: ideas
+            .iter()
+            .filter_map(|idea| {
+                let f = fabrics.iter().find(|f| f.id == idea.fabric)?;
+                Some(tile(f, idea.reasons.join(" · ")))
+            })
+            .collect(),
+        rest: Vec::new(),
+    };
+    tiles.rest = others()
+        .filter(|f| !ticked.contains(&f.id) && !ideas.iter().any(|i| i.fabric == f.id))
+        .map(|f| tile(f, String::new()))
+        .collect();
+    tiles
 }
 
 /// What a valid form submission contains.
@@ -299,8 +387,7 @@ fn read_form(form: &FormData) -> Result<FabricInput, Vec<String>> {
 
 /// The edit form for `fabric`, including what would block deleting it.
 async fn edit_page(state: &AppState, fabric: &Fabric) -> Result<FabricFormPage, AppError> {
-    let fabrics = state.db.list_fabrics().await?;
-    let mut page = FabricFormPage::new(Some(fabric), &fabrics);
+    let mut page = FabricFormPage::new(Some(fabric));
     page.blocked = blockers::for_fabric(fabric.id, &load_usage(state).await?);
     let photos = state.db.list_photos(PhotoOwner::Fabric(fabric.id)).await?;
     page.photos = PhotoSection::gallery(PhotoOwner::Fabric(fabric.id), &fabric.name, &photos);
@@ -317,12 +404,22 @@ async fn form_response(
     mut page: FabricFormPage,
 ) -> Result<Response, AppError> {
     page.palette = colors::palette_options(&state.db.list_palette().await?);
+    let fabrics = state.db.list_fabrics().await?;
+    let of = page
+        .pairing_for
+        .and_then(|id| fabrics.iter().find(|f| f.id == id));
+    page.pairs = pair_tiles(
+        of,
+        page.pairing_for,
+        &fabrics,
+        &page.pair_ticked,
+        &photos::thumbnails(state).await?,
+    );
     Ok((status, render(page)?).into_response())
 }
 
 pub async fn new_form(State(state): State<AppState>) -> Result<Response, AppError> {
-    let fabrics = state.db.list_fabrics().await?;
-    form_response(&state, StatusCode::OK, FabricFormPage::new(None, &fabrics)).await
+    form_response(&state, StatusCode::OK, FabricFormPage::new(None)).await
 }
 
 pub async fn create(
@@ -338,8 +435,7 @@ pub async fn create(
     let (input, files) = match checked {
         Ok(ok) => ok,
         Err(errors) => {
-            let fabrics = state.db.list_fabrics().await?;
-            let page = FabricFormPage::new(None, &fabrics).refill(&form, errors);
+            let page = FabricFormPage::new(None).refill(&form, errors);
             // 422: the request arrived fine, but its content needs fixing.
             return form_response(&state, StatusCode::UNPROCESSABLE_ENTITY, page).await;
         }
@@ -412,5 +508,69 @@ pub async fn delete(
             form_response(&state, StatusCode::CONFLICT, page).await
         }
         Err(e) => Err(e.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fabric(id: i64, name: &str, tags: &[&str]) -> Fabric {
+        Fabric {
+            id: FabricId(id),
+            name: name.into(),
+            description: String::new(),
+            colors: vec![],
+            keywords: tags.iter().map(|t| t.to_string()).collect(),
+            pairings: vec![],
+            in_stock: true,
+        }
+    }
+
+    fn names(tiles: &[PairTile]) -> Vec<&str> {
+        tiles.iter().map(|t| t.name.as_str()).collect()
+    }
+
+    #[test]
+    fn each_fabric_shows_once_chosen_then_ideas_then_the_rest() {
+        let field = fabric(1, "Pokemon Field", &["pokemon"]);
+        let stash = vec![
+            field.clone(),
+            fabric(2, "Pokemon Grid", &["pokemon"]),
+            fabric(3, "Pokemon Pink", &["pokemon"]),
+            fabric(4, "Batik Leaves", &["batik"]),
+        ];
+        let thumbs = HashMap::from([(
+            PhotoOwner::Fabric(FabricId(2)),
+            "/photos/7/thumb".to_string(),
+        )]);
+        let tiles = pair_tiles(
+            Some(&field),
+            Some(field.id),
+            &stash,
+            &[FabricId(3)],
+            &thumbs,
+        );
+        assert_eq!(names(&tiles.chosen), ["Pokemon Pink"]);
+        assert!(tiles.chosen[0].ticked);
+        // Grid shares a tag and a name word; Pink would too, but it's chosen.
+        assert_eq!(names(&tiles.ideas), ["Pokemon Grid"]);
+        assert_eq!(tiles.ideas[0].note, "tags: pokemon · name: pokemon");
+        assert_eq!(tiles.ideas[0].thumb.as_deref(), Some("/photos/7/thumb"));
+        // Never itself; nothing twice.
+        assert_eq!(names(&tiles.rest), ["Batik Leaves"]);
+        assert_eq!(tiles.rest[0].search, "batik leaves batik");
+    }
+
+    #[test]
+    fn a_new_fabric_has_no_likely_matches_yet() {
+        let stash = vec![
+            fabric(1, "Red Stars", &["stars"]),
+            fabric(2, "Blue Stars", &["stars"]),
+        ];
+        let tiles = pair_tiles(None, None, &stash, &[FabricId(2)], &HashMap::new());
+        assert_eq!(names(&tiles.chosen), ["Blue Stars"]);
+        assert!(tiles.ideas.is_empty());
+        assert_eq!(names(&tiles.rest), ["Red Stars"]);
     }
 }

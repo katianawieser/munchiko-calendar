@@ -538,6 +538,98 @@ pub fn partner_ideas(
     ideas
 }
 
+// ---------------------------------------------------------------------------
+// Fabric pairings (what a fabric "looks good with")
+// ---------------------------------------------------------------------------
+
+/// Points for each thing two fabrics share. Measured on the real stash's 37
+/// pairings (2026-12): 89% share a color or a tag (33% of any two fabrics
+/// do), and many share name words ("Pokemon Grid" / "Pokemon Field"). With
+/// these weights the real partner ranked first 33 times out of 74, and in
+/// the top 8 for 63 (85%).
+pub const PAIRING_COLOR_POINTS: u32 = 1;
+pub const PAIRING_TAG_POINTS: u32 = 2;
+pub const PAIRING_NAME_POINTS: u32 = 2;
+/// The least a likely match needs: a tag, a name word, or two colors. One
+/// shared color alone is weak (a quarter of any two fabrics share one); on
+/// the real stash this minimum hid 1 real partner of 74 and most of the noise.
+pub const PAIRING_MIN_SCORE: u32 = 2;
+
+/// A fabric that's likely to look good with another one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PairingIdea {
+    pub fabric: FabricId,
+    pub score: u32,
+    /// "tags: batik, leaf", "colors: red, cream", "name: pokemon".
+    pub reasons: Vec<String>,
+}
+
+/// Fabrics that share colors, tags or name words with `of`, best first (ties
+/// by name), at most `limit`. Fabrics in `leave_out` (already paired, or the
+/// fabric itself) aren't suggested.
+pub fn pairing_ideas(
+    of: &Fabric,
+    fabrics: &[Fabric],
+    leave_out: &[FabricId],
+    limit: usize,
+) -> Vec<PairingIdea> {
+    let colors = |f: &Fabric| -> BTreeSet<String> {
+        f.colors
+            .iter()
+            .map(|c| c.name.trim().to_lowercase())
+            .collect()
+    };
+    let tags = |f: &Fabric| -> BTreeSet<String> {
+        f.keywords
+            .iter()
+            .map(|t| singular(&t.trim().to_lowercase()))
+            .filter(|t| !t.is_empty())
+            .collect()
+    };
+    let (my_colors, my_tags, my_words) = (colors(of), tags(of), name_words(&of.name));
+
+    let mut ideas: Vec<(PairingIdea, &str)> = fabrics
+        .iter()
+        .filter(|f| f.id != of.id && !leave_out.contains(&f.id))
+        .filter_map(|f| {
+            let shared = |mine: &BTreeSet<String>, theirs: BTreeSet<String>| -> Vec<String> {
+                mine.intersection(&theirs).cloned().collect()
+            };
+            let (c, t, n) = (
+                shared(&my_colors, colors(f)),
+                shared(&my_tags, tags(f)),
+                shared(&my_words, name_words(&f.name)),
+            );
+            let score = c.len() as u32 * PAIRING_COLOR_POINTS
+                + t.len() as u32 * PAIRING_TAG_POINTS
+                + n.len() as u32 * PAIRING_NAME_POINTS;
+            if score < PAIRING_MIN_SCORE {
+                return None;
+            }
+            let mut reasons = Vec::new();
+            for (label, list) in [("tags", &t), ("name", &n), ("colors", &c)] {
+                if !list.is_empty() {
+                    reasons.push(format!("{label}: {}", list.join(", ")));
+                }
+            }
+            Some((
+                PairingIdea {
+                    fabric: f.id,
+                    score,
+                    reasons,
+                },
+                f.name.as_str(),
+            ))
+        })
+        .collect();
+    ideas.sort_by(|(a, an), (b, bn)| b.score.cmp(&a.score).then_with(|| an.cmp(bn)));
+    ideas
+        .into_iter()
+        .take(limit)
+        .map(|(idea, _)| idea)
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -986,5 +1078,52 @@ mod tests {
         // for the fabric adds 3.
         assert_eq!(days_for_new_bow(&lead, true), 7);
         assert_eq!(days_for_new_bow(&lead, false), 10);
+    }
+
+    fn stash_fabric(id: i64, name: &str, colors: &[&str], tags: &[&str]) -> Fabric {
+        Fabric {
+            id: FabricId(id),
+            name: name.into(),
+            description: String::new(),
+            colors: colors.iter().map(|&c| c.into()).collect(),
+            keywords: tags.iter().map(|t| t.to_string()).collect(),
+            pairings: vec![],
+            in_stock: true,
+        }
+    }
+
+    #[test]
+    fn pairing_ideas_share_tags_names_and_colors() {
+        let grid = stash_fabric(1, "Pokemon Grid", &["red", "cream"], &["pokemon"]);
+        let stash = vec![
+            grid.clone(),
+            stash_fabric(2, "Pokemon Field", &["green"], &["pokemon", "games"]),
+            stash_fabric(3, "Red Stars", &["red"], &["stars"]),
+            stash_fabric(4, "Batik Leaves", &["olive"], &["batik", "leaves"]),
+            stash_fabric(5, "Cream Lace", &["Cream", "red"], &[]),
+        ];
+        let ideas = pairing_ideas(&grid, &stash, &[], 8);
+        let ranked: Vec<(i64, u32)> = ideas.iter().map(|i| (i.fabric.0, i.score)).collect();
+        // Field: tag (2) + name word (2); Cream Lace: two colors (2, names
+        // compared ignoring capitals). Red Stars shares one color (1, below
+        // the minimum) and Batik Leaves nothing, so neither is suggested.
+        assert_eq!(ranked, [(2, 4), (5, 2)]);
+        assert_eq!(ideas[0].reasons, ["tags: pokemon", "name: pokemon"]);
+        assert_eq!(ideas[1].reasons, ["colors: cream, red"]);
+
+        // Already paired fabrics are left out, and the list is capped.
+        let ideas = pairing_ideas(&grid, &stash, &[FabricId(2)], 1);
+        assert_eq!(ideas.len(), 1);
+        assert_eq!(ideas[0].fabric, FabricId(5));
+    }
+
+    #[test]
+    fn pairing_ideas_match_plural_tags() {
+        let a = stash_fabric(1, "Fall Leaves", &[], &["leaves"]);
+        let b = stash_fabric(2, "Maple", &[], &["leaf"]);
+        assert_eq!(
+            pairing_ideas(&a, &[a.clone(), b], &[], 8)[0].reasons,
+            ["tags: leaf"]
+        );
     }
 }

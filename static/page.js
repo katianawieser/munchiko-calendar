@@ -37,3 +37,32 @@
     sync();
   });
 })();
+
+// Fabric form, "Looks good with": a search box over the likely matches and
+// the folded list of all other fabrics (chosen ones always stay in view).
+// Which fabrics are likely matches is decided in Rust; this only shows and
+// hides tiles by what's typed (name or tag; every word must match), and
+// opens the fold while searching. Without JS the box stays hidden.
+document.querySelectorAll(".pairings").forEach((box) => {
+  const search = box.querySelector(".pair-search");
+  const fold = box.querySelector(".pair-all");
+  const none = box.querySelector(".pair-none");
+  const tiles = [...box.querySelectorAll(".pair-heading + .pair-tiles .pair-tile, .pair-all .pair-tile")];
+  const foldWasOpen = fold.open;
+  search.hidden = false;
+  search.addEventListener("input", () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const tile of tiles) {
+      const hit = words.every((w) => tile.dataset.search.includes(w));
+      tile.hidden = !hit;
+      if (hit) shown++;
+    }
+    fold.open = words.length > 0 || foldWasOpen;
+    none.hidden = shown > 0;
+  });
+  // Enter in the search box shouldn't submit the whole form.
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") e.preventDefault();
+  });
+});

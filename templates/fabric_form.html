@@ -27,15 +27,25 @@
     In the stash (untick if it still needs buying)
   </label>
 
-  {% if !pair_choices.is_empty() %}
-  <fieldset>
-    <legend>Looks good with</legend>
-    {% for choice in pair_choices %}
-    <label class="inline-check">
-      <input type="checkbox" name="pairs" value="{{ choice.value }}" {% if choice.selected %}checked{% endif %}>
-      {{ choice.label }}
-    </label>
-    {% endfor %}
+  {% if !pairs.is_empty() %}
+  {#- Chosen ones first, then likely matches (worked out in Rust from shared
+      tags, name words and colors), then the rest folded with a search box
+      (page.js filters it; without JS the fold just opens). -#}
+  <fieldset class="pairings">
+    <legend>Looks good with{% if !pairs.chosen.is_empty() %} <small class="muted">({{ pairs.chosen.len() }} chosen)</small>{% endif %}</legend>
+    <input type="search" class="pair-search" placeholder="Find a fabric by name or tag" aria-label="Find a fabric" hidden>
+    {% if !pairs.chosen.is_empty() %}
+    <div class="pair-tiles">{% for tile in pairs.chosen %}{% include "pair_tile.html" %}{% endfor %}</div>
+    {% endif %}
+    {% if !pairs.ideas.is_empty() %}
+    <p class="pair-heading">Likely matches <small class="muted">share tags, name words or colors with this fabric</small></p>
+    <div class="pair-tiles">{% for tile in pairs.ideas %}{% include "pair_tile.html" %}{% endfor %}</div>
+    {% endif %}
+    <details class="pair-all" {% if pairs.chosen.is_empty() && pairs.ideas.is_empty() %}open{% endif %}>
+      <summary>{% if pairs.chosen.is_empty() && pairs.ideas.is_empty() %}Your fabrics{% else %}All other fabrics{% endif %} ({{ pairs.rest.len() }})</summary>
+      <div class="pair-tiles">{% for tile in pairs.rest %}{% include "pair_tile.html" %}{% endfor %}</div>
+    </details>
+    <p class="pair-none muted" hidden>No other fabric matches that.</p>
   </fieldset>
   {% endif %}
 
