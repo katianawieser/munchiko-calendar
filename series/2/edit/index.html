@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Thanksgiving · Munchiko Calendar</title>
+  <link rel="stylesheet" href="/munchiko-calendar/static/pico.min.css">
+  <link rel="stylesheet" href="/munchiko-calendar/static/style.css">
+<link rel="stylesheet" href="/munchiko-calendar/static/snapshot.css">
+<script src="/munchiko-calendar/static/snapshot.js" defer></script>
+</head>
+<body><div class="snapshot-banner" role="note">Read-only snapshot of December 14, 2026. Forms are shown but can't save; the real app runs locally. <a href="https://github.com/katianawieser/munchiko-calendar">Source on GitHub</a></div>
+  <header class="container" id="top">
+    <nav>
+      <ul><li><a href="/munchiko-calendar/" class="brand">🐶🐱🎀 Munchiko Calendar</a></li></ul>
+      <ul>
+        <li><a href="/munchiko-calendar/">Calendar</a></li>
+        <li><a href="/munchiko-calendar/posts/">Posts</a></li>
+        <li><a href="/munchiko-calendar/events/">Events</a></li>
+        <li><a href="/munchiko-calendar/accessories/">Accessories</a></li>
+        <li><a href="/munchiko-calendar/outfits/">Outfits</a></li>
+        <li><a href="/munchiko-calendar/fabrics/">Fabrics</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    
+<h2>Edit Thanksgiving</h2>
+
+<p class="muted">A series is several posts from one setup and one photo shoot, like Momo's Earth Day, Mochi's Earth Day, then both together. Add its posts from the series page.</p>
+
+<form method="post" action="/munchiko-calendar/series/2/">
+  <label>Name
+    <input name="title" value="Thanksgiving" placeholder="Earth Day" required autofocus>
+  </label>
+  <fieldset>
+    <legend>Photos</legend>
+    <label class="inline-check"><input type="radio" name="photos" value="shoot" checked> One shared photo shoot</label>
+    <label class="inline-check"><input type="radio" name="photos" value="existing" > Photos from before (throwbacks): no backdrop or shoot</label>
+  </fieldset>
+  <label>Shared backdrop
+    <input name="backdrop" value="turkey, pumpkins, fall leaves on the ground, big plate of stuffed food" placeholder="moss, ferns and a little globe">
+    <small>Built once, used for every post in the series.</small>
+  </label>
+  <label>Notes
+    <textarea name="notes" rows="2">Thanksgiving celebration posts</textarea>
+  </label>
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="/munchiko-calendar/series/2/" role="button" class="secondary outline">Cancel</a>
+  </div>
+</form>
+
+  </main>
+  <a href="#top" class="back-to-top hidden" aria-label="Back to top">↑ Top</a>
+  <script src="/munchiko-calendar/static/page.js" defer></script>
+</body>
+</html>

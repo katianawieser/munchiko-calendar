@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Batik Wheat · Munchiko Calendar</title>
+  <link rel="stylesheet" href="/munchiko-calendar/static/pico.min.css">
+  <link rel="stylesheet" href="/munchiko-calendar/static/style.css">
+<link rel="stylesheet" href="/munchiko-calendar/static/snapshot.css">
+<script src="/munchiko-calendar/static/snapshot.js" defer></script>
+</head>
+<body><div class="snapshot-banner" role="note">Read-only snapshot of December 14, 2026. Forms are shown but can't save; the real app runs locally. <a href="https://github.com/katianawieser/munchiko-calendar">Source on GitHub</a></div>
+  <header class="container" id="top">
+    <nav>
+      <ul><li><a href="/munchiko-calendar/" class="brand">🐶🐱🎀 Munchiko Calendar</a></li></ul>
+      <ul>
+        <li><a href="/munchiko-calendar/">Calendar</a></li>
+        <li><a href="/munchiko-calendar/posts/">Posts</a></li>
+        <li><a href="/munchiko-calendar/events/">Events</a></li>
+        <li><a href="/munchiko-calendar/accessories/">Accessories</a></li>
+        <li><a href="/munchiko-calendar/outfits/">Outfits</a></li>
+        <li><a href="/munchiko-calendar/fabrics/">Fabrics</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    
+<h2>Edit Batik Wheat</h2>
+
+
+<section class="photos">
+  
+  <div class="photo-grid">
+    
+    <figure>
+      <a href="/munchiko-calendar/photos/18.jpg" target="_blank"><img src="/munchiko-calendar/photos/18.jpg" alt="Photo of Batik Wheat" loading="lazy"></a>
+      <form method="post" action="/munchiko-calendar/photos/18/delete/" onsubmit="return confirm('Delete this photo?')">
+        <button type="submit" class="outline secondary small">Delete</button>
+      </form>
+    </figure>
+    
+  </div>
+  
+  
+</section>
+
+
+<form method="post" action="/munchiko-calendar/fabrics/9/" enctype="multipart/form-data">
+  <label>Add photos
+  <input type="file" name="photo" class="photo-input" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif,image/avif,.avif,image/bmp,image/tiff" multiple>
+  <small>Saved when you click Save. JPEG, PNG, WebP, GIF, HEIC, AVIF, BMP or TIFF, up to 15 MB each.</small>
+</label>
+<div class="photo-grid photo-preview" hidden></div>
+<script src="/munchiko-calendar/static/photos.js" defer></script>
+  <label>Name
+    <input name="name" value="Batik Wheat" required autofocus>
+  </label>
+  <label>Description
+    <textarea name="description" rows="2">Yellow Batik fabric with faint wheat pattern</textarea>
+  </label>
+  <label>Tags
+    <input name="keywords" value="fall, autumn, wheat" placeholder="batik, halloween, pumpkin">
+    <small>Separate with commas. Used to filter the list and to suggest this fabric for holidays; accessories made from it get these tags too.</small>
+  </label>
+  <fieldset>
+    <legend>Colors</legend>
+    <p><small class="muted">Suggestions for holidays match on color names. For a new color, the shade picker's eyedropper can sample from anywhere on screen, such as a photo of the fabric.</small></p>
+    <div class="color-list">
+  <p class="palette-note"><small class="muted">Colors come from your <a href="/munchiko-calendar/palette/">palette</a>: type a name and pick it from the list. A name that isn't in the palette yet is added to it when you save, with the shade you pick for it here. To change a palette color's shade, use the Palette page: it changes everywhere.</small></p>
+  <datalist id="palette-names"><option value="burgundy" data-hex="#800020"><option value="watermelon" data-hex="#fa496a"><option value="cardinal" data-hex="#cd2a3d"><option value="dusty pink" data-hex="#db858e"><option value="red" data-hex="#fe2831"><option value="salmon" data-hex="#f17a64"><option value="clay" data-hex="#a7523d"><option value="peach" data-hex="#eeb295"><option value="chocolate" data-hex="#6b3a22"><option value="burnt orange" data-hex="#cf6732"><option value="warm brown" data-hex="#8b4513"><option value="orange" data-hex="#ed7d1d"><option value="copper" data-hex="#b87333"><option value="apricot" data-hex="#f9d6a7"><option value="mango" data-hex="#fdb202"><option value="taupe" data-hex="#a79975"><option value="gold" data-hex="#eabd30"><option value="flax" data-hex="#eedc82"><option value="yellow" data-hex="#ffd500"><option value="cream" data-hex="#f4f1d2"><option value="electric yellow" data-hex="#feee22"><option value="olive" data-hex="#819546"><option value="lime green" data-hex="#90cc5c"><option value="tea green" data-hex="#d7e7cd"><option value="hunter green" data-hex="#194605"><option value="artichoke green" data-hex="#4b6f44"><option value="celadon" data-hex="#ace1af"><option value="spring green" data-hex="#69ea82"><option value="viridian" data-hex="#70b59e"><option value="tiffany blue" data-hex="#12b7a3"><option value="teal" data-hex="#008080"><option value="turquoise" data-hex="#a8e7e8"><option value="aquamarine" data-hex="#23b7ca"><option value="eagle green" data-hex="#004953"><option value="light blue" data-hex="#b8d6eb"><option value="sapphire" data-hex="#3074b3"><option value="navy" data-hex="#1e3755"><option value="hyacinth" data-hex="#a3beff"><option value="blue" data-hex="#2554d5"><option value="midnight blue" data-hex="#191970"><option value="lilac" data-hex="#bdaaff"><option value="indigo" data-hex="#4a239f"><option value="plum" data-hex="#763176"><option value="fuschia" data-hex="#e345d0"><option value="mauve" data-hex="#d3a4bf"><option value="baby pink" data-hex="#ffcee6"><option value="magenta" data-hex="#de578b"><option value="white" data-hex="#fffefb"><option value="ice blue" data-hex="#dff1ee"><option value="light grey" data-hex="#dadad5"><option value="silver green" data-hex="#a5b7aa"><option value="silver" data-hex="#aaa7a4"><option value="grey" data-hex="#7f8687"><option value="purple grey" data-hex="#746c86"><option value="charcoal" data-hex="#4f4c50"><option value="black" data-hex="#201f20"></datalist>
+  <div class="color-rows">
+    
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#ffd500" aria-label="Exact shade" title="Pick the exact shade" hidden>
+      <input type="hidden" name="color_hex" value="#ffd500">
+      <input name="color_name" value="yellow" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name" hidden>No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color" hidden>✕</button>
+    </div>
+    
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#eabd30" aria-label="Exact shade" title="Pick the exact shade" hidden>
+      <input type="hidden" name="color_hex" value="#eabd30">
+      <input name="color_name" value="gold" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name" hidden>No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color" hidden>✕</button>
+    </div>
+    
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#f17a64" aria-label="Exact shade" title="Pick the exact shade" hidden>
+      <input type="hidden" name="color_hex" value="#f17a64">
+      <input name="color_name" value="salmon" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name" hidden>No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color" hidden>✕</button>
+    </div>
+    
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#ffffff" aria-label="Exact shade" title="Pick the exact shade" hidden>
+      <input type="hidden" name="color_hex" value="">
+      <input name="color_name" value="" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name" hidden>No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color" hidden>✕</button>
+    </div>
+    
+  </div>
+  <template>
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#ffffff" aria-label="Exact shade" title="Pick the exact shade">
+      <input type="hidden" name="color_hex" value="">
+      <input name="color_name" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name">No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color">✕</button>
+    </div>
+  </template>
+  
+  <p class="color-ideas" hidden>
+    <small class="muted">From your photos: click one to add it ("yours" = a shade you already use). To give a color that has no shade yet this one, click into its name first.</small>
+<span class="idea-group"><button type="button" class="chip color-idea" data-name="sand" data-hex="#dec57e" title="A new shade: sand (#dec57e)"><span class="swatch" style="background: #dec57e"></span>sand</button></span>
+<span class="idea-group"><button type="button" class="chip color-idea" data-name="maize" data-hex="#dec04e" title="A new shade: maize (#dec04e)"><span class="swatch" style="background: #dec04e"></span>maize</button></span>
+<span class="idea-group idea-choice"><button type="button" class="chip color-idea yours" data-name="apricot" data-hex="#f9d6a7" title="Your apricot (#f9d6a7), already used in your stash"><span class="swatch" style="background: #f9d6a7"></span>apricot <small class="muted">yours</small></button><small class="muted idea-or">or new:</small><button type="button" class="chip color-idea" data-name="light peach" data-hex="#e4cca9" title="A new shade: light peach (#e4cca9)"><span class="swatch" style="background: #e4cca9"></span>light peach</button></span>
+<span class="idea-group"><button type="button" class="chip color-idea" data-name="camel" data-hex="#ca964e" title="A new shade: camel (#ca964e)"><span class="swatch" style="background: #ca964e"></span>camel</button></span>
+
+  </p>
+  
+  <p class="color-ideas chosen-photo-ideas" hidden aria-live="polite"></p>
+  
+  <details class="your-shades" hidden>
+    <summary>🎨 Pick from your palette (56)</summary>
+    <small class="muted">Click a color to add it here. To add, rename or reshade palette colors, use the <a href="/munchiko-calendar/palette/">Palette</a> page.</small><br>
+    
+    <button type="button" class="chip color-idea" data-name="burgundy" data-hex="#800020" title="Add burgundy"><span class="swatch" style="background: #800020"></span>burgundy</button>
+    
+    <button type="button" class="chip color-idea" data-name="watermelon" data-hex="#fa496a" title="Add watermelon"><span class="swatch" style="background: #fa496a"></span>watermelon</button>
+    
+    <button type="button" class="chip color-idea" data-name="cardinal" data-hex="#cd2a3d" title="Add cardinal"><span class="swatch" style="background: #cd2a3d"></span>cardinal</button>
+    
+    <button type="button" class="chip color-idea" data-name="dusty pink" data-hex="#db858e" title="Add dusty pink"><span class="swatch" style="background: #db858e"></span>dusty pink</button>
+    
+    <button type="button" class="chip color-idea" data-name="red" data-hex="#fe2831" title="Add red"><span class="swatch" style="background: #fe2831"></span>red</button>
+    
+    <button type="button" class="chip color-idea" data-name="salmon" data-hex="#f17a64" title="Add salmon"><span class="swatch" style="background: #f17a64"></span>salmon</button>
+    
+    <button type="button" class="chip color-idea" data-name="clay" data-hex="#a7523d" title="Add clay"><span class="swatch" style="background: #a7523d"></span>clay</button>
+    
+    <button type="button" class="chip color-idea" data-name="peach" data-hex="#eeb295" title="Add peach"><span class="swatch" style="background: #eeb295"></span>peach</button>
+    
+    <button type="button" class="chip color-idea" data-name="chocolate" data-hex="#6b3a22" title="Add chocolate"><span class="swatch" style="background: #6b3a22"></span>chocolate</button>
+    
+    <button type="button" class="chip color-idea" data-name="burnt orange" data-hex="#cf6732" title="Add burnt orange"><span class="swatch" style="background: #cf6732"></span>burnt orange</button>
+    
+    <button type="button" class="chip color-idea" data-name="warm brown" data-hex="#8b4513" title="Add warm brown"><span class="swatch" style="background: #8b4513"></span>warm brown</button>
+    
+    <button type="button" class="chip color-idea" data-name="orange" data-hex="#ed7d1d" title="Add orange"><span class="swatch" style="background: #ed7d1d"></span>orange</button>
+    
+    <button type="button" class="chip color-idea" data-name="copper" data-hex="#b87333" title="Add copper"><span class="swatch" style="background: #b87333"></span>copper</button>
+    
+    <button type="button" class="chip color-idea" data-name="apricot" data-hex="#f9d6a7" title="Add apricot"><span class="swatch" style="background: #f9d6a7"></span>apricot</button>
+    
+    <button type="button" class="chip color-idea" data-name="mango" data-hex="#fdb202" title="Add mango"><span class="swatch" style="background: #fdb202"></span>mango</button>
+    
+    <button type="button" class="chip color-idea" data-name="taupe" data-hex="#a79975" title="Add taupe"><span class="swatch" style="background: #a79975"></span>taupe</button>
+    
+    <button type="button" class="chip color-idea" data-name="gold" data-hex="#eabd30" title="Add gold"><span class="swatch" style="background: #eabd30"></span>gold</button>
+    
+    <button type="button" class="chip color-idea" data-name="flax" data-hex="#eedc82" title="Add flax"><span class="swatch" style="background: #eedc82"></span>flax</button>
+    
+    <button type="button" class="chip color-idea" data-name="yellow" data-hex="#ffd500" title="Add yellow"><span class="swatch" style="background: #ffd500"></span>yellow</button>
+    
+    <button type="button" class="chip color-idea" data-name="cream" data-hex="#f4f1d2" title="Add cream"><span class="swatch" style="background: #f4f1d2"></span>cream</button>
+    
+    <button type="button" class="chip color-idea" data-name="electric yellow" data-hex="#feee22" title="Add electric yellow"><span class="swatch" style="background: #feee22"></span>electric yellow</button>
+    
+    <button type="button" class="chip color-idea" data-name="olive" data-hex="#819546" title="Add olive"><span class="swatch" style="background: #819546"></span>olive</button>
+    
+    <button type="button" class="chip color-idea" data-name="lime green" data-hex="#90cc5c" title="Add lime green"><span class="swatch" style="background: #90cc5c"></span>lime green</button>
+    
+    <button type="button" class="chip color-idea" data-name="tea green" data-hex="#d7e7cd" title="Add tea green"><span class="swatch" style="background: #d7e7cd"></span>tea green</button>
+    
+    <button type="button" class="chip color-idea" data-name="hunter green" data-hex="#194605" title="Add hunter green"><span class="swatch" style="background: #194605"></span>hunter green</button>
+    
+    <button type="button" class="chip color-idea" data-name="artichoke green" data-hex="#4b6f44" title="Add artichoke green"><span class="swatch" style="background: #4b6f44"></span>artichoke green</button>
+    
+    <button type="button" class="chip color-idea" data-name="celadon" data-hex="#ace1af" title="Add celadon"><span class="swatch" style="background: #ace1af"></span>celadon</button>
+    
+    <button type="button" class="chip color-idea" data-name="spring green" data-hex="#69ea82" title="Add spring green"><span class="swatch" style="background: #69ea82"></span>spring green</button>
+    
+    <button type="button" class="chip color-idea" data-name="viridian" data-hex="#70b59e" title="Add viridian"><span class="swatch" style="background: #70b59e"></span>viridian</button>
+    
+    <button type="button" class="chip color-idea" data-name="tiffany blue" data-hex="#12b7a3" title="Add tiffany blue"><span class="swatch" style="background: #12b7a3"></span>tiffany blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="teal" data-hex="#008080" title="Add teal"><span class="swatch" style="background: #008080"></span>teal</button>
+    
+    <button type="button" class="chip color-idea" data-name="turquoise" data-hex="#a8e7e8" title="Add turquoise"><span class="swatch" style="background: #a8e7e8"></span>turquoise</button>
+    
+    <button type="button" class="chip color-idea" data-name="aquamarine" data-hex="#23b7ca" title="Add aquamarine"><span class="swatch" style="background: #23b7ca"></span>aquamarine</button>
+    
+    <button type="button" class="chip color-idea" data-name="eagle green" data-hex="#004953" title="Add eagle green"><span class="swatch" style="background: #004953"></span>eagle green</button>
+    
+    <button type="button" class="chip color-idea" data-name="light blue" data-hex="#b8d6eb" title="Add light blue"><span class="swatch" style="background: #b8d6eb"></span>light blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="sapphire" data-hex="#3074b3" title="Add sapphire"><span class="swatch" style="background: #3074b3"></span>sapphire</button>
+    
+    <button type="button" class="chip color-idea" data-name="navy" data-hex="#1e3755" title="Add navy"><span class="swatch" style="background: #1e3755"></span>navy</button>
+    
+    <button type="button" class="chip color-idea" data-name="hyacinth" data-hex="#a3beff" title="Add hyacinth"><span class="swatch" style="background: #a3beff"></span>hyacinth</button>
+    
+    <button type="button" class="chip color-idea" data-name="blue" data-hex="#2554d5" title="Add blue"><span class="swatch" style="background: #2554d5"></span>blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="midnight blue" data-hex="#191970" title="Add midnight blue"><span class="swatch" style="background: #191970"></span>midnight blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="lilac" data-hex="#bdaaff" title="Add lilac"><span class="swatch" style="background: #bdaaff"></span>lilac</button>
+    
+    <button type="button" class="chip color-idea" data-name="indigo" data-hex="#4a239f" title="Add indigo"><span class="swatch" style="background: #4a239f"></span>indigo</button>
+    
+    <button type="button" class="chip color-idea" data-name="plum" data-hex="#763176" title="Add plum"><span class="swatch" style="background: #763176"></span>plum</button>
+    
+    <button type="button" class="chip color-idea" data-name="fuschia" data-hex="#e345d0" title="Add fuschia"><span class="swatch" style="background: #e345d0"></span>fuschia</button>
+    
+    <button type="button" class="chip color-idea" data-name="mauve" data-hex="#d3a4bf" title="Add mauve"><span class="swatch" style="background: #d3a4bf"></span>mauve</button>
+    
+    <button type="button" class="chip color-idea" data-name="baby pink" data-hex="#ffcee6" title="Add baby pink"><span class="swatch" style="background: #ffcee6"></span>baby pink</button>
+    
+    <button type="button" class="chip color-idea" data-name="magenta" data-hex="#de578b" title="Add magenta"><span class="swatch" style="background: #de578b"></span>magenta</button>
+    
+    <button type="button" class="chip color-idea" data-name="white" data-hex="#fffefb" title="Add white"><span class="swatch" style="background: #fffefb"></span>white</button>
+    
+    <button type="button" class="chip color-idea" data-name="ice blue" data-hex="#dff1ee" title="Add ice blue"><span class="swatch" style="background: #dff1ee"></span>ice blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="light grey" data-hex="#dadad5" title="Add light grey"><span class="swatch" style="background: #dadad5"></span>light grey</button>
+    
+    <button type="button" class="chip color-idea" data-name="silver green" data-hex="#a5b7aa" title="Add silver green"><span class="swatch" style="background: #a5b7aa"></span>silver green</button>
+    
+    <button type="button" class="chip color-idea" data-name="silver" data-hex="#aaa7a4" title="Add silver"><span class="swatch" style="background: #aaa7a4"></span>silver</button>
+    
+    <button type="button" class="chip color-idea" data-name="grey" data-hex="#7f8687" title="Add grey"><span class="swatch" style="background: #7f8687"></span>grey</button>
+    
+    <button type="button" class="chip color-idea" data-name="purple grey" data-hex="#746c86" title="Add purple grey"><span class="swatch" style="background: #746c86"></span>purple grey</button>
+    
+    <button type="button" class="chip color-idea" data-name="charcoal" data-hex="#4f4c50" title="Add charcoal"><span class="swatch" style="background: #4f4c50"></span>charcoal</button>
+    
+    <button type="button" class="chip color-idea" data-name="black" data-hex="#201f20" title="Add black"><span class="swatch" style="background: #201f20"></span>black</button>
+    
+  </details>
+  
+  <button type="button" class="outline small add-color" hidden>+ Add color</button>
+</div>
+<script src="/munchiko-calendar/static/colors.js" defer></script>
+  </fieldset>
+  <label>
+    <input type="checkbox" name="in_stock" role="switch" checked>
+    In the stash (untick if it still needs buying)
+  </label>
+
+  <fieldset class="pairings search-box">
+    <legend>Looks good with <small class="muted">(2 chosen)</small></legend>
+    <input type="search" class="item-search" placeholder="Find a fabric by name or tag" aria-label="Find a fabric" hidden>
+    
+    <div class="pair-tiles always-shown"><label class="pair-tile" data-search="batik pumpkin - yellow pumpkin fall batik">
+  <input type="checkbox" name="pairs" value="8" checked>
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/16.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Pumpkin - Yellow</span>
+</label><label class="pair-tile" data-search="batik sunflower - orange sunflower autumn fall">
+  <input type="checkbox" name="pairs" value="10" checked>
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/17.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Sunflower - Orange</span>
+</label></div>
+    
+    
+    <p class="pair-heading">Likely matches <small class="muted">share tags, name words or colors with this fabric</small></p>
+    <div class="pair-tiles"><label class="pair-tile" data-search="batik orange leaves fall autumn leaves batik">
+  <input type="checkbox" name="pairs" value="25" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/41.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Orange Leaves<small class="muted">tags: autumn, fall · name: batik · colors: salmon</small></span>
+</label><label class="pair-tile" data-search="batik pumpkin - burgandy pumpkin fall batik autumn">
+  <input type="checkbox" name="pairs" value="26" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/42.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Pumpkin - Burgandy<small class="muted">tags: autumn, fall · name: batik · colors: salmon</small></span>
+</label><label class="pair-tile" data-search="fall leaves fall autumn leaves">
+  <input type="checkbox" name="pairs" value="15" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/30.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Fall Leaves<small class="muted">tags: autumn, fall</small></span>
+</label><label class="pair-tile" data-search="fall ombre fall autumn ombre">
+  <input type="checkbox" name="pairs" value="27" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/48.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Fall Ombre<small class="muted">tags: autumn, fall</small></span>
+</label><label class="pair-tile" data-search="metallic fall leaves metallic fall autumn leaves">
+  <input type="checkbox" name="pairs" value="16" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/32.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Metallic Fall Leaves<small class="muted">tags: autumn, fall</small></span>
+</label><label class="pair-tile" data-search="batik blue chrysanthemum floral batik flowers">
+  <input type="checkbox" name="pairs" value="31" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/35.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Blue Chrysanthemum<small class="muted">name: batik</small></span>
+</label><label class="pair-tile" data-search="batik blue sand dollar batik geometric floral beach ocean">
+  <input type="checkbox" name="pairs" value="23" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/23.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Blue Sand Dollar<small class="muted">name: batik</small></span>
+</label><label class="pair-tile" data-search="batik green cow batik farm cow animals">
+  <input type="checkbox" name="pairs" value="28" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/36.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Green Cow<small class="muted">name: batik</small></span>
+</label></div>
+    
+    <details class="pair-all" >
+      <summary>All other fabrics (66)</summary>
+      <div class="pair-tiles"><label class="pair-tile" data-search="101 dalmatians">
+  <input type="checkbox" name="pairs" value="62" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">101 Dalmatians</span>
+</label><label class="pair-tile" data-search="aristocats marie large print on pink disney cat aristocats marie girly">
+  <input type="checkbox" name="pairs" value="64" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/105.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Aristocats Marie Large Print on Pink</span>
+</label><label class="pair-tile" data-search="baby yoda good side star wars disney baby yoda space">
+  <input type="checkbox" name="pairs" value="48" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/73.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Baby Yoda Good Side</span>
+</label><label class="pair-tile" data-search="baby yoda navy pattern star wars disney baby yoda space">
+  <input type="checkbox" name="pairs" value="47" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/72.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Baby Yoda Navy Pattern</span>
+</label><label class="pair-tile" data-search="batik leaves green batik leaves">
+  <input type="checkbox" name="pairs" value="29" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/38.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Leaves Green</span>
+</label><label class="pair-tile" data-search="batik montesara leaves batik leaves tropical floral summer">
+  <input type="checkbox" name="pairs" value="30" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/39.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Montesara Leaves</span>
+</label><label class="pair-tile" data-search="batik olive vines batik vines floral leaf">
+  <input type="checkbox" name="pairs" value="32" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/40.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Olive Vines</span>
+</label><label class="pair-tile" data-search="batik plum ombre batik layered ombre">
+  <input type="checkbox" name="pairs" value="19" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/25.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Plum Ombre</span>
+</label><label class="pair-tile" data-search="batik purple flowers floral batik flowers ombre">
+  <input type="checkbox" name="pairs" value="17" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/24.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Purple Flowers</span>
+</label><label class="pair-tile" data-search="batik purple leaves floral batik leaves">
+  <input type="checkbox" name="pairs" value="24" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/43.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Purple Leaves</span>
+</label><label class="pair-tile" data-search="batik teal flowers floral batik flowers ombre">
+  <input type="checkbox" name="pairs" value="18" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/26.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Teal Flowers</span>
+</label><label class="pair-tile" data-search="batik turtles batik turtle ocean beach">
+  <input type="checkbox" name="pairs" value="22" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/27.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Batik Turtles</span>
+</label><label class="pair-tile" data-search="black hawks logo grid sports hockey chicago black hawks chicago black hawks">
+  <input type="checkbox" name="pairs" value="77" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/122.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Black Hawks Logo Grid</span>
+</label><label class="pair-tile" data-search="black hawks text spread sports hockey chicago black hawks chicago black hawks">
+  <input type="checkbox" name="pairs" value="76" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/121.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Black Hawks Text Spread</span>
+</label><label class="pair-tile" data-search="black school supplies back to school school textbook nerdy">
+  <input type="checkbox" name="pairs" value="21" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/28.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Black School Supplies</span>
+</label><label class="pair-tile" data-search="blue &#38; green tie-dye tie-dye faded">
+  <input type="checkbox" name="pairs" value="37" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/44.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Blue &#38; Green Tie-Dye</span>
+</label><label class="pair-tile" data-search="blue stars star layered patriotic">
+  <input type="checkbox" name="pairs" value="51" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/123.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Blue Stars</span>
+</label><label class="pair-tile" data-search="blue velvet velvet">
+  <input type="checkbox" name="pairs" value="53" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/107.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Blue Velvet</span>
+</label><label class="pair-tile" data-search="candy swirls christmas holiday bright festive">
+  <input type="checkbox" name="pairs" value="63" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/104.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Candy Swirls</span>
+</label><label class="pair-tile" data-search="chicago bears chicago bears sports chicago football">
+  <input type="checkbox" name="pairs" value="58" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/89.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Chicago Bears</span>
+</label><label class="pair-tile" data-search="christmas candy canes christmas holiday festive candy canes sweets">
+  <input type="checkbox" name="pairs" value="74" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/119.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Christmas Candy Canes</span>
+</label><label class="pair-tile" data-search="conversation hearts &#38; paws paw prints paws colorful hearts conversation heart">
+  <input type="checkbox" name="pairs" value="39" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/45.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Conversation Hearts &#38; Paws</span>
+</label><label class="pair-tile" data-search="dark plaid warm cozy plaid woven">
+  <input type="checkbox" name="pairs" value="11" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/19.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Dark Plaid</span>
+</label><label class="pair-tile" data-search="disney cats disney cat">
+  <input type="checkbox" name="pairs" value="66" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/111.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Cats</span>
+</label><label class="pair-tile" data-search="disney dogs disney dog">
+  <input type="checkbox" name="pairs" value="61" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/109.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Dogs</span>
+</label><label class="pair-tile" data-search="disney holiday cats disney cat christmas holiday festive">
+  <input type="checkbox" name="pairs" value="69" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/114.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Holiday Cats</span>
+</label><label class="pair-tile" data-search="disney holiday dogs disney dog christmas holiday festive">
+  <input type="checkbox" name="pairs" value="71" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/116.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Holiday Dogs</span>
+</label><label class="pair-tile" data-search="disney holiday gingerbread disney holiday christmas festive gingerbread sweets">
+  <input type="checkbox" name="pairs" value="72" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/117.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Holiday Gingerbread</span>
+</label><label class="pair-tile" data-search="disney princess school sketch">
+  <input type="checkbox" name="pairs" value="46" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">Disney Princess School Sketch</span>
+</label><label class="pair-tile" data-search="disney snacks disney fab five mickey donald snacks food">
+  <input type="checkbox" name="pairs" value="41" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/47.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Snacks</span>
+</label><label class="pair-tile" data-search="disney snacks packed sprinkle disney fab five mickey donald snacks food">
+  <input type="checkbox" name="pairs" value="67" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/112.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Disney Snacks Packed Sprinkle</span>
+</label><label class="pair-tile" data-search="elegant stylized feathers art noveau elegant feathers">
+  <input type="checkbox" name="pairs" value="33" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/49.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Elegant Stylized Feathers</span>
+</label><label class="pair-tile" data-search="green geometric pattern japanese crepe">
+  <input type="checkbox" name="pairs" value="44" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">Green Geometric Pattern Japanese Crepe</span>
+</label><label class="pair-tile" data-search="grey science science drawing telescope microscope nerdy math">
+  <input type="checkbox" name="pairs" value="20" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/31.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Grey Science</span>
+</label><label class="pair-tile" data-search="happy birthday - black birthday balloon streamers festive">
+  <input type="checkbox" name="pairs" value="38" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/50.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Happy Birthday - Black</span>
+</label><label class="pair-tile" data-search="haunted mansion ride map haunted mansion disney spooky halloween">
+  <input type="checkbox" name="pairs" value="70" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/115.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Haunted Mansion Ride Map</span>
+</label><label class="pair-tile" data-search="haunted mansion sprinkle haunted mansion disney spooky halloween">
+  <input type="checkbox" name="pairs" value="68" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/113.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Haunted Mansion Sprinkle</span>
+</label><label class="pair-tile" data-search="japanese crepe purple flower floral flowers cherry blossom japanese">
+  <input type="checkbox" name="pairs" value="40" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/51.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Japanese Crepe Purple Flower</span>
+</label><label class="pair-tile" data-search="jellyfish tropical jellyfish ocean beach colorful vibrant">
+  <input type="checkbox" name="pairs" value="36" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/46.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Jellyfish</span>
+</label><label class="pair-tile" data-search="light plaid with blue &#38; pink warm cozy plaid woven bright colorful">
+  <input type="checkbox" name="pairs" value="12" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/20.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Light Plaid with Blue &#38; Pink</span>
+</label><label class="pair-tile" data-search="light purple jersey lilac solid">
+  <input type="checkbox" name="pairs" value="43" >
+  <span class="pair-thumb"><span class="color-dots"><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span></span></span>
+  <span class="pair-text">Light Purple Jersey</span>
+</label><label class="pair-tile" data-search="lion king jungle lion king disney african jungle">
+  <input type="checkbox" name="pairs" value="75" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/120.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Lion King Jungle</span>
+</label><label class="pair-tile" data-search="mixed berries berries strawberry pie blueberry fruit">
+  <input type="checkbox" name="pairs" value="55" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/84.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Mixed Berries</span>
+</label><label class="pair-tile" data-search="moana tropical characters disney moana tropical ocean beach">
+  <input type="checkbox" name="pairs" value="42" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/37.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Moana Tropical Characters</span>
+</label><label class="pair-tile" data-search="orange gingham gingham country picnic">
+  <input type="checkbox" name="pairs" value="57" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/88.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Orange Gingham</span>
+</label><label class="pair-tile" data-search="pie crust lattice pie warm watercolor grid lattice">
+  <input type="checkbox" name="pairs" value="54" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/85.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Pie Crust Lattice</span>
+</label><label class="pair-tile" data-search="pink floral japanese crepe">
+  <input type="checkbox" name="pairs" value="45" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">Pink Floral Japanese Crepe</span>
+</label><label class="pair-tile" data-search="pink plaid warm cozy plaid woven bright colorful">
+  <input type="checkbox" name="pairs" value="14" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/22.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Pink Plaid</span>
+</label><label class="pair-tile" data-search="plaid patchwork flannel warm cozy plaid woven winter holiday patchwork">
+  <input type="checkbox" name="pairs" value="79" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/125.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Plaid Patchwork Flannel</span>
+</label><label class="pair-tile" data-search="pokemon field pokemon bright cute">
+  <input type="checkbox" name="pairs" value="3" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/1.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Pokemon Field</span>
+</label><label class="pair-tile" data-search="pokemon grid faded colors pokemon grid">
+  <input type="checkbox" name="pairs" value="5" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/3.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Pokemon Grid</span>
+</label><label class="pair-tile" data-search="pokemon pink pokemon large print floral">
+  <input type="checkbox" name="pairs" value="4" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/5.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Pokemon Pink</span>
+</label><label class="pair-tile" data-search="pokemon sprinkle pokemon bright">
+  <input type="checkbox" name="pairs" value="7" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/7.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Pokemon Sprinkle</span>
+</label><label class="pair-tile" data-search="purple iridescent fancy see-through">
+  <input type="checkbox" name="pairs" value="6" >
+  <span class="pair-thumb"><span class="color-dots"><span class="chip" title="hyacinth"><span class="swatch" style="background: #a3beff"></span><span class="chip-name">hyacinth</span></span><span class="chip" title="baby pink"><span class="swatch" style="background: #ffcee6"></span><span class="chip-name">baby pink</span></span><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span></span></span>
+  <span class="pair-text">Purple Iridescent</span>
+</label><label class="pair-tile" data-search="purple pi pi math watercolor nerdy">
+  <input type="checkbox" name="pairs" value="56" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/86.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Purple Pi</span>
+</label><label class="pair-tile" data-search="rainbow plaid warm cozy plaid woven colorful autumn">
+  <input type="checkbox" name="pairs" value="13" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/21.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Rainbow plaid</span>
+</label><label class="pair-tile" data-search="red &#38; orange celebration japanese crepe">
+  <input type="checkbox" name="pairs" value="59" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">Red &#38; Orange Celebration Japanese Crepe</span>
+</label><label class="pair-tile" data-search="red stars star layered patriotic">
+  <input type="checkbox" name="pairs" value="49" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/110.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Red Stars</span>
+</label><label class="pair-tile" data-search="red, green &#38; cream plaid flannel fabric warm cozy plaid woven winter holiday">
+  <input type="checkbox" name="pairs" value="78" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/124.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Red, Green &#38; Cream Plaid Flannel Fabric</span>
+</label><label class="pair-tile" data-search="scar &#38; hyenas - lion king disney lion king villian african">
+  <input type="checkbox" name="pairs" value="65" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/106.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Scar &#38; Hyenas - Lion King</span>
+</label><label class="pair-tile" data-search="silver music instruments instruments music metallic">
+  <input type="checkbox" name="pairs" value="52" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/108.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Silver Music Instruments</span>
+</label><label class="pair-tile" data-search="silver vinyl vinyl metallic">
+  <input type="checkbox" name="pairs" value="73" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/118.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Silver Vinyl</span>
+</label><label class="pair-tile" data-search="stained glass flowers floral stained glass art noveau flowers">
+  <input type="checkbox" name="pairs" value="34" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/34.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Stained Glass Flowers</span>
+</label><label class="pair-tile" data-search="stitch watercolor">
+  <input type="checkbox" name="pairs" value="60" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">Stitch Watercolor</span>
+</label><label class="pair-tile" data-search="tropical pink fish tropical fish animals vibrant colorful ocean beach">
+  <input type="checkbox" name="pairs" value="35" >
+  <span class="pair-thumb"><img src="/munchiko-calendar/photos/33.jpg" alt="" loading="lazy"></span>
+  <span class="pair-text">Tropical Pink Fish</span>
+</label><label class="pair-tile" data-search="white satin">
+  <input type="checkbox" name="pairs" value="50" >
+  <span class="pair-thumb"><span class="color-dots"></span></span>
+  <span class="pair-text">White Satin</span>
+</label></div>
+    </details>
+    <p class="search-none muted" hidden>No other fabric matches that.</p>
+  </fieldset>
+  
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="/munchiko-calendar/fabrics/" role="button" class="secondary outline">Cancel</a>
+  </div>
+</form>
+
+
+
+
+  
+  <article class="blockers">
+    <header><strong>Can't delete this fabric yet</strong></header>
+    <p>It's still in use:</p>
+    <ul class="blocker-chain">
+      
+      <li class="depth-0">used by <a href="/munchiko-calendar/accessories/5/">Orange Sunflower</a></li>
+      
+      <li class="depth-0">used by <a href="/munchiko-calendar/accessories/6/">Yellow Wheat</a></li>
+      
+    </ul>
+    <p class="start-here"><strong>Start here:</strong>
+      <a href="/munchiko-calendar/accessories/5/" role="button" class="outline small">Orange Sunflower</a><a href="/munchiko-calendar/accessories/6/" role="button" class="outline small">Yellow Wheat</a>
+    </p>
+    <small>Delete it, or edit it so it no longer uses this fabric, then come back.</small>
+  </article>
+  
+
+
+  </main>
+  <a href="#top" class="back-to-top hidden" aria-label="Back to top">↑ Top</a>
+  <script src="/munchiko-calendar/static/page.js" defer></script>
+</body>
+</html>

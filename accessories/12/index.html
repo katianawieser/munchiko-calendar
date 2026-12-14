@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Embroidered Candy Canes - Large · Munchiko Calendar</title>
+  <link rel="stylesheet" href="/munchiko-calendar/static/pico.min.css">
+  <link rel="stylesheet" href="/munchiko-calendar/static/style.css">
+<link rel="stylesheet" href="/munchiko-calendar/static/snapshot.css">
+<script src="/munchiko-calendar/static/snapshot.js" defer></script>
+</head>
+<body><div class="snapshot-banner" role="note">Read-only snapshot of December 14, 2026. Forms are shown but can't save; the real app runs locally. <a href="https://github.com/katianawieser/munchiko-calendar">Source on GitHub</a></div>
+  <header class="container" id="top">
+    <nav>
+      <ul><li><a href="/munchiko-calendar/" class="brand">🐶🐱🎀 Munchiko Calendar</a></li></ul>
+      <ul>
+        <li><a href="/munchiko-calendar/">Calendar</a></li>
+        <li><a href="/munchiko-calendar/posts/">Posts</a></li>
+        <li><a href="/munchiko-calendar/events/">Events</a></li>
+        <li><a href="/munchiko-calendar/accessories/">Accessories</a></li>
+        <li><a href="/munchiko-calendar/outfits/">Outfits</a></li>
+        <li><a href="/munchiko-calendar/fabrics/">Fabrics</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    
+<h2>Edit Embroidered Candy Canes - Large</h2>
+
+
+
+
+
+
+<section class="photos">
+  
+  <div class="photo-grid">
+    
+    <figure>
+      <a href="/munchiko-calendar/photos/55.jpg" target="_blank"><img src="/munchiko-calendar/photos/55.jpg" alt="Photo of Embroidered Candy Canes - Large" loading="lazy"></a>
+      <form method="post" action="/munchiko-calendar/photos/55/delete/" onsubmit="return confirm('Delete this photo?')">
+        <button type="submit" class="outline secondary small">Delete</button>
+      </form>
+    </figure>
+    
+  </div>
+  
+  
+</section>
+
+
+<form method="post" action="/munchiko-calendar/accessories/12/" enctype="multipart/form-data">
+  <label>Add photos
+  <input type="file" name="photo" class="photo-input" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif,image/avif,.avif,image/bmp,image/tiff" multiple>
+  <small>Saved when you click Save. JPEG, PNG, WebP, GIF, HEIC, AVIF, BMP or TIFF, up to 15 MB each.</small>
+</label>
+<div class="photo-grid photo-preview" hidden></div>
+<script src="/munchiko-calendar/static/photos.js" defer></script>
+  <div class="grid details-grid">
+    <label>Kind
+      <select name="kind">
+        <option value="bow" selected>Bow</option><option value="scarf" >Scarf</option><option value="costume" >Costume</option><option value="hat" >Hat</option><option value="prop" >Prop</option>
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="idea" >Idea</option><option value="in_progress" >In progress</option><option value="ready" selected>Ready</option>
+      </select>
+    </label>
+    <label>Made for
+      <select name="made_for">
+        <option value="" selected>either</option><option value="mochi" >Mochi</option><option value="momo" >Momo</option>
+      </select>
+    </label>
+    <label>Size
+      <select name="size">
+        <option value="" >—</option><option value="small" >Small</option><option value="medium" >Medium</option><option value="large" selected>Large</option>
+      </select>
+    </label>
+  </div><fieldset class="style-boxes bow-shape" >
+    <legend>Shape</legend>
+    <label class="inline-check"><input type="radio" name="shape" value="" > not said</label><label class="inline-check"><input type="radio" name="shape" value="bow_tie" > bow tie (no tails)</label><label class="inline-check"><input type="radio" name="shape" value="sailor_bow" checked> sailor bow (tails)</label>
+  </fieldset>
+  <fieldset class="style-boxes">
+    <legend>Attaches with</legend>
+    <label class="inline-check"><input type="checkbox" name="attaches" value="velcro" > velcro</label><label class="inline-check"><input type="checkbox" name="attaches" value="clip" > clip</label><label class="inline-check"><input type="checkbox" name="attaches" value="elastic" checked> elastic</label><label class="inline-check"><input type="checkbox" name="attaches" value="neck_loop" > neck loop</label><label class="inline-check"><input type="checkbox" name="attaches" value="ties_on" > ties on</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Fabrics</legend>
+    <div class="grid">
+      
+      <div class="fabric-role">
+        <label>Main fabric
+          <input name="main_fabric" value="" list="fabric-names" class="name-pick fabric-pick" placeholder="type to search, or leave empty" autocomplete="off">
+        </label>
+        <small class="pick-hint muted" aria-live="polite"></small>
+        <label class="inline-check new-fabric"><input type="checkbox" name="buy_main_fabric" > Need to buy it <span class="muted">(for a new fabric)</span></label>
+      </div>
+      
+      <div class="fabric-role">
+        <label>Middle fabric
+          <input name="middle_fabric" value="" list="fabric-names" class="name-pick fabric-pick" placeholder="type to search, or leave empty" autocomplete="off">
+        </label>
+        <small class="pick-hint muted" aria-live="polite"></small>
+        <label class="inline-check new-fabric"><input type="checkbox" name="buy_middle_fabric" > Need to buy it <span class="muted">(for a new fabric)</span></label>
+      </div>
+      
+      <div class="fabric-role">
+        <label>Accent fabric
+          <input name="accent_fabric" value="" list="fabric-names" class="name-pick fabric-pick" placeholder="type to search, or leave empty" autocomplete="off">
+        </label>
+        <small class="pick-hint muted" aria-live="polite"></small>
+        <label class="inline-check new-fabric"><input type="checkbox" name="buy_accent_fabric" > Need to buy it <span class="muted">(for a new fabric)</span></label>
+      </div>
+      
+    </div>
+    <datalist id="fabric-names"><option value="101 Dalmatians" data-note="on the shopping list"><option value="Aristocats Marie Large Print on Pink" data-note="in your stash"><option value="Baby Yoda Good Side" data-note="in your stash"><option value="Baby Yoda Navy Pattern" data-note="in your stash"><option value="Batik Blue Chrysanthemum" data-note="in your stash"><option value="Batik Blue Sand Dollar" data-note="in your stash"><option value="Batik Green Cow" data-note="in your stash"><option value="Batik Leaves Green" data-note="in your stash"><option value="Batik Montesara Leaves" data-note="in your stash"><option value="Batik Olive Vines" data-note="in your stash"><option value="Batik Orange Leaves" data-note="in your stash"><option value="Batik Plum Ombre" data-note="in your stash"><option value="Batik Pumpkin - Burgandy" data-note="in your stash"><option value="Batik Pumpkin - Yellow" data-note="in your stash"><option value="Batik Purple Flowers" data-note="in your stash"><option value="Batik Purple Leaves" data-note="in your stash"><option value="Batik Sunflower - Orange" data-note="in your stash"><option value="Batik Teal Flowers" data-note="in your stash"><option value="Batik Turtles" data-note="in your stash"><option value="Batik Wheat" data-note="in your stash"><option value="Black Hawks Logo Grid" data-note="in your stash"><option value="Black Hawks Text Spread" data-note="in your stash"><option value="Black School Supplies" data-note="in your stash"><option value="Blue &#38; Green Tie-Dye" data-note="in your stash"><option value="Blue Stars" data-note="in your stash"><option value="Blue Velvet" data-note="in your stash"><option value="Candy Swirls" data-note="in your stash"><option value="Chicago Bears" data-note="on the shopping list"><option value="Christmas Candy Canes" data-note="in your stash"><option value="Conversation Hearts &#38; Paws" data-note="in your stash"><option value="Dark Plaid" data-note="in your stash"><option value="Disney Cats" data-note="in your stash"><option value="Disney Dogs" data-note="in your stash"><option value="Disney Holiday Cats" data-note="in your stash"><option value="Disney Holiday Dogs" data-note="in your stash"><option value="Disney Holiday Gingerbread" data-note="in your stash"><option value="Disney Princess School Sketch" data-note="on the shopping list"><option value="Disney Snacks" data-note="in your stash"><option value="Disney Snacks Packed Sprinkle" data-note="in your stash"><option value="Elegant Stylized Feathers" data-note="in your stash"><option value="Fall Leaves" data-note="in your stash"><option value="Fall Ombre" data-note="in your stash"><option value="Green Geometric Pattern Japanese Crepe" data-note="on the shopping list"><option value="Grey Science" data-note="in your stash"><option value="Happy Birthday - Black" data-note="in your stash"><option value="Haunted Mansion Ride Map" data-note="in your stash"><option value="Haunted Mansion Sprinkle" data-note="in your stash"><option value="Japanese Crepe Purple Flower" data-note="in your stash"><option value="Jellyfish" data-note="in your stash"><option value="Light Plaid with Blue &#38; Pink" data-note="in your stash"><option value="Light Purple Jersey" data-note="in your stash"><option value="Lion King Jungle" data-note="in your stash"><option value="Metallic Fall Leaves" data-note="in your stash"><option value="Mixed Berries" data-note="on the shopping list"><option value="Moana Tropical Characters" data-note="in your stash"><option value="Orange Gingham" data-note="on the shopping list"><option value="Pie Crust Lattice" data-note="on the shopping list"><option value="Pink Floral Japanese Crepe" data-note="on the shopping list"><option value="Pink Plaid" data-note="in your stash"><option value="Plaid Patchwork Flannel" data-note="in your stash"><option value="Pokemon Field" data-note="in your stash"><option value="Pokemon Grid" data-note="in your stash"><option value="Pokemon Pink" data-note="in your stash"><option value="Pokemon Sprinkle" data-note="in your stash"><option value="Purple Iridescent" data-note="in your stash"><option value="Purple Pi" data-note="on the shopping list"><option value="Rainbow plaid" data-note="in your stash"><option value="Red &#38; Orange Celebration Japanese Crepe" data-note="on the shopping list"><option value="Red Stars" data-note="in your stash"><option value="Red, Green &#38; Cream Plaid Flannel Fabric" data-note="in your stash"><option value="Scar &#38; Hyenas - Lion King" data-note="in your stash"><option value="Silver Music Instruments" data-note="in your stash"><option value="Silver Vinyl" data-note="in your stash"><option value="Stained Glass Flowers" data-note="in your stash"><option value="Stitch Watercolor" data-note="on the shopping list"><option value="Tropical Pink Fish" data-note="in your stash"><option value="White Satin" data-note="on the shopping list"></datalist>
+    <p><small class="muted">Type part of a fabric's name and pick it from the list. A name that isn't one of your fabrics makes a new fabric when you save, with this accessory's colors, in your stash (or on the Shopping list if you tick &ldquo;Need to buy it&rdquo;).</small></p>
+    <label>
+      <input type="checkbox" name="colors_from_fabrics" role="switch" checked>
+      Use colors from these fabrics
+    </label><p class="fabric-colors" >
+      <small class="muted">From its fabrics:</small>
+      <span class="fabric-color-chips"></span>
+      <small class="muted no-fabric-colors" >none yet (choose fabrics above, or give them colors)</small>
+    </p>
+    
+    <template class="fabric-chip-set" data-fabric="aristocats marie large print on pink"><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="dusty pink"><span class="chip" title="dusty pink"><span class="swatch" style="background: #db858e"></span><span class="chip-name">dusty pink</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="baby yoda good side"><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="silver green"><span class="chip" title="silver green"><span class="swatch" style="background: #a5b7aa"></span><span class="chip-name">silver green</span></span> </span><span data-color-name="copper"><span class="chip" title="copper"><span class="swatch" style="background: #b87333"></span><span class="chip-name">copper</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="tea green"><span class="chip" title="tea green"><span class="swatch" style="background: #d7e7cd"></span><span class="chip-name">tea green</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="baby yoda navy pattern"><span data-color-name="taupe"><span class="chip" title="taupe"><span class="swatch" style="background: #a79975"></span><span class="chip-name">taupe</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="navy"><span class="chip" title="navy"><span class="swatch" style="background: #1e3755"></span><span class="chip-name">navy</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik blue chrysanthemum"><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="lime green"><span class="chip" title="lime green"><span class="swatch" style="background: #90cc5c"></span><span class="chip-name">lime green</span></span> </span><span data-color-name="sapphire"><span class="chip" title="sapphire"><span class="swatch" style="background: #3074b3"></span><span class="chip-name">sapphire</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik blue sand dollar"><span data-color-name="light blue"><span class="chip" title="light blue"><span class="swatch" style="background: #b8d6eb"></span><span class="chip-name">light blue</span></span> </span><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik green cow"><span data-color-name="flax"><span class="chip" title="flax"><span class="swatch" style="background: #eedc82"></span><span class="chip-name">flax</span></span> </span><span data-color-name="olive"><span class="chip" title="olive"><span class="swatch" style="background: #819546"></span><span class="chip-name">olive</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik leaves green"><span data-color-name="olive"><span class="chip" title="olive"><span class="swatch" style="background: #819546"></span><span class="chip-name">olive</span></span> </span><span data-color-name="apricot"><span class="chip" title="apricot"><span class="swatch" style="background: #f9d6a7"></span><span class="chip-name">apricot</span></span> </span><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="taupe"><span class="chip" title="taupe"><span class="swatch" style="background: #a79975"></span><span class="chip-name">taupe</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik montesara leaves"><span data-color-name="viridian"><span class="chip" title="viridian"><span class="swatch" style="background: #70b59e"></span><span class="chip-name">viridian</span></span> </span><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="eagle green"><span class="chip" title="eagle green"><span class="swatch" style="background: #004953"></span><span class="chip-name">eagle green</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik olive vines"><span data-color-name="artichoke green"><span class="chip" title="artichoke green"><span class="swatch" style="background: #4b6f44"></span><span class="chip-name">artichoke green</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="taupe"><span class="chip" title="taupe"><span class="swatch" style="background: #a79975"></span><span class="chip-name">taupe</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik orange leaves"><span data-color-name="salmon"><span class="chip" title="salmon"><span class="swatch" style="background: #f17a64"></span><span class="chip-name">salmon</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="burnt orange"><span class="chip" title="burnt orange"><span class="swatch" style="background: #cf6732"></span><span class="chip-name">burnt orange</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik plum ombre"><span data-color-name="plum"><span class="chip" title="plum"><span class="swatch" style="background: #763176"></span><span class="chip-name">plum</span></span> </span><span data-color-name="indigo"><span class="chip" title="indigo"><span class="swatch" style="background: #4a239f"></span><span class="chip-name">indigo</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik pumpkin - burgandy"><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span><span data-color-name="salmon"><span class="chip" title="salmon"><span class="swatch" style="background: #f17a64"></span><span class="chip-name">salmon</span></span> </span><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik pumpkin - yellow"><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span><span data-color-name="yellow"><span class="chip" title="yellow"><span class="swatch" style="background: #ffd500"></span><span class="chip-name">yellow</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik purple flowers"><span data-color-name="lilac"><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span> </span><span data-color-name="plum"><span class="chip" title="plum"><span class="swatch" style="background: #763176"></span><span class="chip-name">plum</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik purple leaves"><span data-color-name="light blue"><span class="chip" title="light blue"><span class="swatch" style="background: #b8d6eb"></span><span class="chip-name">light blue</span></span> </span><span data-color-name="navy"><span class="chip" title="navy"><span class="swatch" style="background: #1e3755"></span><span class="chip-name">navy</span></span> </span><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span><span data-color-name="sapphire"><span class="chip" title="sapphire"><span class="swatch" style="background: #3074b3"></span><span class="chip-name">sapphire</span></span> </span><span data-color-name="grey"><span class="chip" title="grey"><span class="swatch" style="background: #7f8687"></span><span class="chip-name">grey</span></span> </span><span data-color-name="indigo"><span class="chip" title="indigo"><span class="swatch" style="background: #4a239f"></span><span class="chip-name">indigo</span></span> </span><span data-color-name="viridian"><span class="chip" title="viridian"><span class="swatch" style="background: #70b59e"></span><span class="chip-name">viridian</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik sunflower - orange"><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span><span data-color-name="yellow"><span class="chip" title="yellow"><span class="swatch" style="background: #ffd500"></span><span class="chip-name">yellow</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik teal flowers"><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span><span data-color-name="silver"><span class="chip" title="silver"><span class="swatch" style="background: #aaa7a4"></span><span class="chip-name">silver</span></span> </span><span data-color-name="olive"><span class="chip" title="olive"><span class="swatch" style="background: #819546"></span><span class="chip-name">olive</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik turtles"><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="clay"><span class="chip" title="clay"><span class="swatch" style="background: #a7523d"></span><span class="chip-name">clay</span></span> </span><span data-color-name="midnight blue"><span class="chip" title="midnight blue"><span class="swatch" style="background: #191970"></span><span class="chip-name">midnight blue</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="batik wheat"><span data-color-name="yellow"><span class="chip" title="yellow"><span class="swatch" style="background: #ffd500"></span><span class="chip-name">yellow</span></span> </span><span data-color-name="gold"><span class="chip" title="gold"><span class="swatch" style="background: #eabd30"></span><span class="chip-name">gold</span></span> </span><span data-color-name="salmon"><span class="chip" title="salmon"><span class="swatch" style="background: #f17a64"></span><span class="chip-name">salmon</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="black hawks logo grid"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="cardinal"><span class="chip" title="cardinal"><span class="swatch" style="background: #cd2a3d"></span><span class="chip-name">cardinal</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="gold"><span class="chip" title="gold"><span class="swatch" style="background: #eabd30"></span><span class="chip-name">gold</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="black hawks text spread"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="cardinal"><span class="chip" title="cardinal"><span class="swatch" style="background: #cd2a3d"></span><span class="chip-name">cardinal</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="yellow"><span class="chip" title="yellow"><span class="swatch" style="background: #ffd500"></span><span class="chip-name">yellow</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="black school supplies"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="flax"><span class="chip" title="flax"><span class="swatch" style="background: #eedc82"></span><span class="chip-name">flax</span></span> </span><span data-color-name="watermelon"><span class="chip" title="watermelon"><span class="swatch" style="background: #fa496a"></span><span class="chip-name">watermelon</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="blue &#38; green tie-dye"><span data-color-name="light blue"><span class="chip" title="light blue"><span class="swatch" style="background: #b8d6eb"></span><span class="chip-name">light blue</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="blue stars"><span data-color-name="midnight blue"><span class="chip" title="midnight blue"><span class="swatch" style="background: #191970"></span><span class="chip-name">midnight blue</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="sapphire"><span class="chip" title="sapphire"><span class="swatch" style="background: #3074b3"></span><span class="chip-name">sapphire</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="blue velvet"><span data-color-name="blue"><span class="chip" title="blue"><span class="swatch" style="background: #2554d5"></span><span class="chip-name">blue</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="candy swirls"><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="artichoke green"><span class="chip" title="artichoke green"><span class="swatch" style="background: #4b6f44"></span><span class="chip-name">artichoke green</span></span> </span><span data-color-name="olive"><span class="chip" title="olive"><span class="swatch" style="background: #819546"></span><span class="chip-name">olive</span></span> </span><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="chicago bears"><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span><span data-color-name="navy"><span class="chip" title="navy"><span class="swatch" style="background: #1e3755"></span><span class="chip-name">navy</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="christmas candy canes"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="cardinal"><span class="chip" title="cardinal"><span class="swatch" style="background: #cd2a3d"></span><span class="chip-name">cardinal</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="conversation hearts &#38; paws"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="dark plaid"><span data-color-name="cream"><span class="chip" title="cream"><span class="swatch" style="background: #f4f1d2"></span><span class="chip-name">cream</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="grey"><span class="chip" title="grey"><span class="swatch" style="background: #7f8687"></span><span class="chip-name">grey</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney cats"><span data-color-name="light blue"><span class="chip" title="light blue"><span class="swatch" style="background: #b8d6eb"></span><span class="chip-name">light blue</span></span> </span><span data-color-name="sapphire"><span class="chip" title="sapphire"><span class="swatch" style="background: #3074b3"></span><span class="chip-name">sapphire</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney dogs"><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span><span data-color-name="burnt orange"><span class="chip" title="burnt orange"><span class="swatch" style="background: #cf6732"></span><span class="chip-name">burnt orange</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney holiday cats"><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney holiday dogs"><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney holiday gingerbread"><span data-color-name="baby pink"><span class="chip" title="baby pink"><span class="swatch" style="background: #ffcee6"></span><span class="chip-name">baby pink</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="artichoke green"><span class="chip" title="artichoke green"><span class="swatch" style="background: #4b6f44"></span><span class="chip-name">artichoke green</span></span> </span><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney snacks"><span data-color-name="light blue"><span class="chip" title="light blue"><span class="swatch" style="background: #b8d6eb"></span><span class="chip-name">light blue</span></span> </span><span data-color-name="gold"><span class="chip" title="gold"><span class="swatch" style="background: #eabd30"></span><span class="chip-name">gold</span></span> </span><span data-color-name="cardinal"><span class="chip" title="cardinal"><span class="swatch" style="background: #cd2a3d"></span><span class="chip-name">cardinal</span></span> </span><span data-color-name="blue"><span class="chip" title="blue"><span class="swatch" style="background: #2554d5"></span><span class="chip-name">blue</span></span> </span><span data-color-name="watermelon"><span class="chip" title="watermelon"><span class="swatch" style="background: #fa496a"></span><span class="chip-name">watermelon</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="disney snacks packed sprinkle"><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="baby pink"><span class="chip" title="baby pink"><span class="swatch" style="background: #ffcee6"></span><span class="chip-name">baby pink</span></span> </span><span data-color-name="yellow"><span class="chip" title="yellow"><span class="swatch" style="background: #ffd500"></span><span class="chip-name">yellow</span></span> </span><span data-color-name="blue"><span class="chip" title="blue"><span class="swatch" style="background: #2554d5"></span><span class="chip-name">blue</span></span> </span><span data-color-name="lilac"><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="elegant stylized feathers"><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span><span data-color-name="eagle green"><span class="chip" title="eagle green"><span class="swatch" style="background: #004953"></span><span class="chip-name">eagle green</span></span> </span><span data-color-name="apricot"><span class="chip" title="apricot"><span class="swatch" style="background: #f9d6a7"></span><span class="chip-name">apricot</span></span> </span><span data-color-name="dusty pink"><span class="chip" title="dusty pink"><span class="swatch" style="background: #db858e"></span><span class="chip-name">dusty pink</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="fall leaves"><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="mauve"><span class="chip" title="mauve"><span class="swatch" style="background: #d3a4bf"></span><span class="chip-name">mauve</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="apricot"><span class="chip" title="apricot"><span class="swatch" style="background: #f9d6a7"></span><span class="chip-name">apricot</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="clay"><span class="chip" title="clay"><span class="swatch" style="background: #a7523d"></span><span class="chip-name">clay</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="fall ombre"><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span><span data-color-name="lime green"><span class="chip" title="lime green"><span class="swatch" style="background: #90cc5c"></span><span class="chip-name">lime green</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span><span data-color-name="olive"><span class="chip" title="olive"><span class="swatch" style="background: #819546"></span><span class="chip-name">olive</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="grey science"><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="dusty pink"><span class="chip" title="dusty pink"><span class="swatch" style="background: #db858e"></span><span class="chip-name">dusty pink</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="flax"><span class="chip" title="flax"><span class="swatch" style="background: #eedc82"></span><span class="chip-name">flax</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="happy birthday - black"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="gold"><span class="chip" title="gold"><span class="swatch" style="background: #eabd30"></span><span class="chip-name">gold</span></span> </span><span data-color-name="lime green"><span class="chip" title="lime green"><span class="swatch" style="background: #90cc5c"></span><span class="chip-name">lime green</span></span> </span><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span><span data-color-name="fuschia"><span class="chip" title="fuschia"><span class="swatch" style="background: #e345d0"></span><span class="chip-name">fuschia</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="haunted mansion ride map"><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="grey"><span class="chip" title="grey"><span class="swatch" style="background: #7f8687"></span><span class="chip-name">grey</span></span> </span><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="haunted mansion sprinkle"><span data-color-name="teal"><span class="chip" title="teal"><span class="swatch" style="background: #008080"></span><span class="chip-name">teal</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="grey"><span class="chip" title="grey"><span class="swatch" style="background: #7f8687"></span><span class="chip-name">grey</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="dusty pink"><span class="chip" title="dusty pink"><span class="swatch" style="background: #db858e"></span><span class="chip-name">dusty pink</span></span> </span><span data-color-name="yellow"><span class="chip" title="yellow"><span class="swatch" style="background: #ffd500"></span><span class="chip-name">yellow</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="japanese crepe purple flower"><span data-color-name="mauve"><span class="chip" title="mauve"><span class="swatch" style="background: #d3a4bf"></span><span class="chip-name">mauve</span></span> </span><span data-color-name="plum"><span class="chip" title="plum"><span class="swatch" style="background: #763176"></span><span class="chip-name">plum</span></span> </span><span data-color-name="fuschia"><span class="chip" title="fuschia"><span class="swatch" style="background: #e345d0"></span><span class="chip-name">fuschia</span></span> </span><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="jellyfish"><span data-color-name="navy"><span class="chip" title="navy"><span class="swatch" style="background: #1e3755"></span><span class="chip-name">navy</span></span> </span><span data-color-name="dusty pink"><span class="chip" title="dusty pink"><span class="swatch" style="background: #db858e"></span><span class="chip-name">dusty pink</span></span> </span><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span><span data-color-name="lime green"><span class="chip" title="lime green"><span class="swatch" style="background: #90cc5c"></span><span class="chip-name">lime green</span></span> </span><span data-color-name="fuschia"><span class="chip" title="fuschia"><span class="swatch" style="background: #e345d0"></span><span class="chip-name">fuschia</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="light plaid with blue &#38; pink"><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="light purple jersey"><span data-color-name="lilac"><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="lion king jungle"><span data-color-name="grey"><span class="chip" title="grey"><span class="swatch" style="background: #7f8687"></span><span class="chip-name">grey</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="warm brown"><span class="chip" title="warm brown"><span class="swatch" style="background: #8b4513"></span><span class="chip-name">warm brown</span></span> </span><span data-color-name="copper"><span class="chip" title="copper"><span class="swatch" style="background: #b87333"></span><span class="chip-name">copper</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="metallic fall leaves"><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="cream"><span class="chip" title="cream"><span class="swatch" style="background: #f4f1d2"></span><span class="chip-name">cream</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="mixed berries"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="navy"><span class="chip" title="navy"><span class="swatch" style="background: #1e3755"></span><span class="chip-name">navy</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="hyacinth"><span class="chip" title="hyacinth"><span class="swatch" style="background: #a3beff"></span><span class="chip-name">hyacinth</span></span> </span><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="plum"><span class="chip" title="plum"><span class="swatch" style="background: #763176"></span><span class="chip-name">plum</span></span> </span><span data-color-name="baby pink"><span class="chip" title="baby pink"><span class="swatch" style="background: #ffcee6"></span><span class="chip-name">baby pink</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="moana tropical characters"><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="watermelon"><span class="chip" title="watermelon"><span class="swatch" style="background: #fa496a"></span><span class="chip-name">watermelon</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="orange gingham"><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span><span data-color-name="cream"><span class="chip" title="cream"><span class="swatch" style="background: #f4f1d2"></span><span class="chip-name">cream</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="pie crust lattice"><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="copper"><span class="chip" title="copper"><span class="swatch" style="background: #b87333"></span><span class="chip-name">copper</span></span> </span><span data-color-name="apricot"><span class="chip" title="apricot"><span class="swatch" style="background: #f9d6a7"></span><span class="chip-name">apricot</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="pink plaid"><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="plaid patchwork flannel"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="hunter green"><span class="chip" title="hunter green"><span class="swatch" style="background: #194605"></span><span class="chip-name">hunter green</span></span> </span><span data-color-name="gold"><span class="chip" title="gold"><span class="swatch" style="background: #eabd30"></span><span class="chip-name">gold</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="pokemon field"><span data-color-name="tiffany blue"><span class="chip" title="tiffany blue"><span class="swatch" style="background: #12b7a3"></span><span class="chip-name">tiffany blue</span></span> </span><span data-color-name="celadon"><span class="chip" title="celadon"><span class="swatch" style="background: #ace1af"></span><span class="chip-name">celadon</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="pokemon grid"><span data-color-name="ice blue"><span class="chip" title="ice blue"><span class="swatch" style="background: #dff1ee"></span><span class="chip-name">ice blue</span></span> </span><span data-color-name="cream"><span class="chip" title="cream"><span class="swatch" style="background: #f4f1d2"></span><span class="chip-name">cream</span></span> </span><span data-color-name="flax"><span class="chip" title="flax"><span class="swatch" style="background: #eedc82"></span><span class="chip-name">flax</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="pokemon pink"><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="pokemon sprinkle"><span data-color-name="blue"><span class="chip" title="blue"><span class="swatch" style="background: #2554d5"></span><span class="chip-name">blue</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="red"><span class="chip" title="red"><span class="swatch" style="background: #fe2831"></span><span class="chip-name">red</span></span> </span><span data-color-name="electric yellow"><span class="chip" title="electric yellow"><span class="swatch" style="background: #feee22"></span><span class="chip-name">electric yellow</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="purple iridescent"><span data-color-name="hyacinth"><span class="chip" title="hyacinth"><span class="swatch" style="background: #a3beff"></span><span class="chip-name">hyacinth</span></span> </span><span data-color-name="baby pink"><span class="chip" title="baby pink"><span class="swatch" style="background: #ffcee6"></span><span class="chip-name">baby pink</span></span> </span><span data-color-name="lilac"><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="purple pi"><span data-color-name="lilac"><span class="chip" title="lilac"><span class="swatch" style="background: #bdaaff"></span><span class="chip-name">lilac</span></span> </span><span data-color-name="silver"><span class="chip" title="silver"><span class="swatch" style="background: #aaa7a4"></span><span class="chip-name">silver</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="sapphire"><span class="chip" title="sapphire"><span class="swatch" style="background: #3074b3"></span><span class="chip-name">sapphire</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="rainbow plaid"><span data-color-name="cardinal"><span class="chip" title="cardinal"><span class="swatch" style="background: #cd2a3d"></span><span class="chip-name">cardinal</span></span> </span><span data-color-name="turquoise"><span class="chip" title="turquoise"><span class="swatch" style="background: #a8e7e8"></span><span class="chip-name">turquoise</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="olive"><span class="chip" title="olive"><span class="swatch" style="background: #819546"></span><span class="chip-name">olive</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="red stars"><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="cardinal"><span class="chip" title="cardinal"><span class="swatch" style="background: #cd2a3d"></span><span class="chip-name">cardinal</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="red, green &#38; cream plaid flannel fabric"><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="silver green"><span class="chip" title="silver green"><span class="swatch" style="background: #a5b7aa"></span><span class="chip-name">silver green</span></span> </span><span data-color-name="white"><span class="chip" title="white"><span class="swatch" style="background: #fffefb"></span><span class="chip-name">white</span></span> </span><span data-color-name="burgundy"><span class="chip" title="burgundy"><span class="swatch" style="background: #800020"></span><span class="chip-name">burgundy</span></span> </span><span data-color-name="red"><span class="chip" title="red"><span class="swatch" style="background: #fe2831"></span><span class="chip-name">red</span></span> </span><span data-color-name="hunter green"><span class="chip" title="hunter green"><span class="swatch" style="background: #194605"></span><span class="chip-name">hunter green</span></span> </span><span data-color-name="gold"><span class="chip" title="gold"><span class="swatch" style="background: #eabd30"></span><span class="chip-name">gold</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="scar &#38; hyenas - lion king"><span data-color-name="chocolate"><span class="chip" title="chocolate"><span class="swatch" style="background: #6b3a22"></span><span class="chip-name">chocolate</span></span> </span><span data-color-name="light grey"><span class="chip" title="light grey"><span class="swatch" style="background: #dadad5"></span><span class="chip-name">light grey</span></span> </span><span data-color-name="grey"><span class="chip" title="grey"><span class="swatch" style="background: #7f8687"></span><span class="chip-name">grey</span></span> </span><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span><span data-color-name="mango"><span class="chip" title="mango"><span class="swatch" style="background: #fdb202"></span><span class="chip-name">mango</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="silver music instruments"><span data-color-name="silver"><span class="chip" title="silver"><span class="swatch" style="background: #aaa7a4"></span><span class="chip-name">silver</span></span> </span><span data-color-name="black"><span class="chip" title="black"><span class="swatch" style="background: #201f20"></span><span class="chip-name">black</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="silver vinyl"><span data-color-name="silver"><span class="chip" title="silver"><span class="swatch" style="background: #aaa7a4"></span><span class="chip-name">silver</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="stained glass flowers"><span data-color-name="apricot"><span class="chip" title="apricot"><span class="swatch" style="background: #f9d6a7"></span><span class="chip-name">apricot</span></span> </span><span data-color-name="aquamarine"><span class="chip" title="aquamarine"><span class="swatch" style="background: #23b7ca"></span><span class="chip-name">aquamarine</span></span> </span><span data-color-name="sapphire"><span class="chip" title="sapphire"><span class="swatch" style="background: #3074b3"></span><span class="chip-name">sapphire</span></span> </span><span data-color-name="peach"><span class="chip" title="peach"><span class="swatch" style="background: #eeb295"></span><span class="chip-name">peach</span></span> </span><span data-color-name="silver"><span class="chip" title="silver"><span class="swatch" style="background: #aaa7a4"></span><span class="chip-name">silver</span></span> </span><span data-color-name="charcoal"><span class="chip" title="charcoal"><span class="swatch" style="background: #4f4c50"></span><span class="chip-name">charcoal</span></span> </span><span data-color-name="dusty pink"><span class="chip" title="dusty pink"><span class="swatch" style="background: #db858e"></span><span class="chip-name">dusty pink</span></span> </span><span data-color-name="lime green"><span class="chip" title="lime green"><span class="swatch" style="background: #90cc5c"></span><span class="chip-name">lime green</span></span> </span></template>
+    
+    <template class="fabric-chip-set" data-fabric="tropical pink fish"><span data-color-name="magenta"><span class="chip" title="magenta"><span class="swatch" style="background: #de578b"></span><span class="chip-name">magenta</span></span> </span><span data-color-name="flax"><span class="chip" title="flax"><span class="swatch" style="background: #eedc82"></span><span class="chip-name">flax</span></span> </span><span data-color-name="fuschia"><span class="chip" title="fuschia"><span class="swatch" style="background: #e345d0"></span><span class="chip-name">fuschia</span></span> </span><span data-color-name="orange"><span class="chip" title="orange"><span class="swatch" style="background: #ed7d1d"></span><span class="chip-name">orange</span></span> </span></template>
+    
+    <p><strong>Colors</strong><br><small class="muted">With the switch on, these are added to the fabrics' colors (e.g. a white trim); leave empty if the fabrics say it all.</small></p>
+    <div class="color-list">
+  <p class="palette-note"><small class="muted">Colors come from your <a href="/munchiko-calendar/palette/">palette</a>: type a name and pick it from the list. A name that isn't in the palette yet is added to it when you save, with the shade you pick for it here. To change a palette color's shade, use the Palette page: it changes everywhere.</small></p>
+  <datalist id="palette-names"><option value="burgundy" data-hex="#800020"><option value="watermelon" data-hex="#fa496a"><option value="cardinal" data-hex="#cd2a3d"><option value="dusty pink" data-hex="#db858e"><option value="red" data-hex="#fe2831"><option value="salmon" data-hex="#f17a64"><option value="clay" data-hex="#a7523d"><option value="peach" data-hex="#eeb295"><option value="chocolate" data-hex="#6b3a22"><option value="burnt orange" data-hex="#cf6732"><option value="warm brown" data-hex="#8b4513"><option value="orange" data-hex="#ed7d1d"><option value="copper" data-hex="#b87333"><option value="apricot" data-hex="#f9d6a7"><option value="mango" data-hex="#fdb202"><option value="taupe" data-hex="#a79975"><option value="gold" data-hex="#eabd30"><option value="flax" data-hex="#eedc82"><option value="yellow" data-hex="#ffd500"><option value="cream" data-hex="#f4f1d2"><option value="electric yellow" data-hex="#feee22"><option value="olive" data-hex="#819546"><option value="lime green" data-hex="#90cc5c"><option value="tea green" data-hex="#d7e7cd"><option value="hunter green" data-hex="#194605"><option value="artichoke green" data-hex="#4b6f44"><option value="celadon" data-hex="#ace1af"><option value="spring green" data-hex="#69ea82"><option value="viridian" data-hex="#70b59e"><option value="tiffany blue" data-hex="#12b7a3"><option value="teal" data-hex="#008080"><option value="turquoise" data-hex="#a8e7e8"><option value="aquamarine" data-hex="#23b7ca"><option value="eagle green" data-hex="#004953"><option value="light blue" data-hex="#b8d6eb"><option value="sapphire" data-hex="#3074b3"><option value="navy" data-hex="#1e3755"><option value="hyacinth" data-hex="#a3beff"><option value="blue" data-hex="#2554d5"><option value="midnight blue" data-hex="#191970"><option value="lilac" data-hex="#bdaaff"><option value="indigo" data-hex="#4a239f"><option value="plum" data-hex="#763176"><option value="fuschia" data-hex="#e345d0"><option value="mauve" data-hex="#d3a4bf"><option value="baby pink" data-hex="#ffcee6"><option value="magenta" data-hex="#de578b"><option value="white" data-hex="#fffefb"><option value="ice blue" data-hex="#dff1ee"><option value="light grey" data-hex="#dadad5"><option value="silver green" data-hex="#a5b7aa"><option value="silver" data-hex="#aaa7a4"><option value="grey" data-hex="#7f8687"><option value="purple grey" data-hex="#746c86"><option value="charcoal" data-hex="#4f4c50"><option value="black" data-hex="#201f20"></datalist>
+  <div class="color-rows">
+    
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#ffcee6" aria-label="Exact shade" title="Pick the exact shade" hidden>
+      <input type="hidden" name="color_hex" value="#ffcee6">
+      <input name="color_name" value="baby pink" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name" hidden>No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color" hidden>✕</button>
+    </div>
+    
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#ffffff" aria-label="Exact shade" title="Pick the exact shade" hidden>
+      <input type="hidden" name="color_hex" value="">
+      <input name="color_name" value="" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name" hidden>No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color" hidden>✕</button>
+    </div>
+    
+  </div>
+  <template>
+    <div class="color-row">
+      <input type="color" class="swatch-picker" value="#ffffff" aria-label="Exact shade" title="Pick the exact shade">
+      <input type="hidden" name="color_hex" value="">
+      <input name="color_name" placeholder="type a palette color, or a new one" aria-label="Color name" list="palette-names" autocomplete="off">
+      <span class="shade-status" aria-live="polite"></span>
+      <small class="palette-hint muted" aria-live="polite"></small>
+      <button type="button" class="outline secondary small clear-swatch" title="Remove the swatch, keep the name">No swatch</button>
+      <button type="button" class="outline secondary small remove-color" aria-label="Remove this color">✕</button>
+    </div>
+  </template>
+  
+  <p class="color-ideas" hidden>
+    <small class="muted">From your photos: click one to add it ("yours" = a shade you already use). To give a color that has no shade yet this one, click into its name first.</small>
+<span class="idea-group idea-choice"><button type="button" class="chip color-idea yours" data-name="black" data-hex="#201f20" title="Your black (#201f20), already used in your stash"><span class="swatch" style="background: #201f20"></span>black <small class="muted">yours</small></button><small class="muted idea-or">or new:</small><button type="button" class="chip color-idea" data-name="dark" data-hex="#241d27" title="A new shade: dark (#241d27)"><span class="swatch" style="background: #241d27"></span>dark</button></span>
+<span class="idea-group"><button type="button" class="chip color-idea" data-name="pinkish grey" data-hex="#e1c1b6" title="A new shade: pinkish grey (#e1c1b6)"><span class="swatch" style="background: #e1c1b6"></span>pinkish grey</button></span>
+
+  </p>
+  
+  <p class="color-ideas chosen-photo-ideas" hidden aria-live="polite"></p>
+  
+  <details class="your-shades" hidden>
+    <summary>🎨 Pick from your palette (56)</summary>
+    <small class="muted">Click a color to add it here. To add, rename or reshade palette colors, use the <a href="/munchiko-calendar/palette/">Palette</a> page.</small><br>
+    
+    <button type="button" class="chip color-idea" data-name="burgundy" data-hex="#800020" title="Add burgundy"><span class="swatch" style="background: #800020"></span>burgundy</button>
+    
+    <button type="button" class="chip color-idea" data-name="watermelon" data-hex="#fa496a" title="Add watermelon"><span class="swatch" style="background: #fa496a"></span>watermelon</button>
+    
+    <button type="button" class="chip color-idea" data-name="cardinal" data-hex="#cd2a3d" title="Add cardinal"><span class="swatch" style="background: #cd2a3d"></span>cardinal</button>
+    
+    <button type="button" class="chip color-idea" data-name="dusty pink" data-hex="#db858e" title="Add dusty pink"><span class="swatch" style="background: #db858e"></span>dusty pink</button>
+    
+    <button type="button" class="chip color-idea" data-name="red" data-hex="#fe2831" title="Add red"><span class="swatch" style="background: #fe2831"></span>red</button>
+    
+    <button type="button" class="chip color-idea" data-name="salmon" data-hex="#f17a64" title="Add salmon"><span class="swatch" style="background: #f17a64"></span>salmon</button>
+    
+    <button type="button" class="chip color-idea" data-name="clay" data-hex="#a7523d" title="Add clay"><span class="swatch" style="background: #a7523d"></span>clay</button>
+    
+    <button type="button" class="chip color-idea" data-name="peach" data-hex="#eeb295" title="Add peach"><span class="swatch" style="background: #eeb295"></span>peach</button>
+    
+    <button type="button" class="chip color-idea" data-name="chocolate" data-hex="#6b3a22" title="Add chocolate"><span class="swatch" style="background: #6b3a22"></span>chocolate</button>
+    
+    <button type="button" class="chip color-idea" data-name="burnt orange" data-hex="#cf6732" title="Add burnt orange"><span class="swatch" style="background: #cf6732"></span>burnt orange</button>
+    
+    <button type="button" class="chip color-idea" data-name="warm brown" data-hex="#8b4513" title="Add warm brown"><span class="swatch" style="background: #8b4513"></span>warm brown</button>
+    
+    <button type="button" class="chip color-idea" data-name="orange" data-hex="#ed7d1d" title="Add orange"><span class="swatch" style="background: #ed7d1d"></span>orange</button>
+    
+    <button type="button" class="chip color-idea" data-name="copper" data-hex="#b87333" title="Add copper"><span class="swatch" style="background: #b87333"></span>copper</button>
+    
+    <button type="button" class="chip color-idea" data-name="apricot" data-hex="#f9d6a7" title="Add apricot"><span class="swatch" style="background: #f9d6a7"></span>apricot</button>
+    
+    <button type="button" class="chip color-idea" data-name="mango" data-hex="#fdb202" title="Add mango"><span class="swatch" style="background: #fdb202"></span>mango</button>
+    
+    <button type="button" class="chip color-idea" data-name="taupe" data-hex="#a79975" title="Add taupe"><span class="swatch" style="background: #a79975"></span>taupe</button>
+    
+    <button type="button" class="chip color-idea" data-name="gold" data-hex="#eabd30" title="Add gold"><span class="swatch" style="background: #eabd30"></span>gold</button>
+    
+    <button type="button" class="chip color-idea" data-name="flax" data-hex="#eedc82" title="Add flax"><span class="swatch" style="background: #eedc82"></span>flax</button>
+    
+    <button type="button" class="chip color-idea" data-name="yellow" data-hex="#ffd500" title="Add yellow"><span class="swatch" style="background: #ffd500"></span>yellow</button>
+    
+    <button type="button" class="chip color-idea" data-name="cream" data-hex="#f4f1d2" title="Add cream"><span class="swatch" style="background: #f4f1d2"></span>cream</button>
+    
+    <button type="button" class="chip color-idea" data-name="electric yellow" data-hex="#feee22" title="Add electric yellow"><span class="swatch" style="background: #feee22"></span>electric yellow</button>
+    
+    <button type="button" class="chip color-idea" data-name="olive" data-hex="#819546" title="Add olive"><span class="swatch" style="background: #819546"></span>olive</button>
+    
+    <button type="button" class="chip color-idea" data-name="lime green" data-hex="#90cc5c" title="Add lime green"><span class="swatch" style="background: #90cc5c"></span>lime green</button>
+    
+    <button type="button" class="chip color-idea" data-name="tea green" data-hex="#d7e7cd" title="Add tea green"><span class="swatch" style="background: #d7e7cd"></span>tea green</button>
+    
+    <button type="button" class="chip color-idea" data-name="hunter green" data-hex="#194605" title="Add hunter green"><span class="swatch" style="background: #194605"></span>hunter green</button>
+    
+    <button type="button" class="chip color-idea" data-name="artichoke green" data-hex="#4b6f44" title="Add artichoke green"><span class="swatch" style="background: #4b6f44"></span>artichoke green</button>
+    
+    <button type="button" class="chip color-idea" data-name="celadon" data-hex="#ace1af" title="Add celadon"><span class="swatch" style="background: #ace1af"></span>celadon</button>
+    
+    <button type="button" class="chip color-idea" data-name="spring green" data-hex="#69ea82" title="Add spring green"><span class="swatch" style="background: #69ea82"></span>spring green</button>
+    
+    <button type="button" class="chip color-idea" data-name="viridian" data-hex="#70b59e" title="Add viridian"><span class="swatch" style="background: #70b59e"></span>viridian</button>
+    
+    <button type="button" class="chip color-idea" data-name="tiffany blue" data-hex="#12b7a3" title="Add tiffany blue"><span class="swatch" style="background: #12b7a3"></span>tiffany blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="teal" data-hex="#008080" title="Add teal"><span class="swatch" style="background: #008080"></span>teal</button>
+    
+    <button type="button" class="chip color-idea" data-name="turquoise" data-hex="#a8e7e8" title="Add turquoise"><span class="swatch" style="background: #a8e7e8"></span>turquoise</button>
+    
+    <button type="button" class="chip color-idea" data-name="aquamarine" data-hex="#23b7ca" title="Add aquamarine"><span class="swatch" style="background: #23b7ca"></span>aquamarine</button>
+    
+    <button type="button" class="chip color-idea" data-name="eagle green" data-hex="#004953" title="Add eagle green"><span class="swatch" style="background: #004953"></span>eagle green</button>
+    
+    <button type="button" class="chip color-idea" data-name="light blue" data-hex="#b8d6eb" title="Add light blue"><span class="swatch" style="background: #b8d6eb"></span>light blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="sapphire" data-hex="#3074b3" title="Add sapphire"><span class="swatch" style="background: #3074b3"></span>sapphire</button>
+    
+    <button type="button" class="chip color-idea" data-name="navy" data-hex="#1e3755" title="Add navy"><span class="swatch" style="background: #1e3755"></span>navy</button>
+    
+    <button type="button" class="chip color-idea" data-name="hyacinth" data-hex="#a3beff" title="Add hyacinth"><span class="swatch" style="background: #a3beff"></span>hyacinth</button>
+    
+    <button type="button" class="chip color-idea" data-name="blue" data-hex="#2554d5" title="Add blue"><span class="swatch" style="background: #2554d5"></span>blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="midnight blue" data-hex="#191970" title="Add midnight blue"><span class="swatch" style="background: #191970"></span>midnight blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="lilac" data-hex="#bdaaff" title="Add lilac"><span class="swatch" style="background: #bdaaff"></span>lilac</button>
+    
+    <button type="button" class="chip color-idea" data-name="indigo" data-hex="#4a239f" title="Add indigo"><span class="swatch" style="background: #4a239f"></span>indigo</button>
+    
+    <button type="button" class="chip color-idea" data-name="plum" data-hex="#763176" title="Add plum"><span class="swatch" style="background: #763176"></span>plum</button>
+    
+    <button type="button" class="chip color-idea" data-name="fuschia" data-hex="#e345d0" title="Add fuschia"><span class="swatch" style="background: #e345d0"></span>fuschia</button>
+    
+    <button type="button" class="chip color-idea" data-name="mauve" data-hex="#d3a4bf" title="Add mauve"><span class="swatch" style="background: #d3a4bf"></span>mauve</button>
+    
+    <button type="button" class="chip color-idea" data-name="baby pink" data-hex="#ffcee6" title="Add baby pink"><span class="swatch" style="background: #ffcee6"></span>baby pink</button>
+    
+    <button type="button" class="chip color-idea" data-name="magenta" data-hex="#de578b" title="Add magenta"><span class="swatch" style="background: #de578b"></span>magenta</button>
+    
+    <button type="button" class="chip color-idea" data-name="white" data-hex="#fffefb" title="Add white"><span class="swatch" style="background: #fffefb"></span>white</button>
+    
+    <button type="button" class="chip color-idea" data-name="ice blue" data-hex="#dff1ee" title="Add ice blue"><span class="swatch" style="background: #dff1ee"></span>ice blue</button>
+    
+    <button type="button" class="chip color-idea" data-name="light grey" data-hex="#dadad5" title="Add light grey"><span class="swatch" style="background: #dadad5"></span>light grey</button>
+    
+    <button type="button" class="chip color-idea" data-name="silver green" data-hex="#a5b7aa" title="Add silver green"><span class="swatch" style="background: #a5b7aa"></span>silver green</button>
+    
+    <button type="button" class="chip color-idea" data-name="silver" data-hex="#aaa7a4" title="Add silver"><span class="swatch" style="background: #aaa7a4"></span>silver</button>
+    
+    <button type="button" class="chip color-idea" data-name="grey" data-hex="#7f8687" title="Add grey"><span class="swatch" style="background: #7f8687"></span>grey</button>
+    
+    <button type="button" class="chip color-idea" data-name="purple grey" data-hex="#746c86" title="Add purple grey"><span class="swatch" style="background: #746c86"></span>purple grey</button>
+    
+    <button type="button" class="chip color-idea" data-name="charcoal" data-hex="#4f4c50" title="Add charcoal"><span class="swatch" style="background: #4f4c50"></span>charcoal</button>
+    
+    <button type="button" class="chip color-idea" data-name="black" data-hex="#201f20" title="Add black"><span class="swatch" style="background: #201f20"></span>black</button>
+    
+  </details>
+  
+  <button type="button" class="outline small add-color" hidden>+ Add color</button>
+</div>
+<script src="/munchiko-calendar/static/colors.js" defer></script>
+  </fieldset>
+
+  <label>Name
+    <input name="name" value="Embroidered Candy Canes - Large" required>
+  </label><p class="name-idea" data-editing="12"></p>
+
+  <div class="fabric-role">
+    <label>Matching Mochi &amp; Momo set
+      <input name="partner" value="Embroidered Candy Canes - Small" list="accessory-names" class="name-pick partner-pick" placeholder="type to search, or leave empty" autocomplete="off">
+    </label>
+    <small class="pick-hint muted" aria-live="polite"></small>
+    <div class="partner-ideas" data-editing="12"></div>
+    <datalist id="accessory-names"><option value="Baby Yoda Green Good Side" data-note="bow"><option value="Baby Yoda Navy" data-note="bow"><option value="Back to School Black" data-note="bow"><option value="Batik Pumpkin - Burgandy" data-note="bow"><option value="Black Gingham with Flair Bow" data-note="bow"><option value="Black Velvet Bow Tie" data-note="bow"><option value="Blue Sand Dollar Batik" data-note="bow"><option value="Bright Green Geometric Pattern" data-note="bow"><option value="Burgandy Velvet Large" data-note="bow"><option value="Chicago Bears Large" data-note="bow"><option value="Cinderella Blue Bow" data-note="bow"><option value="Cocktail Shrimp" data-note="costume"><option value="Dark Blue Velvet" data-note="bow"><option value="Disney Dogs Layered" data-note="bow"><option value="Disney Princess School Spread" data-note="bow"><option value="Disney Snacks Repurposed Bow Tie" data-note="bow"><option value="Embroidered Candy Canes - Small" data-note="bow"><option value="Embroidered Hearts Large" data-note="bow"><option value="Fig Small" data-note="bow"><option value="Fox on Green Bandana" data-note="scarf"><option value="Green Floral Gingham Bandana" data-note="scarf"><option value="Green Gingham Bow" data-note="bow"><option value="Halloween Glitter Spider Web Bow Tie" data-note="bow"><option value="Halloween Pink Bandana" data-note="scarf"><option value="Halloween Pink Ghosts" data-note="bow"><option value="Holiday Ornament Red &#38; Green" data-note="bow"><option value="Jellyfish Bow" data-note="bow"><option value="Lilo &#38; Stitch Watercolor" data-note="bow"><option value="Mochi&#39;s Pokemon Bow" data-note="bow"><option value="Momo Elphaba Cape" data-note="costume"><option value="Momo&#39;s Pokemon Bow" data-note="bow"><option value="Moose Bow Tie" data-note="bow"><option value="Orange Sunflower" data-note="bow"><option value="Pi Day - Pi and Pie" data-note="bow"><option value="Pi Day - Pie and Pi" data-note="bow"><option value="Pink Celebration Japanese Bow" data-note="bow"><option value="Pink Woof Bandana" data-note="scarf"><option value="Purple Celebration Bow" data-note="bow"><option value="Red &#38; Orange Celebration Japanese Large" data-note="bow"><option value="Red &#38; Orange Celebration Japanese Small" data-note="bow"><option value="Red Blue and White Small" data-note="bow"><option value="Science Bow Grey" data-note="bow"><option value="Shark-cuterie" data-note="costume"><option value="Silver Musical Instruments" data-note="bow"><option value="Small Chicago Bears" data-note="bow"><option value="Sparkly White Gemstone" data-note="bow"><option value="Stylized Autumn Leaves" data-note="bow"><option value="Tropical Mini Bow Tie" data-note="bow"><option value="Tropical Pink Fish" data-note="bow"><option value="Turtle Batik Bow" data-note="bow"><option value="Wicked Witch Hat Small" data-note="hat"><option value="Winter Gondola Bandana" data-note="scarf"><option value="Winter Gondola Pajama" data-note="costume"><option value="Yellow Pumpkin Scarf" data-note="scarf"><option value="Yellow Wheat" data-note="bow"></datalist>
+    <small>Pairing is two-way. Choosing a partner that's already in a set takes it out of that set.</small>
+  </div>
+
+  <div class="grid">
+    <fieldset>
+      <legend>Made or bought?</legend>
+      <label class="inline-check"><input type="radio" name="source" value="handmade" > Handmade</label>
+      <label class="inline-check"><input type="radio" name="source" value="bought" checked> Bought</label>
+    </fieldset>
+    <label>Brand (if bought)
+      <input name="brand" value="Foggy Dog">
+    </label>
+  </div><details class="more-details" open>
+    <summary>More details <small class="muted">first made for, description, tags, days to make, how many</small></summary>
+    <label>First made for
+      <select name="first_event">
+        <option value="" selected>—</option><option value="39" >Black Friday · Nov 27, 2026</option><option value="20" >Thanksgiving · Nov 26, 2026</option><option value="19" >Halloween · Oct 31, 2026</option><option value="38" >National Black Cat Day · Oct 27, 2026</option><option value="1" >Mochi&#39;s Birthday · Oct 15, 2026</option><option value="43" >First Day of Autumn · Sep 22, 2026</option><option value="37" >Talk Like a Pirate Day · Sep 19, 2026</option><option value="18" >Labor Day · Sep 7, 2026</option><option value="36" >National Dog Day · Aug 26, 2026</option><option value="35" >International Cat Day · Aug 8, 2026</option><option value="4" >Momo&#39;s Adoption Day · Jul 5, 2026</option><option value="17" >Independence Day · Jul 4, 2026</option><option value="42" >First Day of Summer · Jun 21, 2026</option><option value="15" >Father&#39;s Day · Jun 21, 2026</option><option value="16" >Juneteenth · Jun 19, 2026</option><option value="34" >National Donut Day · Jun 5, 2026</option><option value="14" >Memorial Day · May 25, 2026</option><option value="13" >Mother&#39;s Day · May 10, 2026</option><option value="32" >Cinco de Mayo · May 5, 2026</option><option value="31" >Star Wars Day · May 4, 2026</option><option value="33" >National Pet Week · May 3, 2026</option><option value="30" >Earth Day · Apr 22, 2026</option><option value="29" >National Pet Day · Apr 11, 2026</option><option value="12" >Easter · Apr 5, 2026</option><option value="28" >April Fools&#39; Day · Apr 1, 2026</option><option value="27" >National Puppy Day · Mar 23, 2026</option><option value="41" >First Day of Spring · Mar 20, 2026</option><option value="11" >St. Patrick&#39;s Day · Mar 17, 2026</option><option value="26" >Ides of March · Mar 15, 2026</option><option value="25" >Pi Day · Mar 14, 2026</option><option value="3" >Momo&#39;s Birthday · Mar 3, 2026</option><option value="10" >Mardi Gras · Feb 17, 2026</option><option value="7" >Lunar New Year · Feb 17, 2026</option><option value="9" >Presidents&#39; Day · Feb 16, 2026</option><option value="8" >Valentine&#39;s Day · Feb 14, 2026</option><option value="24" >Groundhog Day · Feb 2, 2026</option><option value="6" >Martin Luther King Jr. Day · Jan 19, 2026</option><option value="2" >Mochi&#39;s Adoption Day · Jan 11, 2026</option><option value="5" >New Year&#39;s Day · Jan 1, 2026</option><option value="44" >First Day of Winter · Dec 21, 2026</option><option value="21" >Christmas Eve · Dec 24, 2026</option><option value="22" >Christmas · Dec 25, 2026</option><option value="40" >Twelve Days of Christmas · Dec 25, 2026</option><option value="23" >New Year&#39;s Eve · Dec 31, 2026</option><option value="49" >New Year&#39;s Day · Jan 1, 2027</option><option value="46" >Mochi&#39;s Adoption Day · Jan 11, 2027</option><option value="50" >Martin Luther King Jr. Day · Jan 18, 2027</option><option value="68" >Groundhog Day · Feb 2, 2027</option><option value="51" >Lunar New Year · Feb 6, 2027</option><option value="54" >Mardi Gras · Feb 9, 2027</option><option value="52" >Valentine&#39;s Day · Feb 14, 2027</option><option value="53" >Presidents&#39; Day · Feb 15, 2027</option><option value="47" >Momo&#39;s Birthday · Mar 3, 2027</option><option value="69" >Pi Day · Mar 14, 2027</option><option value="70" >Ides of March · Mar 15, 2027</option><option value="55" >St. Patrick&#39;s Day · Mar 17, 2027</option><option value="85" >First Day of Spring · Mar 20, 2027</option><option value="71" >National Puppy Day · Mar 23, 2027</option><option value="56" >Easter · Mar 28, 2027</option><option value="72" >April Fools&#39; Day · Apr 1, 2027</option><option value="73" >National Pet Day · Apr 11, 2027</option><option value="74" >Earth Day · Apr 22, 2027</option><option value="77" >National Pet Week · May 2, 2027</option><option value="75" >Star Wars Day · May 4, 2027</option><option value="76" >Cinco de Mayo · May 5, 2027</option><option value="57" >Mother&#39;s Day · May 9, 2027</option><option value="58" >Memorial Day · May 31, 2027</option><option value="78" >National Donut Day · Jun 4, 2027</option><option value="60" >Juneteenth · Jun 19, 2027</option><option value="59" >Father&#39;s Day · Jun 20, 2027</option><option value="86" >First Day of Summer · Jun 21, 2027</option><option value="61" >Independence Day · Jul 4, 2027</option><option value="48" >Momo&#39;s Adoption Day · Jul 5, 2027</option><option value="79" >International Cat Day · Aug 8, 2027</option><option value="80" >National Dog Day · Aug 26, 2027</option><option value="62" >Labor Day · Sep 6, 2027</option><option value="81" >Talk Like a Pirate Day · Sep 19, 2027</option><option value="87" >First Day of Autumn · Sep 22, 2027</option><option value="45" >Mochi&#39;s Birthday · Oct 15, 2027</option><option value="82" >National Black Cat Day · Oct 27, 2027</option><option value="63" >Halloween · Oct 31, 2027</option><option value="64" >Thanksgiving · Nov 25, 2027</option><option value="83" >Black Friday · Nov 26, 2027</option><option value="88" >First Day of Winter · Dec 21, 2027</option><option value="65" >Christmas Eve · Dec 24, 2027</option><option value="66" >Christmas · Dec 25, 2027</option><option value="84" >Twelve Days of Christmas · Dec 25, 2027</option><option value="67" >New Year&#39;s Eve · Dec 31, 2027</option>
+      </select>
+    </label>
+    <label>Description
+      <textarea name="description" rows="2" placeholder="Anything the choices don't say: how it looks, its quirks">Foggy Dog Bow with Embroidered Candy Canes on Light Pink</textarea>
+    </label>
+    <label>Tags
+      <input name="tags" value="" placeholder="batik, japanese">
+      <small>Separate with commas. Used to filter the list and to suggest this for holidays. Its fabrics' keywords count as tags too.</small>
+    </label>
+    <div class="grid">
+      <label>Days to make
+        <input name="make_days" type="number" min="1" value="" placeholder="default for its kind">
+      </label>
+      <label>How many
+        <input name="quantity" type="number" min="1" value="1">
+        <small>Two lets both pets wear it in the same post. Not made yet? How many you'll make.</small>
+      </label>
+    </div>
+  </details>
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="/munchiko-calendar/accessories/" role="button" class="secondary outline">Cancel</a>
+  </div>
+</form>
+
+
+
+
+  
+  <form method="post" action="/munchiko-calendar/accessories/12/delete/" onsubmit="return confirm('Delete this accessory?')">
+    <button type="submit" class="danger outline">Delete accessory</button>
+  </form>
+  
+
+
+  </main>
+  <a href="#top" class="back-to-top hidden" aria-label="Back to top">↑ Top</a>
+  <script src="/munchiko-calendar/static/page.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* Added to every page of the static snapshot (tools/snapshot.py). */
+.snapshot-banner {
+  background: #fff3cd;
+  color: #5c4400;
+  border-bottom: 1px solid #e6d38a;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+.snapshot-banner a { color: inherit; text-decoration: underline; }
+.snapshot-note {
+  display: block;
+  margin: 0.5rem 0;
+  color: #8a5a00;
+  font-size: 0.875rem;
+}

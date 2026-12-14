@@ -1,0 +1,564 @@
+/* Munchiko Calendar styles, on top of Pico CSS.
+   Colors are variables so dark mode only has to swap the palette. */
+
+:root {
+  --mc-holiday: #fde2e4;
+  --mc-notable: #fff1c1;
+  --mc-seasonal: #dcf2dc;
+  --mc-outing: #dbeafe;
+  --mc-task: #ede9fe;
+  --mc-shoot: #fce7f3;
+  --mc-post: #c7f0e5;
+  --mc-overdue: #dc2626;
+  --mc-text: #1f2937;
+  --mc-muted-bg: rgba(127, 127, 127, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mc-holiday: #5b2a31;
+    --mc-notable: #57491b;
+    --mc-seasonal: #23452a;
+    --mc-outing: #1e3a5f;
+    --mc-task: #3b3263;
+    --mc-shoot: #5a2848;
+    --mc-post: #1d4d44;
+    --mc-overdue: #f87171;
+    --mc-text: #f3f4f6;
+  }
+}
+
+.brand { font-weight: 700; }
+
+/* Month header: ◀ October 2026 ▶ */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.month-nav h2 { margin: 0; text-align: center; }
+
+.agenda ul { margin-bottom: 0; }
+
+/* The grid. On narrow screens it scrolls sideways instead of squashing. */
+.calendar-scroll { overflow-x: auto; }
+table.calendar {
+  table-layout: fixed;
+  min-width: 46rem;
+}
+table.calendar th { text-align: center; }
+table.calendar td {
+  vertical-align: top;
+  height: 7rem;
+  padding: 0.25rem;
+}
+table.calendar td.other-month { opacity: 0.45; }
+table.calendar td.today { box-shadow: inset 0 0 0 2px var(--pico-primary); }
+.day-number { font-weight: 600; font-size: 0.85rem; }
+
+/* One colored line per holiday or task. */
+.entry {
+  margin-top: 0.15rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--mc-text);
+  text-decoration: none;
+  /* Wrap long names onto a second line, then cut off with "…". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+a.entry:hover { filter: brightness(0.95); text-decoration: underline; }
+.entry.holiday { background: var(--mc-holiday); }
+.entry.notable { background: var(--mc-notable); }
+.entry.seasonal { background: var(--mc-seasonal); }
+.entry.outing { background: var(--mc-outing); }
+.entry.task-fabric,
+.entry.task-order,
+.entry.task-make,
+.entry.task-backdrop { background: var(--mc-task); }
+.entry.task-shoot { background: var(--mc-shoot); }
+.entry.post { background: var(--mc-post); font-weight: 600; }
+.entry.overdue { outline: 2px solid var(--mc-overdue); background: var(--mc-muted-bg); }
+
+.legend .entry { display: inline-block; margin-right: 0.3rem; }
+
+/* Status badges on the post pages. */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: var(--mc-muted-bg);
+}
+.badge.good, .badge.upcoming { background: var(--mc-seasonal); color: var(--mc-text); }
+.badge.warn, .badge.active { background: var(--mc-notable); color: var(--mc-text); }
+.badge.bad, .badge.overdue { background: var(--mc-overdue); color: #fff; }
+.badge.done { opacity: 0.7; }
+/* A post needs more copies of an accessory than there are. */
+.shortage { color: var(--mc-overdue); }
+.overdue a, li.overdue { color: var(--mc-overdue); }
+.notice.bad { color: var(--mc-overdue); font-weight: 600; }
+.notice.good { font-weight: 600; }
+/* Shades page: one radio per shade in a group. */
+/* Columns: merge box, keep radio, chip, details (which may wrap). */
+.shade-choice, .shade-head {
+  display: grid;
+  grid-template-columns: 3rem 3rem auto 1fr;
+  align-items: center;
+  column-gap: 0.4rem;
+}
+.shade-choice { margin-bottom: 0.4rem; }
+.shade-choice input[type="radio"], .shade-choice input[type="checkbox"] { margin: 0 auto; }
+.shade-head { margin-bottom: 0.2rem; }
+.shade-head small { text-align: center; font-size: 0.7rem; }
+.shade-head input.toggle-all { margin: 0 auto 0.15rem; }
+.shade-group header { margin-bottom: 0.75rem; }
+.shade-group .similar-label { margin: 0.6rem 0 0.2rem; }
+.shade-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin-top: 0.75rem; }
+.shade-actions label { flex: 1 1 12rem; margin: 0; }
+.shade-actions input { margin-bottom: 0; }
+.shade-actions button { width: auto; margin: 0; }
+/* Merge preview: the colors that change. */
+.merged-chip .chip { outline: 2px solid var(--pico-primary); font-weight: 600; }
+
+table.timeline tr.done td { opacity: 0.6; }
+
+/* Lists and forms (M4b). */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.table-scroll { overflow-x: auto; }
+.muted { color: var(--pico-muted-color); }
+.nowrap { white-space: nowrap; }
+.chip {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--mc-muted-bg);
+}
+form.inline { display: inline; margin: 0; }
+button.small, [role="button"].small {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  margin: 0 0 0 0.3rem;
+  width: auto;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.filters select, .filters button { margin-bottom: 0; width: auto; }
+.inline-check { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 1.25rem; }
+.form-actions { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 2rem; }
+.form-actions > * { margin: 0; }
+.form-actions button, .form-actions [role="button"] { width: auto; }
+.form-errors { border-left: 4px solid var(--mc-overdue); }
+.form-errors ul { margin: 0; }
+.form-errors li { color: var(--mc-overdue); }
+button.danger { --pico-color: var(--mc-overdue); border-color: var(--mc-overdue); color: var(--mc-overdue); width: auto; }
+
+/* Events and post forms (M4c). */
+.entry.inline-entry { display: inline-block; font-size: 0.8rem; }
+a.plain { color: inherit; text-decoration: none; }
+a.plain:hover { text-decoration: underline; }
+
+/* "Can't delete yet" box: the chain of what's in the way. */
+.blockers { border-left: 4px solid var(--mc-notable); }
+.blocker-chain { padding-left: 0; }
+.blocker-chain li { list-style: none; }
+.blocker-chain li.depth-1 { margin-left: 1.5rem; }
+.blocker-chain li.depth-1::before { content: "↳ "; color: var(--pico-muted-color); }
+.start-here a { margin: 0.2rem 0.4rem 0.2rem 0; }
+
+/* "Ideas for ..." suggestions box (M5b). */
+.ideas { border-left: 4px solid var(--mc-seasonal); }
+.ideas ul { margin-bottom: 0; }
+.ideas li { margin-bottom: 0.4rem; }
+.ideas .late { color: var(--mc-overdue); }
+
+/* Color swatches (M6a). */
+.chip .swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.3em;
+  border-radius: 50%;
+  vertical-align: -0.05em;
+  /* A thin ring so white and very light shades still show up. */
+  box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.5);
+}
+.color-row {
+  display: flex;
+  flex-wrap: wrap; /* so name suggestions get their own line */
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.color-row > * { margin: 0; }
+.color-row input[name="color_name"] { flex: 1; }
+.color-row .swatch-picker {
+  flex: none;
+  width: 3rem;
+  padding: 0.15rem;
+}
+/* Nothing picked yet: faded, with a dashed outline. */
+.color-row .swatch-picker.unset { opacity: 0.35; border-style: dashed; }
+/* A palette color's shade, locked (change it on the Palette page): shown at
+   full strength, since browsers fade disabled inputs. */
+.color-row .swatch-picker:disabled { opacity: 1; cursor: default; }
+.color-list .add-color { margin: 0 0 1rem 0; }
+
+/* Photos (M6b). */
+.photos { margin-bottom: 2rem; }
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.photo-grid figure { margin: 0; text-align: center; }
+.photo-grid img {
+  display: block;
+  width: 10rem;
+  height: 10rem;
+  /* Fill the square without stretching; the full photo is one click away. */
+  object-fit: cover;
+  border-radius: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+.photo-grid form { margin: 0; }
+.photos .upload { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.25rem; }
+.photos .upload > * { margin: 0; }
+.photos .upload input[type="file"] { flex: 1; min-width: 0; }
+.photos .upload button { width: auto; white-space: nowrap; }
+/* Small square thumbnail beside the name in list tables. */
+.name-cell { display: inline-flex; align-items: center; gap: 0.5rem; }
+img.thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  flex: none;
+}
+
+/* "From your photos" color chips (M6d). */
+.color-ideas { margin-bottom: 0.75rem; }
+button.color-idea {
+  width: auto;
+  margin: 0 0.3rem 0.3rem 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--pico-muted-border-color);
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+button.color-idea:hover { border-color: var(--pico-primary); }
+button.color-idea:disabled { opacity: 0.45; cursor: default; }
+
+/* Post ideas (M8a). */
+.head-actions { display: flex; gap: 0.75rem; }
+.head-actions [role="button"] { margin: 0; }
+.idea-readiness { border-left: 4px solid var(--mc-outing); }
+.idea-readiness table { margin-bottom: 1rem; }
+.idea-readiness form.schedule { display: flex; gap: 0.75rem; align-items: flex-end; margin-bottom: 0.25rem; }
+.idea-readiness form.schedule label { margin: 0; }
+.idea-readiness form.schedule input { margin-bottom: 0; }
+.idea-readiness form.schedule button { width: auto; margin: 0; }
+
+/* Series (M8b). */
+.series-note { border-left: 4px solid var(--mc-shoot); padding-left: 0.75rem; }
+.series-posts { padding-left: 1rem; }
+.series-posts li { margin-bottom: 0.4rem; }
+
+/* Photos chosen but not saved yet (M9a). */
+.photo-preview figcaption { font-size: 0.75rem; color: var(--pico-muted-color); }
+.photo-preview .no-preview {
+  width: 10rem; height: 10rem; border-radius: 0.4rem;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 0.5rem; font-size: 0.8rem; word-break: break-all;
+  background: var(--mc-muted-bg);
+}
+
+/* Color naming and reuse (M9b). */
+/* A <span>, not a <small>: Pico makes a <small> right after an input a
+   full-width help line, which squeezed the name box to nothing. */
+.color-row .shade-status { flex: none; color: var(--pico-ins-color, #2e7d32); font-size: 0.8rem; }
+.color-row input[name="color_name"].suggested { font-style: italic; }
+.your-shades { margin: 0 0 0.75rem 0; }
+.your-shades summary { cursor: pointer; }
+
+/* "Need to buy it", shown under a fabric box when the name is a new fabric. */
+.new-fabric[hidden] { display: none; }
+/* Name boxes (fabrics, partner): the hint line under the box. */
+.fabric-role label { margin-bottom: 0.2rem; }
+.pick-hint { display: block; min-height: 1.2em; margin-bottom: 0.3rem; }
+.pick-hint.pick-new { color: var(--pico-primary); }
+.pick-hint.pick-unknown { color: var(--mc-overdue); }
+
+/* Above the fabric and accessory lists: filters on the left, Table | Grid on the right. */
+.browse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.browse-bar .filters { margin: 0; }
+.view-switch { display: flex; }
+.view-switch a {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--pico-muted-border-color);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.view-switch a:first-child { border-radius: 0.4rem 0 0 0.4rem; }
+.view-switch a:last-child { border-radius: 0 0.4rem 0.4rem 0; border-left: none; }
+.view-switch a[aria-current] {
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  border-color: var(--pico-primary-background);
+}
+
+/* Grid view: a card per item, photo on top. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+/* S / M / L card sizes (medium is the default above). */
+.card-grid.size-small { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.6rem; }
+.card-grid.size-small .card-body { font-size: 0.8rem; }
+/* Small cards skip the tag line, so a row of them stays short. */
+.card-grid.size-small .card-tags { display: none; }
+/* ...and show colors as dots only (a color with no picked shade keeps its
+   name). The table views do the same; the name is the chip's hover title. */
+.card-grid.size-small .chip:has(.swatch) .chip-name,
+.color-dots .chip:has(.swatch) .chip-name { display: none; }
+.card-grid.size-small .chip:has(.swatch),
+.color-dots .chip:has(.swatch) { padding: 0.15rem; }
+.card-grid.size-small .chip:has(.swatch) .swatch,
+.color-dots .chip:has(.swatch) .swatch { margin: 0; }
+.color-dots { display: flex; flex-wrap: wrap; gap: 0.15rem; align-items: center; max-width: 9rem; }
+.color-dots .swatch { width: 1rem; height: 1rem; }
+.card-grid.size-large { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+@media (max-width: 30rem) {
+  /* Two narrower cards side by side on a phone. */
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .card-grid.size-small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card-grid.size-large { grid-template-columns: minmax(0, 1fr); }
+}
+.item-card { margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.card-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Every photo cropped to a square, so cards line up. Without overflow
+     hidden, a tall photo stretches the box past its aspect ratio. */
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--mc-muted-bg);
+  color: var(--pico-muted-color);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.card-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-body { padding: 0.6rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+.card-body .card-name { font-weight: 600; line-height: 1.25; }
+.card-body .card-meta { font-size: 0.8rem; color: var(--pico-muted-color); }
+.card-colors { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.card-body form, .card-body .card-actions { margin-top: auto; }
+.card-body button.small { margin-left: 0; }
+
+/* Post form: the "Outfits" and "Pieces" headings inside a pet's fieldset. */
+.outfit-heading { margin: 0.5rem 0 0.25rem; }
+/* Post page: "The Glinda outfit has a new piece..." with its two buttons. */
+.outfit-offer { margin: 0.75rem 0 0; }
+.outfit-offer p { margin-bottom: 0.4rem; }
+.outfit-offer button { width: auto; margin: 0 0.4rem 0 0; }
+
+/* "↑ Top": fixed in the corner; page.js hides it near the top of the page. */
+.back-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 2rem;
+  background: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  font-size: 0.85rem;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  transition: opacity 0.2s;
+}
+.back-to-top.hidden { opacity: 0; pointer-events: none; }
+
+/* Name suggestions under a color row: "Suggested: peach · salmon". */
+.name-suggestions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: -0.25rem 0 0.4rem; }
+.name-suggestions[hidden] { display: none; }
+.name-suggestions .name-choice { width: auto; margin: 0; padding: 0.1rem 0.5rem; }
+
+/* Photo color ideas: one of your shades, and "or new:" before an alternative. */
+.color-idea.yours { border: 1px solid var(--pico-primary-border); }
+.idea-or { margin: 0 0.2rem 0 0.1rem; }
+.idea-group { display: inline-block; margin: 0 0.25rem 0.25rem 0; }
+/* "your red · or new: dark red" is one choice: keep it together, framed. */
+.idea-choice { padding: 0.1rem 0.35rem; border: 1px dashed var(--pico-muted-border-color); border-radius: 1rem; white-space: nowrap; }
+
+/* Accessory list: its fabrics as small photos (name and role on hover). */
+.fabric-thumbs { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.fabric-thumbs a { text-decoration: none; }
+img.thumb.fabric-thumb { width: 2.25rem; height: 2.25rem; }
+.fabric-name-chip { font-size: 0.75rem; white-space: normal; }
+
+/* Partner ideas under the matching-set box. */
+.partner-ideas[hidden], .name-idea[hidden] { display: none; }
+.name-idea { margin: -0.5rem 0 1rem; }
+.partner-idea-list { list-style: none; padding: 0; margin: 0.2rem 0 0.5rem; }
+.partner-idea-list li { list-style: none; margin-bottom: 0.25rem; }
+/* Same look as the color-idea chips: Pico's button styles would make the
+   text white on the pale chip. */
+button.partner-idea {
+  width: auto;
+  margin: 0 0.3rem 0 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--pico-muted-border-color);
+  background: var(--mc-muted-bg);
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+button.partner-idea:hover { border-color: var(--pico-primary); }
+
+/* Palette page. */
+.palette-table td { vertical-align: top; }
+.palette-actions summary { cursor: pointer; }
+.palette-edit { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; margin: 0.5rem 0; }
+.palette-edit label { margin: 0; }
+.palette-edit input[type="color"] { width: 3rem; height: 2.4rem; padding: 0.1rem; margin: 0; }
+.palette-edit input:not([type="color"]):not([type="checkbox"]) { margin: 0; }
+.palette-edit button { width: auto; margin: 0; }
+.palette-add { margin-bottom: 1rem; }
+.palette-add summary { width: auto; display: inline-block; }
+
+/* Palette page: colors that are hard to tell apart. */
+.close-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; }
+.close-pair [role="button"], .close-pair button { width: auto; margin: 0; }
+
+/* Palette page: the count line with "Keep all current names", and the small
+   "keep my name" button after a hint. */
+.palette-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem; }
+.palette-count button { width: auto; margin: 0; }
+button.link-button {
+  width: auto; margin: 0 0 0 0.3rem; padding: 0; border: none; background: none;
+  color: var(--pico-primary); font-size: 0.8rem; text-decoration: underline; cursor: pointer;
+}
+
+/* Accessory form: the rarely used fields fold away; buttons to make the
+   other pet's version sit under the heading. */
+.more-details { margin-bottom: var(--pico-spacing); }
+.more-details > summary small { font-weight: normal; margin-left: 0.5rem; }
+.other-versions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.other-versions [role="button"] { width: auto; padding: 0.35rem 0.8rem; }
+
+/* The tidy page: one card per accessory, photo beside its suggestions. */
+.tidy-card { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; align-items: start; }
+.tidy-photo { width: 5rem; height: 5rem; border-radius: var(--pico-border-radius); overflow: hidden; background: var(--pico-muted-border-color); }
+.tidy-photo img { width: 100%; height: 100%; object-fit: cover; }
+.tidy-name { margin-bottom: 0.25rem; }
+.tidy-name a { font-size: 0.85em; margin-left: 0.5rem; }
+.tidy-description { font-size: 0.9em; margin-bottom: 0.5rem; }
+.tidy-description mark { padding: 0 0.1em; }
+.tidy-item { display: block; margin-bottom: 0.25rem; }
+.tidy-item small { margin-left: 0.25rem; }
+/* Save stays in reach while scrolling a long list. */
+.tidy-save { position: sticky; bottom: 0; background: var(--pico-background-color); padding: 0.75rem 0; margin-bottom: 0; border-top: 1px solid var(--pico-muted-border-color); }
+
+/* Ideas box: a small photo beside each suggestion, to recognise it at a
+   glance. The photo links to the item too (hidden from screen readers and
+   tab order, since the name beside it is the same link). */
+.idea-list { list-style: none; padding-left: 0; }
+.idea-list li { display: flex; gap: 0.75rem; align-items: center; list-style: none; }
+.idea-thumb { flex: none; width: 3rem; height: 3rem; border-radius: var(--pico-border-radius); overflow: hidden; background: var(--pico-muted-border-color); }
+.idea-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Calendar: the to-do box, and the "nothing planned" nudge beside it on wide
+   screens (stacked on narrow ones). */
+.top-boxes.with-nudge { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pico-spacing); align-items: start; }
+@media (max-width: 768px) { .top-boxes.with-nudge { grid-template-columns: 1fr; } }
+.nudge { border-left: 4px solid var(--mc-seasonal); }
+.nudge ul { margin-bottom: 0; }
+.nudge li { margin-bottom: 0.4rem; }
+.nudge-actions form { margin-left: 0.5rem; }
+
+/* A post's or series' setup: done steps (with Undo) and buttons to mark the rest. */
+.setup-line { margin-bottom: 0.5rem; }
+.setup-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+
+/* Polish before the portfolio snapshot (2026-12). */
+
+/* Button rows: Pico gives buttons in forms a bottom margin, which made a
+   row of "Edit" (a link) and form buttons sit at different heights. */
+.form-actions form, .form-actions button { margin-bottom: 0; }
+
+/* Smaller filter selects, so a page's filters fit on one line. */
+.filters { gap: 0.5rem; }
+.filters select { padding: 0.45rem 2.2rem 0.45rem 0.7rem; font-size: 0.9rem; }
+.filters button { padding: 0.45rem 0.9rem; font-size: 0.9rem; }
+
+/* Accessory table: names get room, the status button wraps under its badge,
+   tighter cells, so all six columns fit a laptop screen. */
+.accessory-table th, .accessory-table td { padding: 0.5rem 0.6rem; }
+.accessory-table .name-cell { min-width: 10rem; }
+.accessory-table .status-cell form { display: block; margin-top: 0.3rem; }
+.kind-cell { min-width: 9.5rem; }
+.tags-cell { min-width: 7rem; }
+
+/* The calendar nudge's "Plan a post · Skip" sits on the line. */
+.nudge-actions { display: inline-flex; gap: 0.5rem; align-items: baseline; margin-left: 0.5rem; font-size: 0.85em; }
+.nudge-actions form { margin: 0; }
+
+/* Phones: the six-link menu wraps instead of making every page wider than
+   the screen, and the month arrows shrink. */
+@media (max-width: 768px) {
+  body > header nav { flex-wrap: wrap; }
+  nav ul { flex-wrap: wrap; }
+  .month-nav a[role="button"] { padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+  .month-nav h2 { font-size: 1.4rem; }
+}
+
+/* Fabric form, "Looks good with": tiles with a photo (or color dots). */
+.pair-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem; }
+.pair-tile { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.5rem; border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius); margin: 0; cursor: pointer; }
+.pair-tile[hidden] { display: none; }
+.pair-tile:has(input:checked) { border-color: var(--pico-primary); background: var(--pico-primary-background, transparent); background: color-mix(in srgb, var(--pico-primary) 8%, transparent); }
+.pair-tile input { margin: 0; flex: none; }
+.pair-thumb { flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--pico-border-radius); overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--pico-muted-border-color); }
+.pair-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pair-thumb .color-dots { flex-wrap: wrap; justify-content: center; }
+.pair-text { display: flex; flex-direction: column; line-height: 1.25; font-size: 0.92rem; }
+.pair-text small { font-size: 0.78rem; }
+.pair-heading { margin: 0.25rem 0 0.4rem; font-weight: 600; }
+.pair-heading small { font-weight: normal; margin-left: 0.4rem; }
+.pair-all > summary { margin-bottom: 0.5rem; }
+.item-search { margin-bottom: 0.6rem; }
+
+/* Post form, what each pet wears: pieces with photos, the rest folded by kind. */
+.piece-heading { margin: 0.5rem 0 0.3rem; font-weight: 600; font-size: 0.95rem; }
+.piece-box { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.3rem; }
+.piece-box[hidden] { display: none; }
+.piece-box input { margin: 0; flex: none; }
+.piece-thumb { flex: none; width: 2rem; height: 2rem; border-radius: var(--pico-border-radius); overflow: hidden; background: var(--pico-muted-border-color); }
+.piece-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.piece-group { margin-bottom: 0.4rem; }
+.piece-group > summary { font-size: 0.95rem; }
