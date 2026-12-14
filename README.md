@@ -9,14 +9,21 @@ makes sure the content is *ready on time*. Given a target post date, it works
 backward to tell you when to buy fabric, make each bow, build the backdrop and
 take the photos, and it suggests what to wear from what's already in the stash.
 
+**Live demo (read-only snapshot):** https://katianawieser.github.io/munchiko-calendar/
+These are the real app's pages with the account's real stash, saved as static
+files on December 14, 2026; forms are shown but don't save
+([how it's made](#read-only-demo-snapshot)).
+
 **Highlights**
 
 - **Backward planning:** each post becomes a dated prep timeline (buy fabric →
   make bow → build backdrop → photo shoot → publish), with the critical path
   and slack, on a month calendar with a "to do today" box. **Done** buttons
-  mark a bow made or fabric bought, and the task disappears.
+  mark a bow made, fabric bought, the backdrop ready or the shoot done (also
+  early), and the task disappears.
 - **Flexible posts:** ideas without a date, and **series**: several posts from
-  one setup and photo shoot, each published on its own day.
+  one setup and photo shoot, each published on its own day, or throwbacks
+  that reuse photos from before (no backdrop or shoot to plan).
 - **Suggestions with reasons:** "for Christmas, consider Holiday Ornament
   Red & Green: green, red · ready to wear", plus likely **matching partners**
   for a bow (checked against the real sets: the right partner came first for
@@ -28,7 +35,8 @@ take the photos, and it suggests what to wear from what's already in the stash.
 - **Photos and real colors:** upload photos (HEIC and AVIF converted on a Mac)
   and take the main colors straight from them, matched to the palette.
 - **Outfits and inventory:** pieces worn together (Glinda's crown, dress and
-  wand), how many of each you own, and type-to-search pickers for long lists.
+  wand), how many of each you own, and long lists that put what's chosen and
+  what's likely first, with a search box for the rest.
 - **Quick accessory entry:** size, which pet it's for, bow shape and how it
   attaches are picked, not typed; a suggested name from the main fabric, kind
   and size; **"+ Make Momo's version"** copies a bow for the other pet; and a
@@ -40,7 +48,7 @@ take the photos, and it suggests what to wear from what's already in the stash.
 **Built with** Rust · Axum · SQLite (sqlx, migrations) · Askama server-rendered
 templates · Pico CSS · a few small optional scripts (the logic stays in Rust) ·
 the `image` crate.
-293 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
+301 tests. Design decisions and trade-offs: **[docs/DESIGN.md](docs/DESIGN.md)**.
 
 ## Quick start
 
@@ -296,7 +304,7 @@ out by the planner itself.
 | **Accessory** (bow / scarf / costume / hat / prop) | name, description, tags, colors, fabrics (main/middle/accent), handmade or bought (brand), status (idea → in progress → ready), how many, matching pair, size, made for, first made for (an event), shape (bows: bow tie / sailor bow), attaches with |
 | **Outfit** | name, notes, pieces (accessories; a piece can be in several outfits); status worked out from its pieces |
 | **Event** | name, description, type, start/end date, keywords |
-| **Post plan** | title, event (optional), post date (none = an idea), series (optional), who wears what, outfits chosen per pet (and which pieces they had then), backdrop idea |
+| **Post plan** | title, event (optional), post date (none = an idea), series (optional), who wears what, outfits chosen per pet (and which pieces they had then), backdrop idea, progress (backdrop ready on, shot on, or photos from before) |
 | **Series** | title, shared backdrop, notes; its posts share one setup and shoot |
 | **Photo** | belongs to one fabric, accessory, outfit or post plan; image type |
 
@@ -334,7 +342,7 @@ when the app starts.
 | `accessory_fabrics` | which fabrics each accessory uses, as main / middle / accent |
 | `events` | holidays, notable days, seasons, outings (optional end date); holiday rows remember which file entry and year they came from |
 | `post_plans` | a planned post or idea (needs a title or an event; no date = an idea); optionally part of a series |
-| `series` | posts from one shared setup and photo shoot; deleting one keeps its posts |
+| `series` | posts from one shared setup and photo shoot (with its own progress dates); deleting one keeps its posts |
 | `looks` | which pet wears which accessory in a post |
 | `photos` | which item each photo belongs to (exactly one), and its image type; the image files are in the `photos/` folder, named by id |
 | `declined_details` | details the Fill in details page shouldn't suggest again |
@@ -422,9 +430,33 @@ Settings (all optional environment variables):
 - [ ] **M18**: Series and progress (from the third round of real-use notes)
   - [x] **M18a**: mark the backdrop ready and the photo shoot done (also early, with undo); posts and series that use photos from before (throwbacks) get no backdrop or shoot
   - [ ] **M18b**: series kinds (shared shoot, separate shoots, old photos); split a shared post into Mochi and Momo solo posts; dates relative to the event
-  - [ ] **M18c**: a calendar to pick a post's date
+  - [ ] **M18c**: a calendar to pick a post's date- [x] **Polish for the demo**: phone layout, a narrower accessories table, fabric "Looks good with" as chosen + likely matches + search, a post's pieces as wearing + ideas + folded by kind; a read-only snapshot on GitHub Pages (`tools/snapshot.py`)
 
 Ideas for later: outfits in suggestions.
+
+## Read-only demo snapshot
+
+The live demo is the real app's HTML, saved as files, because GitHub Pages
+can only serve files. `tools/snapshot.py` (Python, standard library only)
+visits the app running on a **copy** of the database and saves every page it
+can reach by a plain link; it never submits a form, so a crawl can't change
+anything. Along the way it:
+
+- rewrites links to work under `/munchiko-calendar/`, and gives each link
+  with a query (`?view=grid`) its own folder, since a static host ignores queries;
+- copies photo thumbnails only (the originals are hundreds of MB);
+- adds a "read-only snapshot" banner and a small script that stops form
+  submits with a note instead of a broken page.
+
+Filters, name and partner suggestions, and colors from a new photo need the
+server, so they don't work in the snapshot. Before publishing, every piece of
+free text and every photo was reviewed, and one post was left out.
+
+```bash
+# start the app on a copy, then:
+python3 tools/snapshot.py http://127.0.0.1:3077 site --date "December 14, 2026" --month 2026-12
+# commit the contents of site/ to the gh-pages branch and push
+```
 
 ## Project layout
 
@@ -432,6 +464,8 @@ Ideas for later: outfits in suggestions.
 data/
   holidays.toml    the editable holidays list
   color_names.txt  color names (xkcd survey, CC0) for suggestions
+tools/
+  snapshot.py    exports the static, read-only demo (see above)
 docs/
   DESIGN.md      design decisions and trade-offs
   screenshots/

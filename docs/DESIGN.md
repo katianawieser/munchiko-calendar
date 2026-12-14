@@ -75,6 +75,13 @@ rules, or adding plural matching, never touched SQL or HTML.
   simply stops producing the task. There's no to-do list to fall out of step
   with the inventory. "Bought it" *sets* in-stock rather than toggling it, so a
   double click or an old tab can't put the fabric back on the shopping list.
+- **Progress is recorded on the post, and the planner reads it.** "Backdrop
+  ready" and "Shot it" store a date on the post (or on the series, which shares
+  one setup), and a throwback post is marked "photos from before". The planner
+  then leaves those tasks out: once photos exist, only publishing is left.
+  Progress has its own small routes, separate from the post form, so saving the
+  form can never quietly undo it. A series' publish day that has passed counts
+  as done, not late.
 - **Outfits are copied into a post, not referenced.** Choosing "Glinda" ticks
   its crown, dress and wand in the post, and any piece can be unticked for that
   post. Editing the outfit later doesn't silently change planned posts. The
@@ -109,6 +116,13 @@ after a real match**, so a ready bow never gets suggested just for being ready.
   a bonus. Run against the real sets, the true partner came first for 22 of
   24; the two misses have nothing in common to go on. Fabric links alone would
   have missed a quarter of the sets.
+- **"Looks good with" fabrics, measured the same way.** The fabric form listed
+  77 checkboxes. On the 37 real pairings, 89% of paired fabrics share a color
+  or a tag, against 33% of random pairs, so ideas score shared tags and name
+  words (2 each) above shared colors (1), and need at least 2 points: one
+  shared color alone is noise. The real partner lands in the top 8 for 62 of
+  74. The form now shows chosen fabrics first, then those likely matches with
+  their reasons, then a search box over the rest.
 
 ## Holidays: an editable file, not an API
 
@@ -130,7 +144,7 @@ Thanksgiving + 1).
 ## Storage: SQLite with migrations, and rules in the schema
 
 - **SQLite** fits a single-user local app: one file, no server, easy to back
-  up. **Numbered migrations** (`migrations/0001…0020`) run on startup.
+  up. **Numbered migrations** (`migrations/0001…0021`) run on startup.
 Migrations that rebuild a table or move existing data are tested from an
 older database version, and every one was run on a copy of the real database
 first.
@@ -216,6 +230,12 @@ compared every row of a copy of my real data before and after. I kept the
   in the real data turned out to be unique, which I checked first. A hint under
   the box ("✓ one of your fabrics" / "+ new fabric") stops a typo from quietly
   creating a fabric.
+- **Long checkbox lists: chosen first, likely next, the rest folded.** A
+  post's pieces (56 per pet) start with what each pet is wearing, then the
+  event's ideas, then the rest in a fold per kind. One generic search script
+  serves both this list and the fabric pairings (it filters items, opens folds
+  with a match and says when nothing matches). The checkboxes and field names
+  are unchanged, so saving didn't change at all.
 - One subtlety: a browser color input can't be blank (it always holds a
   color), so the picked shade is copied into a hidden field that stays empty
   until a shade is really chosen.
@@ -445,6 +465,38 @@ user to review.
   leave awkward sentences; the page highlights what's now repeated and links
   to the edit page instead.
 
+## A read-only demo on GitHub Pages
+
+For interviews the app needed a link people can open. Hosting the server would
+mean a machine to pay for and, because there's no login, either exposing the
+real data to edits or building authentication. The app is already
+server-rendered HTML, so a **static snapshot** gives the real pages for free:
+`tools/snapshot.py` (standard-library Python) visits the app running on a
+copy of the database, follows only GET links (so a crawl can't change data),
+and saves each page as a file.
+
+The details that made it work on a static host:
+
+- **Sub-path:** GitHub Pages serves a project at `/munchiko-calendar/`, so
+  every absolute link (`/posts/3`) is rewritten. Attribute values are
+  unescaped before rewriting and escaped again after, since Askama writes `&`
+  as `&#38;`.
+- **Queries:** a static host ignores `?view=grid`, so each link with a query
+  gets its own folder (readable text plus a short hash, so two queries can't
+  collide), and `.nojekyll` stops Pages from hiding folders that start with `_`.
+- **Photos:** only thumbnails are published (26 MB instead of 377 MB), and
+  links to a full-size photo point at its thumbnail. Thumbnails are re-encoded
+  by the app, so they carry no EXIF data such as location.
+- **Forms:** shown, because they're part of the demo, but a small script stops
+  submits (including the photo upload's scripted `form.submit()`, which skips
+  the submit event) and says it's a snapshot.
+- **Privacy:** before publishing, every piece of free text and every photo
+  was listed for review; one post was left out of the snapshot's copy.
+
+Checks: every one of the ~27,000 internal links resolves (except the
+calendar's two outermost month arrows), and once live, all 566 files were
+fetched from Pages and the site was clicked through in Firefox.
+
 ## Performance: measure first
 
 Pages with photos first took ~0.9 s in a debug build. Timing showed a
@@ -472,6 +524,9 @@ output (the existing tests guarded the refactor).
   depend on the date; photo tests use temporary folders.
 - **Platform-dependent tests** (the HEIC conversion) skip themselves where
   `sips` isn't available, and a separate test covers the fallback.
+- **A crawl of every page** on a copy of the real data (345 pages: status
+  codes, response times, broken links, block elements inside inline ones)
+  found no errors before the demo polish; the slowest page took 0.13 s.
 - **Beyond `cargo test`:** every schema change was tried on a *copy* of the
   real database first, comparing the data before and after (for the palette,
   every color, position by position).
@@ -483,8 +538,10 @@ output (the existing tests guarded the refactor).
   off for the test. These checks caught bugs the Rust tests couldn't: a
   palette chip that changed the wrong row's shade, locked color swatches drawn
   faded (browsers dim disabled inputs, and the dot *was* the color), suggestion
-  buttons with white text on a pale background, and a back-to-top button that
-  visibly faded out on every page load.
+  buttons with white text on a pale background, a back-to-top button that
+  visibly faded out on every page load, and a `<form>` written inside a `<p>`,
+  which the HTML parser silently moves out of the paragraph (the server's HTML
+  was right; the page the browser built wasn't).
 
 ## Known limitations, and what I'd do next
 
@@ -502,4 +559,8 @@ output (the existing tests guarded the refactor).
   real data; a new way of saying something ("hook and loop" for velcro) isn't
   read until a rule is added. Only this year's and next year's holidays exist
   as events, so an older first occasion ("Superbowl throwback") can't be linked.
-- **Next:** outfits in suggestions.
+- **The demo is a snapshot:** filters, name and partner suggestions and
+  colors from a new photo need the server, so they only work in the real app.
+- **Next:** series kinds (separate shoots per post) and splitting a shared post
+  into solo posts for each pet, a date picker that offers "the day before" and
+  similar, then outfits in suggestions.
